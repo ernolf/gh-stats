@@ -1548,6 +1548,13 @@ store_tags() {
 
 checkout_tag() {
 	local tag="$1"
+	# A submodule of the tree at hand can be a tracked directory at the tag, and
+	# the files of the submodule would stand in the way of the checkout. They go
+	# first; init_submodules brings back what the tag records.
+	if [ -f "$CHECKOUT/.gitmodules" ]; then
+		"$GIT" -C "$CHECKOUT" submodule deinit -q --all --force 2>&1 | tee_plain "$LOG" \
+			|| warn "cannot remove the submodules of $slug before $tag"
+	fi
 	"$GIT" -C "$CHECKOUT" -c advice.detachedHead=false checkout -q "$tag" \
 		|| { warn "cannot check out $tag"; return 1; }
 	log "   head  $("$GIT" -C "$CHECKOUT" log -1 --format='%h %ad %s' --date=short) ($tag)"
