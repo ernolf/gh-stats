@@ -1141,6 +1141,9 @@ const BADGES = [
 	// The versions agree only where lint-version, which compares the same files,
 	// finds nothing either.
 	{ id: 'versions-agree', of: (run) => (run.warns('lint-version') ? null : run.pass('consistency-audit', 'versions-agree', 'Versions agree')) },
+	// The app icon as the app list of Nextcloud 34 and later inlines it; a run
+	// whose range reaches no such major has no finding and shows nothing.
+	{ id: 'app-icon', of: (run) => run.pass('consistency-audit', 'app-icon-inline', 'App icon') },
 	{ id: 'lean-bundle', of: (run) => run.passAll('bundle-report', ['no-duplicated-modules', 'no-stale-files'], 'Lean bundle') },
 	// A signature that holds, issued by the code signing root of the server; a
 	// release that carries none, or one with errors, shows nothing here.
