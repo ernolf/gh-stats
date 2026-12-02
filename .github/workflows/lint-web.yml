@@ -17,7 +17,9 @@
 # config, .htmlvalidate.* or html-validate.config.*. Without one each tool uses
 # its recommended set, and ESLint in a Nextcloud app (appinfo/info.xml present)
 # also knows the globals of the Nextcloud server, as @nextcloud/eslint-config
-# declares them. The tools are installed outside the checkout and linked
+# declares them, and the Node globals in test/ and tests/. Dependency trees,
+# minified copies and the output of a bundler are not linted. The tools are
+# installed outside the checkout and linked
 # in as node_modules, so a repository configuration that imports a preset,
 # such as @eslint/js, resolves it as well.
 #
@@ -86,6 +88,17 @@ jobs:
                 continue
                 ;;
             esac
+            # Nor is the output of a bundler, such as a committed
+            # js/<app>-main.js: the bundler writes a source map or the extracted
+            # licence comments beside it, or leaves its runtime or the
+            # sourceMappingURL comment in it.
+            case "$f" in
+              *.js | *.mjs | *.cjs | *.css)
+                if test -f "$f.map" || test -f "$f.LICENSE.txt" || grep -qE '__webpack_require__|[#@] sourceMappingURL=' "$f"; then
+                  continue
+                fi
+                ;;
+            esac
             case "$f" in
               *.js | *.mjs | *.cjs) printf '%s\n' "$f" >> "$dir/js" ;;
               *.css) printf '%s\n' "$f" >> "$dir/css" ;;
@@ -136,6 +149,7 @@ jobs:
           export default [
             js.configs.recommended,
             { languageOptions: { globals: { ...globals.browser$nextcloud } } },
+            { files: ['**/test/**', '**/tests/**'], languageOptions: { globals: { ...globals.node } } },
           ]
           EOF
 
