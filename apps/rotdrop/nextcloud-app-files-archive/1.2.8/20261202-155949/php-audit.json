@@ -1,0 +1,385 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\FilesArchive\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/BackgroundJob/ArchiveJob.php:281 OC_Util",
+        "lib/Migration/RegisterMimeTypes.php:65 OC",
+        "lib/Mount/MountProvider.php:160 OC\\Files\\Mount\\MoveableMount",
+        "lib/Mount/MountProvider.php:240 OC\\Files\\Mount\\MountPoint",
+        "lib/Storage/ArchiveStorageNC31.php:52 OC\\Files\\Storage\\Common",
+        "lib/Storage/ArchiveStorageNC31.php:56 OC\\Files\\Storage\\PolyFill\\CopyDirectory",
+        "lib/Storage/ArchiveStorageNC31.php:172 OC\\Files\\Cache\\Scanner",
+        "lib/Storage/ArchiveStorageNC31.php:302 OC\\Files\\Filesystem",
+        "lib/Storage/ArchiveStoragePreNC31.php:52 OC\\Files\\Storage\\Common",
+        "lib/Storage/ArchiveStoragePreNC31.php:56 OC\\Files\\Storage\\PolyFill\\CopyDirectory",
+        "lib/Storage/ArchiveStoragePreNC31.php:172 OC\\Files\\Cache\\Scanner",
+        "lib/Storage/ArchiveStoragePreNC31.php:302 OC\\Files\\Filesystem"
+      ],
+      "lines": [
+        "12 uses of the private API of the server in 5 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/BackgroundJob/ArchiveJob.php:281 OC_Util",
+        "  lib/Migration/RegisterMimeTypes.php:65 OC",
+        "  lib/Mount/MountProvider.php:160 OC\\Files\\Mount\\MoveableMount",
+        "  lib/Mount/MountProvider.php:240 OC\\Files\\Mount\\MountPoint",
+        "  lib/Storage/ArchiveStorageNC31.php:52 OC\\Files\\Storage\\Common",
+        "  lib/Storage/ArchiveStorageNC31.php:56 OC\\Files\\Storage\\PolyFill\\CopyDirectory",
+        "  lib/Storage/ArchiveStorageNC31.php:172 OC\\Files\\Cache\\Scanner",
+        "  lib/Storage/ArchiveStorageNC31.php:302 OC\\Files\\Filesystem",
+        "  lib/Storage/ArchiveStoragePreNC31.php:52 OC\\Files\\Storage\\Common",
+        "  lib/Storage/ArchiveStoragePreNC31.php:56 OC\\Files\\Storage\\PolyFill\\CopyDirectory",
+        "  lib/Storage/ArchiveStoragePreNC31.php:172 OC\\Files\\Cache\\Scanner",
+        "  lib/Storage/ArchiveStoragePreNC31.php:302 OC\\Files\\Filesystem"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:69 injectFn()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 1 place. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:69 injectFn()"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/files_archive/archive/mount/{archivePath}/{mountPointPath}  files_archive.mount.mount  appinfo/routes.php:64 routes",
+        "POST /index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}  files_archive.background_job.schedule  appinfo/routes.php:73 routes",
+        "DELETE /index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}  files_archive.background_job.cancel  appinfo/routes.php:82 routes",
+        "GET /index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}  files_archive.background_job.status  appinfo/routes.php:91 routes",
+        "POST /index.php/apps/files_archive/archive/unmount/{archivePath}  files_archive.mount.unmount  appinfo/routes.php:106 routes",
+        "POST /index.php/apps/files_archive/archive/info/{archivePath}  files_archive.archive.info  appinfo/routes.php:118 routes",
+        "POST /index.php/apps/files_archive/archive/extract/{archivePath}/{targetPath}  files_archive.archive.extract  appinfo/routes.php:124 routes",
+        "GET /index.php/apps/files_archive/diagnostics/archive/formats  files_archive.diagnostics.archiveformats  appinfo/routes.php:130 routes",
+        "GET /index.php/apps/files_archive/diagnostics/archive/drivers  files_archive.diagnostics.archivedrivers  appinfo/routes.php:135 routes",
+        "GET /index.php/apps/files_archive/diagnostics/archive/format/{format}  files_archive.diagnostics.archiveformat  appinfo/routes.php:140 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 10 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 34 files of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/files_archive/archive/mount/{archivePath}/{mountPointPath}  files_archive.mount.mount  appinfo/routes.php:64 routes",
+        "  POST /index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}  files_archive.background_job.schedule  appinfo/routes.php:73 routes",
+        "  DELETE /index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}  files_archive.background_job.cancel  appinfo/routes.php:82 routes",
+        "  GET /index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}  files_archive.background_job.status  appinfo/routes.php:91 routes",
+        "  POST /index.php/apps/files_archive/archive/unmount/{archivePath}  files_archive.mount.unmount  appinfo/routes.php:106 routes",
+        "  POST /index.php/apps/files_archive/archive/info/{archivePath}  files_archive.archive.info  appinfo/routes.php:118 routes",
+        "  POST /index.php/apps/files_archive/archive/extract/{archivePath}/{targetPath}  files_archive.archive.extract  appinfo/routes.php:124 routes",
+        "  GET /index.php/apps/files_archive/diagnostics/archive/formats  files_archive.diagnostics.archiveformats  appinfo/routes.php:130 routes",
+        "  GET /index.php/apps/files_archive/diagnostics/archive/drivers  files_archive.diagnostics.archivedrivers  appinfo/routes.php:135 routes",
+        "  GET /index.php/apps/files_archive/diagnostics/archive/format/{format}  files_archive.diagnostics.archiveformat  appinfo/routes.php:140 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/ArchiveJob.php:80 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/Controller/ArchiveController.php:90 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/Controller/ArchiveController.php:99 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/MountController.php:108 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:114 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/Controller/SettingsController.php:142 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:160 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:163 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:201 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:351 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/FileNodeListener.php:59 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/Listener/FilesActionListener.php:80 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/Listener/NodeCopiedListener.php:61 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/Mount/MountProvider.php:74 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/Mount/MountProvider.php:120 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Storage/ArchiveStorage.php:25 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "lib/Storage/ArchiveStorageNC31.php:70 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/Storage/ArchiveStoragePreNC31.php:70 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25"
+      ],
+      "lines": [
+        "18 uses in 11 files of the public API that is deprecated in Nextcloud 30 to 32. The text of the tag names the replacement where it has one.",
+        "  lib/BackgroundJob/ArchiveJob.php:80 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/Controller/ArchiveController.php:90 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/Controller/ArchiveController.php:99 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/MountController.php:108 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:114 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/Controller/SettingsController.php:142 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:160 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:163 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:201 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:351 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/FileNodeListener.php:59 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/Listener/FilesActionListener.php:80 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/Listener/NodeCopiedListener.php:61 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/Mount/MountProvider.php:74 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/Mount/MountProvider.php:120 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Storage/ArchiveStorage.php:25 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "  lib/Storage/ArchiveStorageNC31.php:70 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/Storage/ArchiveStoragePreNC31.php:70 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 15
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/NotificationService.php:221 new DateTime()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 1 place. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/NotificationService.php:221 new DateTime()"
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Controller/ArchiveController.php:99 getAppValue()",
+        "lib/Controller/MountController.php:108 getAppValue()",
+        "lib/Controller/SettingsController.php:142 getAppValue()",
+        "lib/Controller/SettingsController.php:163 setAppValue()",
+        "lib/Controller/SettingsController.php:201 getAppValue()",
+        "lib/Controller/SettingsController.php:351 getAppValue()",
+        "lib/Mount/MountProvider.php:120 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 7 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Controller/ArchiveController.php:99 getAppValue()",
+        "  lib/Controller/MountController.php:108 getAppValue()",
+        "  lib/Controller/SettingsController.php:142 getAppValue()",
+        "  lib/Controller/SettingsController.php:163 setAppValue()",
+        "  lib/Controller/SettingsController.php:201 getAppValue()",
+        "  lib/Controller/SettingsController.php:351 getAppValue()",
+        "  lib/Mount/MountProvider.php:120 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version000000Date20221031100000.php:53 createTable() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:54 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:59 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:63 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:67 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:71 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:75 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:79 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:84 setPrimaryKey() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:85 addIndex() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:86 addIndex() on a table whose name is no constant",
+        "lib/Migration/Version000000Date20221031100000.php:87 addIndex() on a table whose name is no constant",
+        "lib/Migration/Version100001Date20221108144214.php:60 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version100003Date20221109223821.php:60 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version100004Date20240125084147.php:71 hasColumn() on a table whose name is no constant",
+        "lib/Migration/Version100004Date20240125084147.php:72 addColumn() on a table whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version000000Date20221031100000.php:53 createTable() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:54 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:59 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:63 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:67 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:71 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:75 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:79 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:84 setPrimaryKey() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:85 addIndex() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:86 addIndex() on a table whose name is no constant",
+        "  lib/Migration/Version000000Date20221031100000.php:87 addIndex() on a table whose name is no constant",
+        "  lib/Migration/Version100001Date20221108144214.php:60 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version100003Date20221109223821.php:60 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version100004Date20240125084147.php:71 hasColumn() on a table whose name is no constant",
+        "  lib/Migration/Version100004Date20240125084147.php:72 addColumn() on a table whose name is no constant"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 13
+        }
+      ]
+    }
+  ],
+  "endpoints": 18,
+  "endpointList": [
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/files_archive/archive/extract/{archivePath}/{targetPath}",
+      "target": "OCA\\FilesArchive\\Controller\\ArchiveController::extract",
+      "openapi": [],
+      "source": "appinfo/routes.php:124 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/files_archive/archive/info/{archivePath}",
+      "target": "OCA\\FilesArchive\\Controller\\ArchiveController::info",
+      "openapi": [],
+      "source": "appinfo/routes.php:118 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/archive/mount/{archivePath}",
+      "target": "OCA\\FilesArchive\\Controller\\MountController::mountStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:112 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/index.php/apps/files_archive/archive/mount/{archivePath}",
+      "target": "OCA\\FilesArchive\\Controller\\MountController::patch",
+      "openapi": [],
+      "source": "appinfo/routes.php:100 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/files_archive/archive/mount/{archivePath}/{mountPointPath}",
+      "target": "OCA\\FilesArchive\\Controller\\MountController::mount",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}",
+      "target": "OCA\\FilesArchive\\Controller\\BackgroundJobController::cancel",
+      "openapi": [],
+      "source": "appinfo/routes.php:82 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}",
+      "target": "OCA\\FilesArchive\\Controller\\BackgroundJobController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:91 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/files_archive/archive/schedule/{operation}/{archivePath}/{destinationPath}",
+      "target": "OCA\\FilesArchive\\Controller\\BackgroundJobController::schedule",
+      "openapi": [],
+      "source": "appinfo/routes.php:73 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/files_archive/archive/unmount/{archivePath}",
+      "target": "OCA\\FilesArchive\\Controller\\MountController::unmount",
+      "openapi": [],
+      "source": "appinfo/routes.php:106 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/diagnostics/archive/drivers",
+      "target": "OCA\\FilesArchive\\Controller\\DiagnosticsController::archiveDrivers",
+      "openapi": [],
+      "source": "appinfo/routes.php:135 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/diagnostics/archive/format/{format}",
+      "target": "OCA\\FilesArchive\\Controller\\DiagnosticsController::archiveFormat",
+      "openapi": [],
+      "source": "appinfo/routes.php:140 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/diagnostics/archive/formats",
+      "target": "OCA\\FilesArchive\\Controller\\DiagnosticsController::archiveFormats",
+      "openapi": [],
+      "source": "appinfo/routes.php:130 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/settings/admin",
+      "target": "OCA\\FilesArchive\\Controller\\SettingsController::getAdmin",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/settings/admin/{setting}",
+      "target": "OCA\\FilesArchive\\Controller\\SettingsController::getAdmin",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/files_archive/settings/admin/{setting}",
+      "target": "OCA\\FilesArchive\\Controller\\SettingsController::setAdmin",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/settings/personal",
+      "target": "OCA\\FilesArchive\\Controller\\SettingsController::getPersonal",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/files_archive/settings/personal/{setting}",
+      "target": "OCA\\FilesArchive\\Controller\\SettingsController::getPersonal",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/files_archive/settings/personal/{setting}",
+      "target": "OCA\\FilesArchive\\Controller\\SettingsController::setPersonal",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    }
+  ]
+}

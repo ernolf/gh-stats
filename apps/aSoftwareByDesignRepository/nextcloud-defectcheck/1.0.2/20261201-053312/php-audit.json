@@ -1,0 +1,684 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\DefectCheck\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "namespace-mismatch",
+      "level": "warn",
+      "places": [
+        "lib/Vendor/splitbrain/phpQRCode/QRCode.php:33 splitbrain\\phpQRCode\\QRCode, by its path OCA\\DefectCheck\\Vendor\\splitbrain\\phpQRCode\\QRCode"
+      ],
+      "lines": [
+        "1 class in lib/ whose name does not follow PSR-4 below OCA\\DefectCheck, the namespace the server derives from <namespace> of info.xml. The loader of the server does not find such a class.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  lib/Vendor/splitbrain/phpQRCode/QRCode.php:33 splitbrain\\phpQRCode\\QRCode, by its path OCA\\DefectCheck\\Vendor\\splitbrain\\phpQRCode\\QRCode"
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Controller/PageController.php:216 OC::$server",
+        "lib/Repair/EnsureDefectCheckSchema.php:47 OC\\DB\\MigrationService",
+        "lib/Repair/EnsureDefectCheckSchema.php:49 OC\\DB\\Connection",
+        "templates/pages/_chrome.php:15 OC::$server",
+        "templates/pages/_chrome.php:69 OC::$server",
+        "templates/pages/_chrome.php:69 OC::$server",
+        "templates/pages/_chrome.php:90 OC::$server"
+      ],
+      "lines": [
+        "7 uses of the private API of the server in 3 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Controller/PageController.php:216 OC::$server",
+        "  lib/Repair/EnsureDefectCheckSchema.php:47 OC\\DB\\MigrationService",
+        "  lib/Repair/EnsureDefectCheckSchema.php:49 OC\\DB\\Connection",
+        "  templates/pages/_chrome.php:15 OC::$server",
+        "  templates/pages/_chrome.php:69 OC::$server",
+        "  templates/pages/_chrome.php:69 OC::$server",
+        "  templates/pages/_chrome.php:90 OC::$server"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ocp-removed-soon",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:107 OCP\\IServerContainer: deprecated since Nextcloud 25, Nextcloud 35 is the last major to have it",
+        "lib/Service/TicketcheckClient.php:25 OCP\\IServerContainer: deprecated since Nextcloud 25, Nextcloud 35 is the last major to have it"
+      ],
+      "lines": [
+        "2 uses in 2 files of the public API that is deprecated and that Nextcloud 36 no longer has: the app fails on the first major without it, once it declares that one.",
+        "  lib/AppInfo/Application.php:107 OCP\\IServerContainer: deprecated since Nextcloud 25, Nextcloud 35 is the last major to have it",
+        "  lib/Service/TicketcheckClient.php:25 OCP\\IServerContainer: deprecated since Nextcloud 25, Nextcloud 35 is the last major to have it"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/defectcheck/api/v1/admin/forms  defectcheck.adminapi.createform  appinfo/routes.php:18 routes",
+        "POST /index.php/apps/defectcheck/api/v1/admin/settings  defectcheck.adminapi.savesettings  appinfo/routes.php:49 routes",
+        "POST /index.php/apps/defectcheck/api/admin/transfer/reconcile  defectcheck.transfer_api.reconcile  appinfo/routes.php:58 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 3 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 16 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/defectcheck/api/v1/admin/forms  defectcheck.adminapi.createform  appinfo/routes.php:18 routes",
+        "  POST /index.php/apps/defectcheck/api/v1/admin/settings  defectcheck.adminapi.savesettings  appinfo/routes.php:49 routes",
+        "  POST /index.php/apps/defectcheck/api/admin/transfer/reconcile  defectcheck.transfer_api.reconcile  appinfo/routes.php:58 routes"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferReceiptStore.php:44 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:86 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:94 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:104 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1061 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/ConfigTransfer/TransferService.php:1596 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1617 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1657 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1681 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Controller/PublicPageController.php:68 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Listener/CSPListener.php:43 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Repair/EnsureDefectCheckSchema.php:33 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:83 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:115 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DirectoryOptionsService.php:44 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Service/SettingsService.php:54 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:77 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:82 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:87 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:117 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:123 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:129 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:135 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:141 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:147 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:172 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:177 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:188 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:192 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:199 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:207 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:215 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:223 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:252 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:262 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:139 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:321 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:519 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:523 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:766 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:770 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:777 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:839 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "templates/pages/_chrome.php:69 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "lines": [
+        "48 uses in 11 files of the public API that is deprecated in Nextcloud 32 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:44 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:86 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:94 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:104 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1061 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/ConfigTransfer/TransferService.php:1596 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1617 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1657 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1681 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Controller/PublicPageController.php:68 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Listener/CSPListener.php:43 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Repair/EnsureDefectCheckSchema.php:33 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:83 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:115 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DirectoryOptionsService.php:44 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Service/SettingsService.php:54 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:77 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:82 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:87 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:117 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:123 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:129 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:135 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:141 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:147 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:172 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:177 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:188 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:192 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:199 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:207 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:215 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:223 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:252 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:262 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:139 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:321 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:519 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:523 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:766 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:770 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:777 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:839 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  templates/pages/_chrome.php:69 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 45
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/common/license-page.php:357 style= attribute",
+        "templates/common/license-page.php:377 style= attribute",
+        "templates/pages/settings-license.php:53 style= attribute",
+        "templates/sheet.php:20 <style> with content"
+      ],
+      "lines": [
+        "4 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/common/license-page.php:357 style= attribute",
+        "  templates/common/license-page.php:377 style= attribute",
+        "  templates/pages/settings-license.php:53 style= attribute",
+        "  templates/sheet.php:20 <style> with content"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferService.php:397",
+        "lib/ConfigTransfer/TransferService.php:1286",
+        "lib/Service/UpgradeBackupService.php:259"
+      ],
+      "lines": [
+        "3 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/ConfigTransfer/TransferService.php:397",
+        "  lib/ConfigTransfer/TransferService.php:1286",
+        "  lib/Service/UpgradeBackupService.php:259"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/AbuseLogPurgeJob.php:34 time()",
+        "lib/BackgroundJob/AbuseLogPurgeJob.php:35 time()",
+        "lib/BackgroundJob/TempAttachmentPurgeJob.php:27 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:47 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:79 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:126 time()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 time()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:84 time()",
+        "lib/ConfigTransfer/TransferService.php:362 time()",
+        "lib/ConfigTransfer/TransferService.php:1551 time()",
+        "lib/Service/AbuseService.php:45 time()",
+        "lib/Service/FormService.php:91 time()",
+        "lib/Service/FormService.php:116 time()",
+        "lib/Service/FormService.php:131 time()",
+        "lib/Service/FormService.php:138 time()",
+        "lib/Service/FormService.php:145 time()",
+        "lib/Service/FormService.php:250 time()",
+        "lib/Service/RateLimitService.php:35 time()",
+        "lib/Service/RateLimitService.php:45 time()",
+        "lib/Service/ReportConsolidationService.php:66 time()",
+        "lib/Service/SubmissionService.php:100 time()",
+        "lib/Service/TempAttachmentService.php:60 time()",
+        "lib/Service/TempAttachmentService.php:107 time()",
+        "lib/Service/TempAttachmentService.php:108 time()",
+        "lib/Service/TempAttachmentService.php:150 time()",
+        "lib/Service/UpgradeBackupService.php:131 new DateTimeImmutable()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 26 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/BackgroundJob/AbuseLogPurgeJob.php:34 time()",
+        "  lib/BackgroundJob/AbuseLogPurgeJob.php:35 time()",
+        "  lib/BackgroundJob/TempAttachmentPurgeJob.php:27 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:47 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:79 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:126 time()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 time()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:84 time()",
+        "  lib/ConfigTransfer/TransferService.php:362 time()",
+        "  lib/ConfigTransfer/TransferService.php:1551 time()",
+        "  lib/Service/AbuseService.php:45 time()",
+        "  lib/Service/FormService.php:91 time()",
+        "  lib/Service/FormService.php:116 time()",
+        "  lib/Service/FormService.php:131 time()",
+        "  lib/Service/FormService.php:138 time()",
+        "  lib/Service/FormService.php:145 time()",
+        "  lib/Service/FormService.php:250 time()",
+        "  lib/Service/RateLimitService.php:35 time()",
+        "  lib/Service/RateLimitService.php:45 time()",
+        "  lib/Service/ReportConsolidationService.php:66 time()",
+        "  lib/Service/SubmissionService.php:100 time()",
+        "  lib/Service/TempAttachmentService.php:60 time()",
+        "  lib/Service/TempAttachmentService.php:107 time()",
+        "  lib/Service/TempAttachmentService.php:108 time()",
+        "  lib/Service/TempAttachmentService.php:150 time()",
+        "  lib/Service/UpgradeBackupService.php:131 new DateTimeImmutable()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 23
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferReceiptStore.php:44 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:55 getAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:70 getAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:86 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:94 getAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1617 getAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1657 setAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1662 setValueString()",
+        "lib/ConfigTransfer/TransferService.php:1679 setValueString()",
+        "lib/ConfigTransfer/TransferService.php:1682 setValueString()",
+        "lib/Service/SettingsService.php:54 getAppValue()",
+        "lib/Service/SettingsService.php:77 getAppValue()",
+        "lib/Service/SettingsService.php:82 setAppValue()",
+        "lib/Service/SettingsService.php:117 getAppValue()",
+        "lib/Service/SettingsService.php:123 getAppValue()",
+        "lib/Service/SettingsService.php:129 getAppValue()",
+        "lib/Service/SettingsService.php:135 getAppValue()",
+        "lib/Service/SettingsService.php:141 getAppValue()",
+        "lib/Service/SettingsService.php:147 getAppValue()",
+        "lib/Service/SettingsService.php:172 setAppValue()",
+        "lib/Service/SettingsService.php:177 setAppValue()",
+        "lib/Service/SettingsService.php:188 setAppValue()",
+        "lib/Service/SettingsService.php:192 setAppValue()",
+        "lib/Service/SettingsService.php:199 setAppValue()",
+        "lib/Service/SettingsService.php:207 setAppValue()",
+        "lib/Service/SettingsService.php:215 setAppValue()",
+        "lib/Service/SettingsService.php:223 setAppValue()",
+        "lib/Service/SettingsService.php:252 getAppValue()",
+        "lib/Service/SettingsService.php:262 getAppValue()",
+        "lib/Service/UpgradeBackupService.php:139 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:321 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:523 getAppValue()",
+        "lib/Service/UpgradeBackupService.php:777 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:839 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 35 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:44 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:55 getAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:70 getAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:86 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:94 getAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1617 getAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1657 setAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1662 setValueString()",
+        "  lib/ConfigTransfer/TransferService.php:1679 setValueString()",
+        "  lib/ConfigTransfer/TransferService.php:1682 setValueString()",
+        "  lib/Service/SettingsService.php:54 getAppValue()",
+        "  lib/Service/SettingsService.php:77 getAppValue()",
+        "  lib/Service/SettingsService.php:82 setAppValue()",
+        "  lib/Service/SettingsService.php:117 getAppValue()",
+        "  lib/Service/SettingsService.php:123 getAppValue()",
+        "  lib/Service/SettingsService.php:129 getAppValue()",
+        "  lib/Service/SettingsService.php:135 getAppValue()",
+        "  lib/Service/SettingsService.php:141 getAppValue()",
+        "  lib/Service/SettingsService.php:147 getAppValue()",
+        "  lib/Service/SettingsService.php:172 setAppValue()",
+        "  lib/Service/SettingsService.php:177 setAppValue()",
+        "  lib/Service/SettingsService.php:188 setAppValue()",
+        "  lib/Service/SettingsService.php:192 setAppValue()",
+        "  lib/Service/SettingsService.php:199 setAppValue()",
+        "  lib/Service/SettingsService.php:207 setAppValue()",
+        "  lib/Service/SettingsService.php:215 setAppValue()",
+        "  lib/Service/SettingsService.php:223 setAppValue()",
+        "  lib/Service/SettingsService.php:252 getAppValue()",
+        "  lib/Service/SettingsService.php:262 getAppValue()",
+        "  lib/Service/UpgradeBackupService.php:139 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:321 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:523 getAppValue()",
+        "  lib/Service/UpgradeBackupService.php:777 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:839 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 32
+        }
+      ]
+    }
+  ],
+  "endpoints": 36,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/",
+      "target": "OCA\\DefectCheck\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:8 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/admin/transfer/apply",
+      "target": "OCA\\DefectCheck\\Controller\\TransferApiController::apply",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/admin/transfer/export",
+      "target": "OCA\\DefectCheck\\Controller\\TransferApiController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/admin/transfer/preview",
+      "target": "OCA\\DefectCheck\\Controller\\TransferApiController::preview",
+      "openapi": [],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/admin/transfer/reconcile",
+      "target": "OCA\\DefectCheck\\Controller\\TransferApiController::reconcile",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/admin/transfer/status",
+      "target": "OCA\\DefectCheck\\Controller\\TransferApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:54 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/directory/groups",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::directoryGroups",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/directory/users",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::directoryUsers",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::listForms",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::createForm",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::deleteForm",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::getForm",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::updateForm",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}/enabled",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::setEnabled",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}/fields",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::setFields",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}/publish",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::publishForm",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}/reports",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::listReports",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}/reports/geo",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::reportsGeo",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/forms/{id}/unpublish",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::unpublishForm",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/license",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::deleteLicense",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/license",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::saveLicense",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/presets/{presetId}",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::importPreset",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/reports/{id}",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::getReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/reports/by-ref/{ref}",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::reportByRef",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/settings",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::getSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/settings",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::saveSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/admin/ticketcheck/categories",
+      "target": "OCA\\DefectCheck\\Controller\\AdminApiController::categories",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/api/v1/forms/{slug}",
+      "target": "OCA\\DefectCheck\\Controller\\PublicApiController::getForm",
+      "openapi": [],
+      "source": "appinfo/routes.php:63 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/forms/{slug}/attachments",
+      "target": "OCA\\DefectCheck\\Controller\\PublicApiController::stageAttachment",
+      "openapi": [],
+      "source": "appinfo/routes.php:67 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/forms/{slug}/submissions",
+      "target": "OCA\\DefectCheck\\Controller\\PublicApiController::submit",
+      "openapi": [],
+      "source": "appinfo/routes.php:65 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/defectcheck/api/v1/forms/{slug}/tracking",
+      "target": "OCA\\DefectCheck\\Controller\\PublicApiController::linkTracking",
+      "openapi": [],
+      "source": "appinfo/routes.php:69 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/f/{slug}",
+      "target": "OCA\\DefectCheck\\Controller\\PublicPageController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:61 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/forms/{id}/qr",
+      "target": "OCA\\DefectCheck\\Controller\\PageController::qrSheet",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/reports",
+      "target": "OCA\\DefectCheck\\Controller\\PageController::reports",
+      "openapi": [],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/settings",
+      "target": "OCA\\DefectCheck\\Controller\\PageController::settingsIndex",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/defectcheck/settings/{section}",
+      "target": "OCA\\DefectCheck\\Controller\\PageController::settings",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    }
+  ]
+}

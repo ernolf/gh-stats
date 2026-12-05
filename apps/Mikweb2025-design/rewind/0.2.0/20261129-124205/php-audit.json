@@ -1,0 +1,335 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Rewind\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:63 OC::$server",
+        "lib/AppInfo/Application.php:64 OC\\Files\\Filesystem",
+        "lib/Service/RewindService.php:162 OC::$server",
+        "lib/Service/RewindService.php:182 OC::$server",
+        "lib/Service/RewindService.php:232 OC::$server",
+        "lib/Storage/FreezeWrapper.php:15 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ],
+      "lines": [
+        "6 uses of the private API of the server in 3 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/AppInfo/Application.php:63 OC::$server",
+        "  lib/AppInfo/Application.php:64 OC\\Files\\Filesystem",
+        "  lib/Service/RewindService.php:162 OC::$server",
+        "  lib/Service/RewindService.php:182 OC::$server",
+        "  lib/Service/RewindService.php:232 OC::$server",
+        "  lib/Storage/FreezeWrapper.php:15 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "ocp-since-above-min",
+      "level": "warn",
+      "places": [
+        "lib/Controller/AdminController.php:37 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 31",
+        "lib/Service/CoverageService.php:34 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 31",
+        "lib/Service/CoverageService.php:35 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 31"
+      ],
+      "lines": [
+        "3 uses in 2 files of the public API that the oldest majors of Nextcloud 31 to 35 do not have yet. Either min-version in appinfo/info.xml goes up, or the app does without it there.",
+        "  lib/Controller/AdminController.php:37 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 31",
+        "  lib/Service/CoverageService.php:34 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 31",
+        "  lib/Service/CoverageService.php:35 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 31"
+      ]
+    },
+    {
+      "id": "legacy-hook",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:58 OC_Filesystem::preSetup: the manual names no replacement event"
+      ],
+      "lines": [
+        "1 connection to a legacy hook of the server. A hook the server removed is never emitted, and the listener never runs; the typed events of OCP\\EventDispatcher replace the hooks.",
+        "OCP\\Util::connectHook() is deprecated since Nextcloud 21: use \\OCP\\EventDispatcher\\IEventDispatcher::addListener. ocp-deprecated leaves these calls to this finding.",
+        "  lib/AppInfo/Application.php:58 OC_Filesystem::preSetup: the manual names no replacement event"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/rewind/admin/incidents  rewind.admin.incidents  appinfo/routes.php:23 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 route outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 5 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "  GET /index.php/apps/rewind/admin/incidents  rewind.admin.incidents  appinfo/routes.php:23 routes"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Command/Restore.php:43 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Dashboard/RewindWidget.php:93 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "lines": [
+        "2 uses in 2 files of the public API that is deprecated in Nextcloud 31 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Command/Restore.php:43 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Dashboard/RewindWidget.php:93 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/CleanupJob.php OCA\\Rewind\\BackgroundJob\\CleanupJob",
+        "lib/BackgroundJob/ScoreJob.php OCA\\Rewind\\BackgroundJob\\ScoreJob"
+      ],
+      "lines": [
+        "2 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/CleanupJob.php OCA\\Rewind\\BackgroundJob\\CleanupJob",
+        "  lib/BackgroundJob/ScoreJob.php OCA\\Rewind\\BackgroundJob\\ScoreJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/AppInfo/Application.php:57 time()",
+        "lib/Command/Incidents.php:39 time()",
+        "lib/Command/Restore.php:41 time()",
+        "lib/Command/Restore.php:62 time()",
+        "lib/Command/Status.php:36 time()",
+        "lib/Command/Undo.php:36 time()",
+        "lib/Listener/FileEventListener.php:158 time()",
+        "lib/Service/AlertService.php:37 new DateTime()",
+        "lib/Service/AlertService.php:74 new DateTime()",
+        "lib/Service/CanaryService.php:102 time()",
+        "lib/Service/RewindService.php:153 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 11 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/AppInfo/Application.php:57 time()",
+        "  lib/Command/Incidents.php:39 time()",
+        "  lib/Command/Restore.php:41 time()",
+        "  lib/Command/Restore.php:62 time()",
+        "  lib/Command/Status.php:36 time()",
+        "  lib/Command/Undo.php:36 time()",
+        "  lib/Listener/FileEventListener.php:158 time()",
+        "  lib/Service/AlertService.php:37 new DateTime()",
+        "  lib/Service/AlertService.php:74 new DateTime()",
+        "  lib/Service/CanaryService.php:102 time()",
+        "  lib/Service/RewindService.php:153 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/CanaryService.php:113 setValueString()",
+        "lib/Service/CanaryService.php:118 getValueString()",
+        "lib/Service/Config.php:42 getValueBool()",
+        "lib/Service/Config.php:45 getValueInt()",
+        "lib/Service/Config.php:48 getValueArray()",
+        "lib/Service/Config.php:50 getValueString()",
+        "lib/Service/Config.php:62 setValueBool()",
+        "lib/Service/Config.php:65 setValueString()",
+        "lib/Service/Config.php:73 setValueInt()",
+        "lib/Service/Config.php:77 setValueString()",
+        "lib/Service/Config.php:80 setValueBool()",
+        "lib/Service/Config.php:87 setValueArray()",
+        "lib/Service/Config.php:91 setValueArray()",
+        "lib/Service/Config.php:101 setValueInt()",
+        "lib/Service/CoverageService.php:58 getValueString()",
+        "lib/Service/CoverageService.php:62 getValueInt()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 16 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/CanaryService.php:113 setValueString()",
+        "  lib/Service/CanaryService.php:118 getValueString()",
+        "  lib/Service/Config.php:42 getValueBool()",
+        "  lib/Service/Config.php:45 getValueInt()",
+        "  lib/Service/Config.php:48 getValueArray()",
+        "  lib/Service/Config.php:50 getValueString()",
+        "  lib/Service/Config.php:62 setValueBool()",
+        "  lib/Service/Config.php:65 setValueString()",
+        "  lib/Service/Config.php:73 setValueInt()",
+        "  lib/Service/Config.php:77 setValueString()",
+        "  lib/Service/Config.php:80 setValueBool()",
+        "  lib/Service/Config.php:87 setValueArray()",
+        "  lib/Service/Config.php:91 setValueArray()",
+        "  lib/Service/Config.php:101 setValueInt()",
+        "  lib/Service/CoverageService.php:58 getValueString()",
+        "  lib/Service/CoverageService.php:62 getValueInt()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 13
+        }
+      ]
+    }
+  ],
+  "endpoints": 18,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/",
+      "target": "OCA\\Rewind\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/canaries",
+      "target": "OCA\\Rewind\\Controller\\AdminController::canaries",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/config",
+      "target": "OCA\\Rewind\\Controller\\AdminController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/config",
+      "target": "OCA\\Rewind\\Controller\\AdminController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/coverage",
+      "target": "OCA\\Rewind\\Controller\\AdminController::coverage",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/incidents",
+      "target": "OCA\\Rewind\\Controller\\AdminController::incidents",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/test",
+      "target": "OCA\\Rewind\\Controller\\AdminController::test",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/unfreeze",
+      "target": "OCA\\Rewind\\Controller\\AdminController::unfreeze",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/activity",
+      "target": "OCA\\Rewind\\Controller\\ApiController::activity",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/folders",
+      "target": "OCA\\Rewind\\Controller\\ApiController::folders",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/histogram",
+      "target": "OCA\\Rewind\\Controller\\ApiController::histogram",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/incident/{id}",
+      "target": "OCA\\Rewind\\Controller\\ApiController::incident",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/incident/{id}/dismiss",
+      "target": "OCA\\Rewind\\Controller\\ApiController::dismiss",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/rewind",
+      "target": "OCA\\Rewind\\Controller\\ApiController::rewind",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/rewind/preview",
+      "target": "OCA\\Rewind\\Controller\\ApiController::preview",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/rewind/undo",
+      "target": "OCA\\Rewind\\Controller\\ApiController::undo",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/status",
+      "target": "OCA\\Rewind\\Controller\\ApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/unfreeze",
+      "target": "OCA\\Rewind\\Controller\\ApiController::unfreeze",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    }
+  ]
+}

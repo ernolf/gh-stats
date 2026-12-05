@@ -1,0 +1,1365 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Bookmarks\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Service/CrawlService.php:151 OC\\User\\NoUserException"
+      ],
+      "lines": [
+        "1 use of the private API of the server in 1 file. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Service/CrawlService.php:151 OC\\User\\NoUserException"
+      ]
+    },
+    {
+      "id": "display-name-lookup",
+      "level": "warn",
+      "places": [
+        "lib/Controller/FoldersController.php:124",
+        "lib/Controller/FoldersController.php:134",
+        "lib/Db/Share.php:84",
+        "lib/Db/TreeMapper.php:990",
+        "lib/Db/TreeMapper.php:1007"
+      ],
+      "lines": [
+        "5 places load a user with IUserManager::get() only to ask for the display name. IUserManager::getDisplayName(), there since Nextcloud 25, answers from a cache and loads no user.",
+        "  lib/Controller/FoldersController.php:124",
+        "  lib/Controller/FoldersController.php:134",
+        "  lib/Db/Share.php:84",
+        "  lib/Db/TreeMapper.php:990",
+        "  lib/Db/TreeMapper.php:1007"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:113 addServiceListener()",
+        "lib/AppInfo/Application.php:114 addServiceListener()",
+        "lib/AppInfo/Application.php:115 addServiceListener()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 3 places. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:113 addServiceListener()",
+        "  lib/AppInfo/Application.php:114 addServiceListener()",
+        "  lib/AppInfo/Application.php:115 addServiceListener()"
+      ]
+    },
+    {
+      "id": "route-duplicate",
+      "level": "warn",
+      "places": [
+        "bookmarks.bookmark.importbookmark: bookmarks.bookmark.importbookmark at lib/Controller/BookmarkController.php:627, bookmarks.bookmark.importbookmark at lib/Controller/BookmarkController.php:628",
+        "bookmarks.internalbookmark.importbookmark: bookmarks.internalbookmark.importbookmark at lib/Controller/InternalBookmarkController.php:156, bookmarks.internalbookmark.importbookmark at lib/Controller/InternalBookmarkController.php:157",
+        "bookmarks.tags.deletetag: bookmarks.tags.deletetag at lib/Controller/TagsController.php:37, bookmarks.tags.deletetag at lib/Controller/TagsController.php:38"
+      ],
+      "lines": [
+        "3 verbs and paths or route names are declared more than once. The server keeps one route per name and takes the first that matches a request, so the other one is never reached.",
+        "ncmake's lint-routes workflow fails on this.",
+        "  bookmarks.bookmark.importbookmark: bookmarks.bookmark.importbookmark at lib/Controller/BookmarkController.php:627, bookmarks.bookmark.importbookmark at lib/Controller/BookmarkController.php:628",
+        "  bookmarks.internalbookmark.importbookmark: bookmarks.internalbookmark.importbookmark at lib/Controller/InternalBookmarkController.php:156, bookmarks.internalbookmark.importbookmark at lib/Controller/InternalBookmarkController.php:157",
+        "  bookmarks.tags.deletetag: bookmarks.tags.deletetag at lib/Controller/TagsController.php:37, bookmarks.tags.deletetag at lib/Controller/TagsController.php:38"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/bookmarks/lock  bookmarks.internalbookmark.acquirelock  lib/Controller/InternalBookmarkController.php:226",
+        "DELETE /index.php/apps/bookmarks/lock  bookmarks.internalbookmark.releaselock  lib/Controller/InternalBookmarkController.php:232"
+      ],
+      "lines": [
+        "Nothing in the app calls 2 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 53 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/bookmarks/lock  bookmarks.internalbookmark.acquirelock  lib/Controller/InternalBookmarkController.php:226",
+        "  DELETE /index.php/apps/bookmarks/lock  bookmarks.internalbookmark.releaselock  lib/Controller/InternalBookmarkController.php:232"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "vimeo/psalm, phpunit/phpunit are in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJobs/BackupJob.php:49 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "lib/BackgroundJobs/CrawlJob.php:48 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/BackgroundJobs/IndividualCrawlJob.php:51 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/WebViewController.php:53 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:89 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Controller/WebViewController.php:96 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:97 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:100 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:101 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:102 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:103 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:104 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:105 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:110 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:111 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:112 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/WebViewController.php:116 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Db/BookmarkMapper.php:99 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Db/BookmarkMapper.php:833 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Db/SharedFolderMapper.php:241 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Db/TreeMapper.php:425 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Db/TreeMapper.php:520 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Db/TreeMapper.php:534 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Db/TreeMapper.php:547 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Db/TreeMapper.php:590 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Db/TreeMapper.php:601 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Db/TreeMapper.php:616 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Db/TreeMapper.php:726 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Db/TreeMapper.php:792 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Db/TreeMapper.php:821 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Db/TreeMapper.php:901 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Migration/Version016002006Date20260814124723.php:26 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "lib/Migration/Version016002006Date20260814124723.php:32 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/Authorizer.php:67 OCP\\Security\\Bruteforce\\IThrottler::sleepDelay(): deprecated since Nextcloud 27; Use sleepDelayOrThrowOnMax() instead and abort handling the request when it throws",
+        "lib/Service/BackupManager.php:103 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/BookmarkPreviewer.php:50 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/BookmarkService.php:211 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Service/BookmarkService.php:339 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Service/CrawlService.php:138 OCP\\AppFramework\\Db\\Entity::slugify(): deprecated since Nextcloud 24",
+        "lib/Service/CrawlService.php:159 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/FaviconPreviewer.php:61 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/LinkExplorer.php:35 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Previewers/GenericUrlBookmarkPreviewer.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Previewers/PageresBookmarkPreviewer.php:129 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Previewers/ScreeenlyBookmarkPreviewer.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Previewers/ScreeenlyBookmarkPreviewer.php:56 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Previewers/ScreenshotMachineBookmarkPreviewer.php:50 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Previewers/WebshotBookmarkPreviewer.php:59 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:43 OCP\\AppFramework\\Services\\IAppConfig::getAppValue(): deprecated since Nextcloud 29; use getAppValueString()",
+        "lib/Service/SettingsService.php:55 OCP\\AppFramework\\Services\\IAppConfig::setAppValue(): deprecated since Nextcloud 29; use setAppValueString()",
+        "lib/Service/SettingsService.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UserSettingsService.php:76 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UserSettingsService.php:82 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UserSettingsService.php:99 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/UserSettingsService.php:126 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Settings/AdminSettings.php:27 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Settings/AdminSettings.php:35 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider"
+      ],
+      "lines": [
+        "57 uses in 23 files of the public API that is deprecated in Nextcloud 32 to 34. The text of the tag names the replacement where it has one.",
+        "  lib/BackgroundJobs/BackupJob.php:49 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "  lib/BackgroundJobs/CrawlJob.php:48 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/BackgroundJobs/IndividualCrawlJob.php:51 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/WebViewController.php:53 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:89 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Controller/WebViewController.php:96 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:97 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:100 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:101 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:102 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:103 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:104 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:105 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:110 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:111 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:112 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/WebViewController.php:116 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Db/BookmarkMapper.php:99 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Db/BookmarkMapper.php:833 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Db/SharedFolderMapper.php:241 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Db/TreeMapper.php:425 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Db/TreeMapper.php:520 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Db/TreeMapper.php:534 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Db/TreeMapper.php:547 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Db/TreeMapper.php:590 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Db/TreeMapper.php:601 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Db/TreeMapper.php:616 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Db/TreeMapper.php:726 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Db/TreeMapper.php:792 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Db/TreeMapper.php:821 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Db/TreeMapper.php:901 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Migration/Version016002006Date20260814124723.php:26 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "  lib/Migration/Version016002006Date20260814124723.php:32 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/Authorizer.php:67 OCP\\Security\\Bruteforce\\IThrottler::sleepDelay(): deprecated since Nextcloud 27; Use sleepDelayOrThrowOnMax() instead and abort handling the request when it throws",
+        "  lib/Service/BackupManager.php:103 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/BookmarkPreviewer.php:50 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/BookmarkService.php:211 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Service/BookmarkService.php:339 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Service/CrawlService.php:138 OCP\\AppFramework\\Db\\Entity::slugify(): deprecated since Nextcloud 24",
+        "  lib/Service/CrawlService.php:159 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/FaviconPreviewer.php:61 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/LinkExplorer.php:35 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Previewers/GenericUrlBookmarkPreviewer.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Previewers/PageresBookmarkPreviewer.php:129 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Previewers/ScreeenlyBookmarkPreviewer.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Previewers/ScreeenlyBookmarkPreviewer.php:56 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Previewers/ScreenshotMachineBookmarkPreviewer.php:50 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Previewers/WebshotBookmarkPreviewer.php:59 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:43 OCP\\AppFramework\\Services\\IAppConfig::getAppValue(): deprecated since Nextcloud 29; use getAppValueString()",
+        "  lib/Service/SettingsService.php:55 OCP\\AppFramework\\Services\\IAppConfig::setAppValue(): deprecated since Nextcloud 29; use setAppValueString()",
+        "  lib/Service/SettingsService.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UserSettingsService.php:76 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UserSettingsService.php:82 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UserSettingsService.php:99 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/UserSettingsService.php:126 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Settings/AdminSettings.php:27 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Settings/AdminSettings.php:35 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 54
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Db/BookmarkMapper.php:910",
+        "lib/Db/TreeMapper.php:877",
+        "lib/Db/TreeMapper.php:885",
+        "lib/Migration/Version016002000Date20260218124723.php:55",
+        "lib/Migration/Version016002000Date20260218134723.php:40",
+        "lib/Migration/Version016002000Date20260218134723.php:45",
+        "lib/Migration/Version016002000Date20260717124723.php:99",
+        "lib/Migration/Version016002000Date20260717124723.php:104",
+        "lib/Service/HtmlImporter.php:111",
+        "lib/Service/HtmlImporter.php:220"
+      ],
+      "lines": [
+        "10 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Db/BookmarkMapper.php:910",
+        "  lib/Db/TreeMapper.php:877",
+        "  lib/Db/TreeMapper.php:885",
+        "  lib/Migration/Version016002000Date20260218124723.php:55",
+        "  lib/Migration/Version016002000Date20260218134723.php:40",
+        "  lib/Migration/Version016002000Date20260218134723.php:45",
+        "  lib/Migration/Version016002000Date20260717124723.php:99",
+        "  lib/Migration/Version016002000Date20260717124723.php:104",
+        "  lib/Service/HtmlImporter.php:111",
+        "  lib/Service/HtmlImporter.php:220"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJobs/CrawlJob.php OCA\\Bookmarks\\BackgroundJobs\\CrawlJob",
+        "lib/BackgroundJobs/FileCacheGCJob.php OCA\\Bookmarks\\BackgroundJobs\\FileCacheGCJob"
+      ],
+      "lines": [
+        "2 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJobs/CrawlJob.php OCA\\Bookmarks\\BackgroundJobs\\CrawlJob",
+        "  lib/BackgroundJobs/FileCacheGCJob.php OCA\\Bookmarks\\BackgroundJobs\\FileCacheGCJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Activity/ActivityPublisher.php:107 time()",
+        "lib/Activity/ActivityPublisher.php:142 time()",
+        "lib/Activity/ActivityPublisher.php:194 time()",
+        "lib/Controller/BookmarkController.php:610 new DateTime()",
+        "lib/Db/Bookmark.php:105 time()",
+        "lib/Db/BookmarkMapper.php:864 time()",
+        "lib/Db/BookmarkMapper.php:897 time()",
+        "lib/Db/BookmarkMapper.php:899 time()",
+        "lib/Db/ShareMapper.php:165 time()",
+        "lib/Db/ShareMapper.php:176 time()",
+        "lib/ExportResponse.php:36 time()",
+        "lib/Migration/Version010002000Date20220319124721.php:81 new DateTime()",
+        "lib/Service/Authorizer.php:357 time()",
+        "lib/Service/Authorizer.php:374 time()",
+        "lib/Service/BookmarksParser.php:251 new DateTime()",
+        "lib/Service/BookmarksParser.php:262 new DateTime()",
+        "lib/Service/HtmlImporter.php:205 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 17 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Activity/ActivityPublisher.php:107 time()",
+        "  lib/Activity/ActivityPublisher.php:142 time()",
+        "  lib/Activity/ActivityPublisher.php:194 time()",
+        "  lib/Controller/BookmarkController.php:610 new DateTime()",
+        "  lib/Db/Bookmark.php:105 time()",
+        "  lib/Db/BookmarkMapper.php:864 time()",
+        "  lib/Db/BookmarkMapper.php:897 time()",
+        "  lib/Db/BookmarkMapper.php:899 time()",
+        "  lib/Db/ShareMapper.php:165 time()",
+        "  lib/Db/ShareMapper.php:176 time()",
+        "  lib/ExportResponse.php:36 time()",
+        "  lib/Migration/Version010002000Date20220319124721.php:81 new DateTime()",
+        "  lib/Service/Authorizer.php:357 time()",
+        "  lib/Service/Authorizer.php:374 time()",
+        "  lib/Service/BookmarksParser.php:251 new DateTime()",
+        "  lib/Service/BookmarksParser.php:262 new DateTime()",
+        "  lib/Service/HtmlImporter.php:205 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 14
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJobs/CrawlJob.php:48 getAppValue()",
+        "lib/BackgroundJobs/IndividualCrawlJob.php:51 getAppValue()",
+        "lib/Db/BookmarkMapper.php:99 getAppValue()",
+        "lib/Service/BookmarkPreviewer.php:50 getAppValue()",
+        "lib/Service/FaviconPreviewer.php:61 getAppValue()",
+        "lib/Service/LinkExplorer.php:35 getAppValue()",
+        "lib/Service/Previewers/GenericUrlBookmarkPreviewer.php:55 getAppValue()",
+        "lib/Service/Previewers/PageresBookmarkPreviewer.php:129 getAppValue()",
+        "lib/Service/Previewers/ScreeenlyBookmarkPreviewer.php:55 getAppValue()",
+        "lib/Service/Previewers/ScreeenlyBookmarkPreviewer.php:56 getAppValue()",
+        "lib/Service/Previewers/ScreenshotMachineBookmarkPreviewer.php:50 getAppValue()",
+        "lib/Service/Previewers/WebshotBookmarkPreviewer.php:59 getAppValue()",
+        "lib/Service/SettingsService.php:43 getAppValue()",
+        "lib/Service/SettingsService.php:55 setAppValue()",
+        "lib/Service/SettingsService.php:70 getAppValue()",
+        "lib/Service/UserSettingsService.php:76 getAppValue()",
+        "lib/Service/UserSettingsService.php:82 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 17 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/BackgroundJobs/CrawlJob.php:48 getAppValue()",
+        "  lib/BackgroundJobs/IndividualCrawlJob.php:51 getAppValue()",
+        "  lib/Db/BookmarkMapper.php:99 getAppValue()",
+        "  lib/Service/BookmarkPreviewer.php:50 getAppValue()",
+        "  lib/Service/FaviconPreviewer.php:61 getAppValue()",
+        "  lib/Service/LinkExplorer.php:35 getAppValue()",
+        "  lib/Service/Previewers/GenericUrlBookmarkPreviewer.php:55 getAppValue()",
+        "  lib/Service/Previewers/PageresBookmarkPreviewer.php:129 getAppValue()",
+        "  lib/Service/Previewers/ScreeenlyBookmarkPreviewer.php:55 getAppValue()",
+        "  lib/Service/Previewers/ScreeenlyBookmarkPreviewer.php:56 getAppValue()",
+        "  lib/Service/Previewers/ScreenshotMachineBookmarkPreviewer.php:50 getAppValue()",
+        "  lib/Service/Previewers/WebshotBookmarkPreviewer.php:59 getAppValue()",
+        "  lib/Service/SettingsService.php:43 getAppValue()",
+        "  lib/Service/SettingsService.php:55 setAppValue()",
+        "  lib/Service/SettingsService.php:70 getAppValue()",
+        "  lib/Service/UserSettingsService.php:76 getAppValue()",
+        "  lib/Service/UserSettingsService.php:82 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 14
+        }
+      ]
+    }
+  ],
+  "endpoints": 123,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/admin/previewers/{previewer}",
+      "target": "OCA\\Bookmarks\\Controller\\AdminController::checkPreviewer",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:71",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/admin/settings/{setting}",
+      "target": "OCA\\Bookmarks\\Controller\\AdminController::getSetting",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/admin/settings/{setting}",
+      "target": "OCA\\Bookmarks\\Controller\\AdminController::setSetting",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/archived",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:79",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/bookmark",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::deleteAllBookmarks",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:130",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::getBookmarks",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:59",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/bookmark",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::newBookmark",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:95",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/bookmark/{id}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::deleteBookmark",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:121",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/{id}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::getSingleBookmark",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:80",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/bookmark/{id}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::editBookmark",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:111",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/{id}/favicon",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::getBookmarkFavicon",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:196",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/{id}/image",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::getBookmarkImage",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:182",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/archived",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::countArchived",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:214",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/bookmark/click",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::clickBookmark",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:146",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/deleted",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::getDeletedBookmarks",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:238",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/deletedCount",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::countDeleted",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:259",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/duplicated",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::countDuplicated",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:220",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/export",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::exportBookmark",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:167",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/bookmark/import",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::importBookmark",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:156",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/totalClickCount",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::countAllClicks",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:244",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/unavailable",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::countUnavailable",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:208",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmark/withClicks",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::countWithClicks",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:250",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmarklet",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:81",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/bookmarks/{bookmark}",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:75",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/duplicated",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:80",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folder",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::getFolders",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:96",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/folder",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::addFolder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:36",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folder/{folder}/count",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::countBookmarks",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:202",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/folder/{folder}/import",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::importBookmark",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:157",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::deleteFolder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:54",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::editFolder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:84",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/bookmarks/{bookmarkId}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::removeFromFolder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:72",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/bookmarks/{bookmarkId}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::addToFolder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:66",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/bookmarks/{bookmarkId}/undelete",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::undeleteFromFolder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:78",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/childorder",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::getFolderChildrenOrder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/childorder",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::setFolderChildrenOrder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/hash",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::hashFolder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:90",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/publictoken",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::deleteFolderPublicToken",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:114",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/publictoken",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::getFolderPublicToken",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:102",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/publictoken",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::createFolderPublicToken",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:108",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/shares",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::getShares",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:120",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/shares",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::createShare",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:138",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/folder/{folderId}/undelete",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::undeleteFolder",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:60",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/folder/deleted",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::removeDeletedFolders",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:162",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folder/deleted",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::getDeletedFolders",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:156",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folder/shared",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::findSharedFolders",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:126",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folders/{folder}",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:74",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/folders/{folder}/search/{search}",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:73",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/frequent",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:72",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/lock",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::releaseLock",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:232",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/lock",
+      "target": "OCA\\Bookmarks\\Controller\\InternalBookmarkController::acquireLock",
+      "openapi": [],
+      "source": "lib/Controller/InternalBookmarkController.php:226",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/manifest.webmanifest",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::manifest",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:186",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/{token}",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::link",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:135",
+      "kind": "route"
+    },
+    {
+      "verb": "OPTIONS",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/{path}",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::preflightedCors",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:175",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::getBookmarks",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:217",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::newBookmark",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:376",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/{id}",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::deleteBookmark",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:472",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/{id}",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::getSingleBookmark",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:189",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/{id}",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::editBookmark",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:422",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/{id}/favicon",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::getBookmarkFavicon",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:578",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/{id}/image",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::getBookmarkImage",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:551",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/archived",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::countArchived",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:787",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/click",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::clickBookmark",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:508",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/deleted",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::getDeletedBookmarks",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:913",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/deletedCount",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::countDeleted",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:831",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/duplicated",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::countDuplicated",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:807",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/export",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::exportBookmark",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:702",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/import",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::importBookmark",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:627",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/totalClicks",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::countAllClicks",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:938",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/unavailable",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::countUnavailable",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:763",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/bookmark/withClicks",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::countWithClicks",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:962",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::getFolders",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:576",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::addFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:149",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folder}/count",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::countBookmarks",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:732",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folder}/import",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::importBookmark",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:628",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::deleteFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:333",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::getFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:185",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::editFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:403",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/bookmarks/{bookmarkId}",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::removeFromFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:259",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/bookmarks/{bookmarkId}",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::addToFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:218",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/bookmarks/{bookmarkId}/undelete",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::undeleteFromFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:297",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/childorder",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::getFolderChildrenOrder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:513",
+      "kind": "route"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/childorder",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::setFolderChildrenOrder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:545",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/children",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::getFolderChildren",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:481",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/hash",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::hashFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:440",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/publictoken",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::deleteFolderPublicToken",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:670",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/publictoken",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::getFolderPublicToken",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:614",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/publictoken",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::createFolderPublicToken",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:641",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/shares",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::getShares",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:780",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/shares",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::createShare",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:824",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/{folderId}/undelete",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::undeleteFolder",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:367",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/deleted",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::removeDeletedFolders",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:957",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/deleted",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::getDeletedFolders",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:927",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/folder/shared",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::findSharedFolders",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:724",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/lock",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::releaseLock",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:884",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/lock",
+      "target": "OCA\\Bookmarks\\Controller\\BookmarkController::acquireLock",
+      "openapi": [],
+      "source": "lib/Controller/BookmarkController.php:855",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/share",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::findShares",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:753",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/share/{shareId}",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::deleteShare",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:894",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/share/{shareId}",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::getShare",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:697",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/share/{shareId}",
+      "target": "OCA\\Bookmarks\\Controller\\FoldersController::editShare",
+      "openapi": [],
+      "source": "lib/Controller/FoldersController.php:856",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/tag",
+      "target": "OCA\\Bookmarks\\Controller\\TagsController::deleteTag",
+      "openapi": [],
+      "source": "lib/Controller/TagsController.php:37",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/tag",
+      "target": "OCA\\Bookmarks\\Controller\\TagsController::fullTags",
+      "openapi": [],
+      "source": "lib/Controller/TagsController.php:88",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/tag",
+      "target": "OCA\\Bookmarks\\Controller\\TagsController::renameTag",
+      "openapi": [],
+      "source": "lib/Controller/TagsController.php:62",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/tag/{old_name}",
+      "target": "OCA\\Bookmarks\\Controller\\TagsController::deleteTag",
+      "openapi": [],
+      "source": "lib/Controller/TagsController.php:38",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/tag/{old_name}",
+      "target": "OCA\\Bookmarks\\Controller\\TagsController::renameTag",
+      "openapi": [],
+      "source": "lib/Controller/TagsController.php:63",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/public/rest/v2/tag/{old_name}",
+      "target": "OCA\\Bookmarks\\Controller\\TagsController::renameTag",
+      "openapi": [],
+      "source": "lib/Controller/TagsController.php:64",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/recent",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:71",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/service-worker.js",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::serviceWorker",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:169",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/settings/{key}",
+      "target": "OCA\\Bookmarks\\Controller\\SettingsController::getSetting",
+      "openapi": [],
+      "source": "lib/Controller/SettingsController.php:29",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/settings/{key}",
+      "target": "OCA\\Bookmarks\\Controller\\SettingsController::setSetting",
+      "openapi": [],
+      "source": "lib/Controller/SettingsController.php:41",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/share",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::findShares",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:132",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/share/{shareId}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::deleteShare",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:150",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/share/{shareId}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalFoldersController::editShare",
+      "openapi": [],
+      "source": "lib/Controller/InternalFoldersController.php:144",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/tag",
+      "target": "OCA\\Bookmarks\\Controller\\InternalTagsController::fullTags",
+      "openapi": [],
+      "source": "lib/Controller/InternalTagsController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/bookmarks/tag/{old_name}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalTagsController::deleteTag",
+      "openapi": [],
+      "source": "lib/Controller/InternalTagsController.php:35",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/bookmarks/tag/{old_name}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalTagsController::renameTag",
+      "openapi": [],
+      "source": "lib/Controller/InternalTagsController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/bookmarks/tag/{old_name}",
+      "target": "OCA\\Bookmarks\\Controller\\InternalTagsController::renameTag",
+      "openapi": [],
+      "source": "lib/Controller/InternalTagsController.php:41",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/tags/{tags}",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:76",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/trashbin",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:82",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/unavailable",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:78",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/bookmarks/untagged",
+      "target": "OCA\\Bookmarks\\Controller\\WebViewController::index",
+      "openapi": [],
+      "source": "lib/Controller/WebViewController.php:77",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\Bookmarks\\Capabilities",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:65",
+      "kind": "capability"
+    }
+  ]
+}

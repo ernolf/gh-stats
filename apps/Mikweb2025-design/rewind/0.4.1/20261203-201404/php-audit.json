@@ -1,0 +1,730 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Rewind\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:72 OC::$server",
+        "lib/AppInfo/Application.php:73 OC\\Files\\Filesystem",
+        "lib/Controller/SecurityController.php:70 OC\\Authentication\\Token\\IProvider",
+        "lib/Service/AttackDrillService.php:344 OC_User",
+        "lib/Service/AttackDrillService.php:353 OC_Util",
+        "lib/Service/CompareService.php:73 OC::$server",
+        "lib/Service/DrillService.php:84 OC::$server",
+        "lib/Service/ExfilService.php:124 OC_User",
+        "lib/Service/LockdownService.php:36 OC\\Authentication\\Token\\IProvider",
+        "lib/Service/PostureService.php:80 OC\\Authentication\\Token\\IProvider",
+        "lib/Service/RewindService.php:82 OC_User",
+        "lib/Service/RewindService.php:174 OC::$server",
+        "lib/Service/RewindService.php:195 OC::$server",
+        "lib/Service/RewindService.php:245 OC::$server",
+        "lib/Storage/FreezeWrapper.php:15 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ],
+      "lines": [
+        "15 uses of the private API of the server in 10 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/AppInfo/Application.php:72 OC::$server",
+        "  lib/AppInfo/Application.php:73 OC\\Files\\Filesystem",
+        "  lib/Controller/SecurityController.php:70 OC\\Authentication\\Token\\IProvider",
+        "  lib/Service/AttackDrillService.php:344 OC_User",
+        "  lib/Service/AttackDrillService.php:353 OC_Util",
+        "  lib/Service/CompareService.php:73 OC::$server",
+        "  lib/Service/DrillService.php:84 OC::$server",
+        "  lib/Service/ExfilService.php:124 OC_User",
+        "  lib/Service/LockdownService.php:36 OC\\Authentication\\Token\\IProvider",
+        "  lib/Service/PostureService.php:80 OC\\Authentication\\Token\\IProvider",
+        "  lib/Service/RewindService.php:82 OC_User",
+        "  lib/Service/RewindService.php:174 OC::$server",
+        "  lib/Service/RewindService.php:195 OC::$server",
+        "  lib/Service/RewindService.php:245 OC::$server",
+        "  lib/Storage/FreezeWrapper.php:15 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "ocp-since-above-min",
+      "level": "warn",
+      "places": [
+        "lib/Service/CoverageService.php:46 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 31"
+      ],
+      "lines": [
+        "1 use in 1 file of the public API that the oldest majors of Nextcloud 31 to 35 do not have yet. Either min-version in appinfo/info.xml goes up, or the app does without it there.",
+        "ncmake's lint-ocp workflow fails on this.",
+        "  lib/Service/CoverageService.php:46 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 31"
+      ]
+    },
+    {
+      "id": "legacy-hook",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:63 OC_Filesystem::preSetup: the manual names no replacement event",
+        "lib/AppInfo/Application.php:65 OCP\\Trashbin::preDelete: the manual names no replacement event",
+        "lib/AppInfo/Application.php:66 OCP\\Trashbin::preDeleteAll: the manual names no replacement event",
+        "lib/AppInfo/Application.php:67 OCP\\Versions::preDelete: the manual names no replacement event"
+      ],
+      "lines": [
+        "4 connections to a legacy hook of the server. A hook the server removed is never emitted, and the listener never runs; the typed events of OCP\\EventDispatcher replace the hooks.",
+        "OCP\\Util::connectHook() is deprecated since Nextcloud 21: use \\OCP\\EventDispatcher\\IEventDispatcher::addListener. ocp-deprecated leaves these calls to this finding.",
+        "  lib/AppInfo/Application.php:63 OC_Filesystem::preSetup: the manual names no replacement event",
+        "  lib/AppInfo/Application.php:65 OCP\\Trashbin::preDelete: the manual names no replacement event",
+        "  lib/AppInfo/Application.php:66 OCP\\Trashbin::preDeleteAll: the manual names no replacement event",
+        "  lib/AppInfo/Application.php:67 OCP\\Versions::preDelete: the manual names no replacement event"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/rewind/admin/incidents  rewind.admin.incidents  appinfo/routes.php:27 routes",
+        "GET /index.php/apps/rewind/admin/channels  rewind.security_admin.channelstats  appinfo/routes.php:46 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 2 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 8 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/rewind/admin/incidents  rewind.admin.incidents  appinfo/routes.php:27 routes",
+        "  GET /index.php/apps/rewind/admin/channels  rewind.security_admin.channelstats  appinfo/routes.php:46 routes"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Command/Restore.php:43 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/SecurityController.php:186 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Dashboard/RewindWidget.php:93 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/CoverageService.php:46 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone"
+      ],
+      "lines": [
+        "4 uses in 4 files of the public API that is deprecated in Nextcloud 31 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Command/Restore.php:43 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/SecurityController.php:186 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Dashboard/RewindWidget.php:93 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/CoverageService.php:46 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/ChainJob.php OCA\\Rewind\\BackgroundJob\\ChainJob",
+        "lib/BackgroundJob/CleanupJob.php OCA\\Rewind\\BackgroundJob\\CleanupJob",
+        "lib/BackgroundJob/DeliveryJob.php OCA\\Rewind\\BackgroundJob\\DeliveryJob",
+        "lib/BackgroundJob/PostureJob.php OCA\\Rewind\\BackgroundJob\\PostureJob",
+        "lib/BackgroundJob/ScoreJob.php OCA\\Rewind\\BackgroundJob\\ScoreJob"
+      ],
+      "lines": [
+        "5 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/ChainJob.php OCA\\Rewind\\BackgroundJob\\ChainJob",
+        "  lib/BackgroundJob/CleanupJob.php OCA\\Rewind\\BackgroundJob\\CleanupJob",
+        "  lib/BackgroundJob/DeliveryJob.php OCA\\Rewind\\BackgroundJob\\DeliveryJob",
+        "  lib/BackgroundJob/PostureJob.php OCA\\Rewind\\BackgroundJob\\PostureJob",
+        "  lib/BackgroundJob/ScoreJob.php OCA\\Rewind\\BackgroundJob\\ScoreJob"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/AppInfo/Application.php:62 time()",
+        "lib/Command/Drill.php:39 time()",
+        "lib/Command/DrillAttack.php:36 time()",
+        "lib/Command/Incidents.php:39 time()",
+        "lib/Command/LockdownCmd.php:36 time()",
+        "lib/Command/LockdownCmd.php:39 time()",
+        "lib/Command/Restore.php:41 time()",
+        "lib/Command/Restore.php:62 time()",
+        "lib/Command/Status.php:36 time()",
+        "lib/Command/Undo.php:36 time()",
+        "lib/Command/Verify.php:30 time()",
+        "lib/Controller/SecurityController.php:110 new DateTime()",
+        "lib/Domain/SignedWebhook.php:64 time()",
+        "lib/Listener/FileEventListener.php:160 time()",
+        "lib/Listener/FileEventListener.php:195 time()",
+        "lib/Migration/StartChain.php:25 time()",
+        "lib/Migration/StartChain.php:26 time()",
+        "lib/Service/AlertService.php:38 new DateTime()",
+        "lib/Service/AlertService.php:56 new DateTime()",
+        "lib/Service/AlertService.php:101 new DateTime()",
+        "lib/Service/AttackDrillService.php:155 time()",
+        "lib/Service/AttackDrillService.php:162 time()",
+        "lib/Service/AttackDrillService.php:238 time()",
+        "lib/Service/AttackDrillService.php:355 time()",
+        "lib/Service/AttackDrillService.php:363 time()",
+        "lib/Service/CanaryService.php:109 time()",
+        "lib/Service/ChainService.php:71 time()",
+        "lib/Service/ChainService.php:163 time()",
+        "lib/Service/ChannelService.php:43 time()",
+        "lib/Service/ChannelService.php:81 time()",
+        "lib/Service/ChannelService.php:128 time()",
+        "lib/Service/ChannelService.php:147 time()",
+        "lib/Service/ExfilService.php:89 time()",
+        "lib/Service/ExfilService.php:91 time()",
+        "lib/Service/ExfilService.php:115 time()",
+        "lib/Service/ExfilService.php:116 time()",
+        "lib/Service/ExfilService.php:137 time()",
+        "lib/Service/ExfilService.php:139 time()",
+        "lib/Service/LockdownService.php:153 new DateTime()",
+        "lib/Service/RewindService.php:165 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 40 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/AppInfo/Application.php:62 time()",
+        "  lib/Command/Drill.php:39 time()",
+        "  lib/Command/DrillAttack.php:36 time()",
+        "  lib/Command/Incidents.php:39 time()",
+        "  lib/Command/LockdownCmd.php:36 time()",
+        "  lib/Command/LockdownCmd.php:39 time()",
+        "  lib/Command/Restore.php:41 time()",
+        "  lib/Command/Restore.php:62 time()",
+        "  lib/Command/Status.php:36 time()",
+        "  lib/Command/Undo.php:36 time()",
+        "  lib/Command/Verify.php:30 time()",
+        "  lib/Controller/SecurityController.php:110 new DateTime()",
+        "  lib/Domain/SignedWebhook.php:64 time()",
+        "  lib/Listener/FileEventListener.php:160 time()",
+        "  lib/Listener/FileEventListener.php:195 time()",
+        "  lib/Migration/StartChain.php:25 time()",
+        "  lib/Migration/StartChain.php:26 time()",
+        "  lib/Service/AlertService.php:38 new DateTime()",
+        "  lib/Service/AlertService.php:56 new DateTime()",
+        "  lib/Service/AlertService.php:101 new DateTime()",
+        "  lib/Service/AttackDrillService.php:155 time()",
+        "  lib/Service/AttackDrillService.php:162 time()",
+        "  lib/Service/AttackDrillService.php:238 time()",
+        "  lib/Service/AttackDrillService.php:355 time()",
+        "  lib/Service/AttackDrillService.php:363 time()",
+        "  lib/Service/CanaryService.php:109 time()",
+        "  lib/Service/ChainService.php:71 time()",
+        "  lib/Service/ChainService.php:163 time()",
+        "  lib/Service/ChannelService.php:43 time()",
+        "  lib/Service/ChannelService.php:81 time()",
+        "  lib/Service/ChannelService.php:128 time()",
+        "  lib/Service/ChannelService.php:147 time()",
+        "  lib/Service/ExfilService.php:89 time()",
+        "  lib/Service/ExfilService.php:91 time()",
+        "  lib/Service/ExfilService.php:115 time()",
+        "  lib/Service/ExfilService.php:116 time()",
+        "  lib/Service/ExfilService.php:137 time()",
+        "  lib/Service/ExfilService.php:139 time()",
+        "  lib/Service/LockdownService.php:153 new DateTime()",
+        "  lib/Service/RewindService.php:165 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 37
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/ChainJob.php:30 getValueInt()",
+        "lib/BackgroundJob/ChainJob.php:32 setValueString()",
+        "lib/BackgroundJob/ChainJob.php:33 setValueInt()",
+        "lib/Command/Verify.php:39 setValueString()",
+        "lib/Command/Verify.php:40 setValueInt()",
+        "lib/Controller/ApiController.php:260 getValueString()",
+        "lib/Controller/ApiController.php:260 getValueInt()",
+        "lib/Controller/SecurityAdminController.php:96 setValueString()",
+        "lib/Controller/SecurityAdminController.php:97 setValueInt()",
+        "lib/Controller/SecurityAdminController.php:102 getValueString()",
+        "lib/Controller/SecurityAdminController.php:103 getValueInt()",
+        "lib/Listener/FileEventListener.php:188 getValueString()",
+        "lib/Service/AttackDrillService.php:63 setValueString()",
+        "lib/Service/AttackDrillService.php:293 setValueString()",
+        "lib/Service/CanaryService.php:120 setValueString()",
+        "lib/Service/CanaryService.php:125 getValueString()",
+        "lib/Service/ChainService.php:37 getValueString()",
+        "lib/Service/ChainService.php:40 setValueString()",
+        "lib/Service/ChainService.php:195 setValueArray()",
+        "lib/Service/ChainService.php:197 getValueInt()",
+        "lib/Service/ChainService.php:198 setValueInt()",
+        "lib/Service/ChainService.php:206 getValueArray()",
+        "lib/Service/Config.php:56 setValueBool()",
+        "lib/Service/Config.php:57 setValueInt()",
+        "lib/Service/Config.php:58 setValueArray()",
+        "lib/Service/Config.php:59 setValueString()",
+        "lib/Service/Config.php:73 getValueBool()",
+        "lib/Service/Config.php:76 getValueInt()",
+        "lib/Service/Config.php:79 getValueArray()",
+        "lib/Service/Config.php:81 getValueString()",
+        "lib/Service/Config.php:93 setValueBool()",
+        "lib/Service/Config.php:96 setValueString()",
+        "lib/Service/Config.php:104 setValueInt()",
+        "lib/Service/Config.php:108 setValueString()",
+        "lib/Service/Config.php:111 setValueBool()",
+        "lib/Service/Config.php:114 setValueString()",
+        "lib/Service/Config.php:117 setValueString()",
+        "lib/Service/Config.php:125 setValueInt()",
+        "lib/Service/Config.php:129 setValueArray()",
+        "lib/Service/Config.php:134 setValueString()",
+        "lib/Service/Config.php:136 setValueString()",
+        "lib/Service/Config.php:138 setValueString()",
+        "lib/Service/Config.php:146 setValueString()",
+        "lib/Service/Config.php:150 setValueString()",
+        "lib/Service/Config.php:156 setValueString()",
+        "lib/Service/Config.php:158 setValueString()",
+        "lib/Service/Config.php:164 setValueBool()",
+        "lib/Service/Config.php:171 setValueArray()",
+        "lib/Service/Config.php:175 setValueArray()",
+        "lib/Service/Config.php:185 setValueInt()",
+        "lib/Service/CoverageService.php:63 getValueString()",
+        "lib/Service/CoverageService.php:67 getValueInt()",
+        "lib/Service/PostureService.php:69 getValueString()",
+        "lib/Service/PostureService.php:150 getValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 54 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/BackgroundJob/ChainJob.php:30 getValueInt()",
+        "  lib/BackgroundJob/ChainJob.php:32 setValueString()",
+        "  lib/BackgroundJob/ChainJob.php:33 setValueInt()",
+        "  lib/Command/Verify.php:39 setValueString()",
+        "  lib/Command/Verify.php:40 setValueInt()",
+        "  lib/Controller/ApiController.php:260 getValueString()",
+        "  lib/Controller/ApiController.php:260 getValueInt()",
+        "  lib/Controller/SecurityAdminController.php:96 setValueString()",
+        "  lib/Controller/SecurityAdminController.php:97 setValueInt()",
+        "  lib/Controller/SecurityAdminController.php:102 getValueString()",
+        "  lib/Controller/SecurityAdminController.php:103 getValueInt()",
+        "  lib/Listener/FileEventListener.php:188 getValueString()",
+        "  lib/Service/AttackDrillService.php:63 setValueString()",
+        "  lib/Service/AttackDrillService.php:293 setValueString()",
+        "  lib/Service/CanaryService.php:120 setValueString()",
+        "  lib/Service/CanaryService.php:125 getValueString()",
+        "  lib/Service/ChainService.php:37 getValueString()",
+        "  lib/Service/ChainService.php:40 setValueString()",
+        "  lib/Service/ChainService.php:195 setValueArray()",
+        "  lib/Service/ChainService.php:197 getValueInt()",
+        "  lib/Service/ChainService.php:198 setValueInt()",
+        "  lib/Service/ChainService.php:206 getValueArray()",
+        "  lib/Service/Config.php:56 setValueBool()",
+        "  lib/Service/Config.php:57 setValueInt()",
+        "  lib/Service/Config.php:58 setValueArray()",
+        "  lib/Service/Config.php:59 setValueString()",
+        "  lib/Service/Config.php:73 getValueBool()",
+        "  lib/Service/Config.php:76 getValueInt()",
+        "  lib/Service/Config.php:79 getValueArray()",
+        "  lib/Service/Config.php:81 getValueString()",
+        "  lib/Service/Config.php:93 setValueBool()",
+        "  lib/Service/Config.php:96 setValueString()",
+        "  lib/Service/Config.php:104 setValueInt()",
+        "  lib/Service/Config.php:108 setValueString()",
+        "  lib/Service/Config.php:111 setValueBool()",
+        "  lib/Service/Config.php:114 setValueString()",
+        "  lib/Service/Config.php:117 setValueString()",
+        "  lib/Service/Config.php:125 setValueInt()",
+        "  lib/Service/Config.php:129 setValueArray()",
+        "  lib/Service/Config.php:134 setValueString()",
+        "  lib/Service/Config.php:136 setValueString()",
+        "  lib/Service/Config.php:138 setValueString()",
+        "  lib/Service/Config.php:146 setValueString()",
+        "  lib/Service/Config.php:150 setValueString()",
+        "  lib/Service/Config.php:156 setValueString()",
+        "  lib/Service/Config.php:158 setValueString()",
+        "  lib/Service/Config.php:164 setValueBool()",
+        "  lib/Service/Config.php:171 setValueArray()",
+        "  lib/Service/Config.php:175 setValueArray()",
+        "  lib/Service/Config.php:185 setValueInt()",
+        "  lib/Service/CoverageService.php:63 getValueString()",
+        "  lib/Service/CoverageService.php:67 getValueInt()",
+        "  lib/Service/PostureService.php:69 getValueString()",
+        "  lib/Service/PostureService.php:150 getValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 51
+        }
+      ]
+    }
+  ],
+  "endpoints": 44,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/",
+      "target": "OCA\\Rewind\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/attack-drill",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::attackHistory",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/attack-drill",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::attackStart",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/attack-drill/{id}/abort",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::attackAbort",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/attack-drill/{id}/report",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::attackReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/attack-drill/{id}/step",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::attackStep",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/canaries",
+      "target": "OCA\\Rewind\\Controller\\AdminController::canaries",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/channel-test",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::channelTest",
+      "openapi": [],
+      "source": "appinfo/routes.php:45 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/channels",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::channelStats",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/config",
+      "target": "OCA\\Rewind\\Controller\\AdminController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/config",
+      "target": "OCA\\Rewind\\Controller\\AdminController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/coverage",
+      "target": "OCA\\Rewind\\Controller\\AdminController::coverage",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/drills",
+      "target": "OCA\\Rewind\\Controller\\AdminController::drills",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/drills",
+      "target": "OCA\\Rewind\\Controller\\AdminController::drillAll",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/incidents",
+      "target": "OCA\\Rewind\\Controller\\AdminController::incidents",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/integrity",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::integrity",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/admin/lockdown",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::lockdownList",
+      "openapi": [],
+      "source": "appinfo/routes.php:53 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/lockdown",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::lockdownSet",
+      "openapi": [],
+      "source": "appinfo/routes.php:54 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/posture/fix",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::postureFix",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/test",
+      "target": "OCA\\Rewind\\Controller\\AdminController::test",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/unfreeze",
+      "target": "OCA\\Rewind\\Controller\\AdminController::unfreeze",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/verify",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::verify",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/admin/webhook-secret",
+      "target": "OCA\\Rewind\\Controller\\SecurityAdminController::webhookSecret",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/activity",
+      "target": "OCA\\Rewind\\Controller\\ApiController::activity",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/compare",
+      "target": "OCA\\Rewind\\Controller\\ApiController::compare",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/drill",
+      "target": "OCA\\Rewind\\Controller\\ApiController::drill",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/drill",
+      "target": "OCA\\Rewind\\Controller\\ApiController::drillRun",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/folders",
+      "target": "OCA\\Rewind\\Controller\\ApiController::folders",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/histogram",
+      "target": "OCA\\Rewind\\Controller\\ApiController::histogram",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/incident/{id}",
+      "target": "OCA\\Rewind\\Controller\\ApiController::incident",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/incident/{id}/dismiss",
+      "target": "OCA\\Rewind\\Controller\\ApiController::dismiss",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/incident/{id}/export",
+      "target": "OCA\\Rewind\\Controller\\SecurityController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/incident/{id}/report",
+      "target": "OCA\\Rewind\\Controller\\ApiController::report",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/lockdown",
+      "target": "OCA\\Rewind\\Controller\\SecurityController::lockdownPreview",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/lockdown",
+      "target": "OCA\\Rewind\\Controller\\SecurityController::lockdownRun",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/lockdown/recreate",
+      "target": "OCA\\Rewind\\Controller\\SecurityController::lockdownRecreate",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/posture",
+      "target": "OCA\\Rewind\\Controller\\SecurityController::posture",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/posture/fix",
+      "target": "OCA\\Rewind\\Controller\\SecurityController::postureFix",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/radar",
+      "target": "OCA\\Rewind\\Controller\\SecurityController::radar",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/rewind",
+      "target": "OCA\\Rewind\\Controller\\ApiController::rewind",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/rewind/preview",
+      "target": "OCA\\Rewind\\Controller\\ApiController::preview",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/rewind/undo",
+      "target": "OCA\\Rewind\\Controller\\ApiController::undo",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/rewind/api/status",
+      "target": "OCA\\Rewind\\Controller\\ApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/rewind/api/unfreeze",
+      "target": "OCA\\Rewind\\Controller\\ApiController::unfreeze",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    }
+  ]
+}
