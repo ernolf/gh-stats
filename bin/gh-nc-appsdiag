@@ -1013,7 +1013,7 @@ run_target() {
 	# From the files alone build-verify cannot tell a stale ignored output from one
 	# that was just built. A make build that exited 0 earlier in this run built it
 	# from this very checkout, and --fresh says so.
-	if [ "$t" = build-verify ] && [ ${#results[@]} -gt 0 ] && printf '%s\n' "${results[@]}" | grep -q '^build	0	'; then
+	if [ "$t" = build-verify ] && [ ${#results[@]} -gt 0 ] && grep -q '^build	0	' < <(printf '%s\n' "${results[@]}"); then
 		args+=(ARGS=--fresh)
 	fi
 	# The output of a run is public, and a vulnerable package named in it would be
@@ -1672,7 +1672,7 @@ pick_tag() {
 	while IFS= read -r tag; do
 		i=$((i + 1))
 		v="${tag#"${tag%%[0-9]*}"}"
-		if printf '%s\n' "$versions" | grep -qxF "$v"; then
+		if grep -qxF "$v" <<<"$versions"; then
 			log "   $i  $tag  (App Store ships it)"
 			[ "$default" -eq 0 ] && default="$i"
 		else
@@ -1779,7 +1779,7 @@ release_diff() {
 	fi
 	staged="$APP_DIR/build/stage/$app_id"
 	# A dist that ran and staged nothing fails the same way a second time.
-	if [ ! -d "$staged" ] && [ ${#results[@]} -gt 0 ] && printf '%s\n' "${results[@]}" | grep -q '^dist	'; then
+	if [ ! -d "$staged" ] && [ ${#results[@]} -gt 0 ] && grep -q '^dist	' < <(printf '%s\n' "${results[@]}"); then
 		log "   make dist ran and staged nothing, so nothing to compare"
 		return 0
 	fi
