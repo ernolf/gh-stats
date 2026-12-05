@@ -1647,17 +1647,40 @@ const ENDPOINT_TERMS = [
 	['OCS route', 'a route under ocs/v2.php/apps/<app id>/, the API Nextcloud offers its clients, which answers in the OCS envelope.'],
 	['OpenAPI scope', 'the part of the OpenAPI description of the Nextcloud API the endpoint is in, set by the #[OpenAPI] attribute of its controller method: default, administration or federation, and ignore for one left out of it; an OCS route without the attribute is in default.'],
 	['Registered', 'whether the server, with the app enabled, lists the route.'],
+	['Reached', 'whether the request reached the route, by the route occ router:match finds for it: yes, the route that comes first for the path instead, or no route, where the server answers 404 or 405 itself. The status of a request that misses its route is not that of the route.'],
 	['Signed in, Anonymous', 'the HTTP status of the route to a request with credentials and to one without; a status of 500 or more is a server error.'],
 ]
 
 // The servers runtime-audit ran on, each with its requests by endpoint and the
-// endpoints it does not register.
+// endpoints it does not register. reach marks a server whose requests say
+// whether they reached their route; a run from before runtime-audit asked occ
+// router:match, or a server before Nextcloud 31, says it of none.
 function auditServers(audit) {
 	return (audit?.runs ?? []).map((run) => ({
 		run,
 		requests: new Map(run.requests.map((r) => [endpointKey(r), r])),
 		missing: new Set(run.notRegistered.map(endpointKey)),
+		reach: run.requests.some((r) => r.reached === true || r.reached === false),
 	}))
+}
+
+// The columns of a server in the table, Reached only where it named routes.
+function serverHeads(s) {
+	return ['Registered', ...(s.reach ? ['Reached'] : []), 'Signed in', 'Anonymous', 'Log']
+}
+
+// yes, the route the request reached instead, or no route; – where the server
+// did not say.
+function reachedCell(r) {
+	if (r.reached === true) {
+		return cell('yes')
+	}
+	if (r.reached !== false) {
+		return cell('–', 'muted')
+	}
+	const td = r.matched ? cell(code(r.matched), 'open') : cell('no route', 'open')
+	td.title = r.matched ? 'the server matched the request to this route, which comes first for the path' : 'no route matches the path, so the server answered 404 or 405 itself'
+	return td
 }
 
 // One row per endpoint: what the source declares, as php-audit reads it, and
@@ -1684,18 +1707,20 @@ function serverCells(s, skipped, e) {
 			: s.run.routesListed && (e.kind === 'route' || e.kind === 'OCS' || e.kind === null) ? yesNo(true)
 				: cell('–', 'muted')
 	if (r) {
+		const missed = r.reached === false ? `; the answer of ${r.matched ?? 'the server'}, not of this route` : ''
 		const status = (n, title) => {
 			const td = statusCell(n)
-			td.title = title
+			td.title = title + missed
 			return td
 		}
-		return [registered, status(r.auth, `requested as ${r.as}`),
+		return [registered, ...(s.reach ? [reachedCell(r)] : []), status(r.auth, `requested as ${r.as}`),
 			status(r.anon, r.public ? 'without credentials; a public page, which answers anyone' : 'without credentials'), logCell(r.log)]
 	}
 	const skip = skipped.get(key)
+	const span = String(serverHeads(s).length - 1)
 	return [registered, skip
-		? el('td', { colspan: '3', class: 'muted' }, 'not called: no value for ', ...skip.missing.flatMap((x, i) => [i ? ', ' : '', code(x)]))
-		: el('td', { colspan: '3', class: 'muted' }, '–')]
+		? el('td', { colspan: span, class: 'muted' }, 'not called: no value for ', ...skip.missing.flatMap((x, i) => [i ? ', ' : '', code(x)]))
+		: el('td', { colspan: span, class: 'muted' }, '–')]
 }
 
 function endpointHeadline(rows, servers, skipped) {
@@ -1707,10 +1732,14 @@ function endpointHeadline(rows, servers, skipped) {
 		el('p', {}, declared ? `The source declares ${plural(declared, 'endpoint')}: ${parts.join(', ')}.` : 'php-audit lists no endpoint of this run.',
 			extra ? ` ${plural(extra, 'more endpoint')} runtime-audit knows and php-audit does not list.` : ''),
 		...servers.map(({ run, requests, missing }) => {
-			const failed = [...requests.values()].filter((r) => r.auth >= 500 || r.anon >= 500).length
+			// A request that missed its route tells nothing about that route, so,
+			// as in route-server-error of runtime-audit, its status does not count.
+			const unreached = [...requests.values()].filter((r) => r.reached === false).length
+			const failed = [...requests.values()].filter((r) => r.reached !== false && (r.auth >= 500 || r.anon >= 500)).length
 			return el('p', {}, `On Nextcloud ${run.server ?? run.tag}, runtime-audit called ${plural(requests.size, 'route')}, signed in and without credentials, `
 				+ `and could not call ${plural(skipped.size, 'route')} for lack of a value of a path parameter. `
 				+ `${run.routesListed ? `${plural(missing.size, 'route')} not registered` : 'The server listed no routes, so whether it registers each one is not known'}`
+				+ `${unreached ? `, ${plural(unreached, 'request')} did not reach ${unreached === 1 ? 'its route' : 'their routes'}` : ''}`
 				+ `${failed ? `, ${plural(failed, 'route')} answered with a server error` : ''}.`)
 		}),
 	]
@@ -1730,14 +1759,15 @@ function endpointLead(m, d) {
 	const wiki = (tool) => (toolHeads[tool] ? [' ', el('a', { class: 'wiki', href: toolHeads[tool].wiki, title: `What ${tool} checks` }, 'wiki')] : [])
 	return [
 		...endpointHeadline(rows, servers, skipped),
-		el('dl', { class: 'facts terms' }, ...ENDPOINT_TERMS.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
+		el('dl', { class: 'facts terms' }, ...ENDPOINT_TERMS.filter(([k]) => k !== 'Reached' || servers.some((s) => s.reach))
+			.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
 		el('div', { class: 'tool-head' }, el('p', {}, 'The source half is what ', code('php-audit'), ...wiki('php-audit'),
 			' reads, each server half what ', code('runtime-audit'), ...wiki('runtime-audit'), ' saw; their findings on the endpoints follow the table.')),
 		el('div', { class: 'audit-scroll' }, el('table', { class: 'audit endpoints' },
 			el('thead', {},
-				el('tr', {}, el('th', { colspan: '6' }, 'Source'), ...servers.map(({ run }) => el('th', { colspan: '4', class: 'server' }, `Nextcloud ${run.server ?? run.tag}`))),
+				el('tr', {}, el('th', { colspan: '6' }, 'Source'), ...servers.map((s) => el('th', { colspan: String(serverHeads(s).length), class: 'server' }, `Nextcloud ${s.run.server ?? s.run.tag}`))),
 				el('tr', {}, ...['Verb', 'Path', 'Kind', 'Controller', 'OpenAPI scope', 'Declared in'].map((h) => el('th', {}, h)),
-					...servers.flatMap(() => ['Registered', 'Signed in', 'Anonymous', 'Log'].map((h, i) => el('th', i ? {} : { class: 'server' }, h))))),
+					...servers.flatMap((s) => serverHeads(s).map((h, i) => el('th', i ? {} : { class: 'server' }, h))))),
 			el('tbody', {}, ...rows.map((e) => el('tr', e.kind === null ? { class: 'skipped' } : {},
 				cell(e.verb ?? '–'), cell(code(e.path)), cell(e.kind ?? '–', e.kind ? '' : 'muted'), cell(code(e.target)),
 				cell((e.openapi ?? []).join(', ')), cell(declaredIn(e.source, m)),
@@ -1753,7 +1783,7 @@ const ENDPOINT_FINDINGS = {
 	'php-audit': new Set(['route-target-missing', 'route-duplicate', 'route-unreferenced', 'cors-unreferenced', 'ocs-unreferenced',
 		'frontend-url-without-route', 'controller-method-unrouted', 'csrf-off-state-changing', 'public-without-rate-limit',
 		'annotations-only', 'openapi-drift', 'openapi-missing', 'routes-unreadable']),
-	'runtime-audit': new Set(['route-not-registered', 'route-server-error', 'controller-not-built', 'route-parameter-missing', 'routes-skipped']),
+	'runtime-audit': new Set(['route-not-registered', 'route-unreached', 'route-server-error', 'controller-not-built', 'route-parameter-missing', 'routes-skipped']),
 }
 
 // The findings on licences besides those of reuse: the licences of the
