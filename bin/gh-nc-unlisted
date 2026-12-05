@@ -9,9 +9,11 @@
 # empty, and keeps every tracked appinfo/info.xml outside a test or example
 # directory that declares a <nextcloud> dependency. The repositories
 # UNLISTED_TOOLS names hold templates and developer tools, whose apps are
-# marked as such. The members of the organisations UNLISTED_ORGS names are
-# owners as well; the repositories of one that has no app and that nothing else
-# names stay out of the result, in a file of their own that is not published.
+# marked as such; of one without a version tag, the stable branches of the
+# majors the server still ships are read as well. The members of the
+# organisations UNLISTED_ORGS names are owners as well; the repositories of one
+# that has no app and that nothing else names stay out of the result, in a file
+# of their own that is not published.
 # The owners the code search of GitHub names for such an info.xml are scanned
 # too, and stay in the scan once they are found.
 # The result replaces its previous copy, from which a repository not pushed
@@ -133,14 +135,22 @@ by their name without a leading v, as sort -V orders it, with an alpha, beta
 or rc version before its release, in any case and after a digit, a - or a .,
 as in 2.0.0-rc.1, 35.0.2rc2 or 1.4.0.RC1.
 
+Of a repository UNLISTED_TOOLS names that has an app and no such tag, every
+app holds branches as well: for each branch stable<major> of a major that a
+release of shipped.json still ships besides master, newest first, the branch,
+its head commit, and the version and the <nextcloud> range its info.xml there
+declares, as {branch, head, version, nextcloud}, where the branch holds the
+app at the same path.
+
 repos holds every repository read, with or without an app, under
 [<host>/]<owner>/<repo> in lower case. One whose pushed time is unchanged is
 taken over from the previous <file> unread, unless it has an app and its entry
-no tags. A run reads at most UNLISTED_MAX_READS repositories, those
-UNLISTED_INCLUDE and UNLISTED_TOOLS name first, then the most recently pushed,
-and leaves the rest to the next run. The repositories of an owner whose
-listing fails are taken over, those of an owner that no longer exists are
-dropped.
+no tags, or it is one of UNLISTED_TOOLS with an app and no tag, whose
+branches follow the majors of shipped.json. A run reads at most
+UNLISTED_MAX_READS repositories, those UNLISTED_INCLUDE and UNLISTED_TOOLS
+name first, then the most recently pushed, and leaves the rest to the next
+run. The repositories of an owner whose listing fails are taken over, those of
+an owner that no longer exists are dropped.
 
 found holds the owners the code search of GitHub has named, in this run or an
 earlier one: the owner of every repository with a file info.xml in a directory
@@ -166,8 +176,8 @@ of shipped.json, nor named by UNLISTED_EXCLUDE; a repository that holds an app
 of either lists none, since its other apps are its test and helper apps. Of
 several repositories with the same id the one created first counts. exapp
 marks an app whose info.xml declares <external-app>, an AppAPI app, tool one of
-a repository UNLISTED_TOOLS names, which is read as one UNLISTED_INCLUDE names.
-The time is UTC throughout.
+a repository UNLISTED_TOOLS names, which is read as one UNLISTED_INCLUDE names;
+such an app without a tag carries its branches. The time is UTC throughout.
 
 UNLISTED_INCLUDE and UNLISTED_EXCLUDE take owners and repositories as owner,
 owner/repo, host/owner or host/owner/repo, separated by spaces or line breaks;
@@ -273,6 +283,10 @@ for var in UNLISTED_INCLUDE UNLISTED_EXCLUDE UNLISTED_TOOLS UNLISTED_ORGS; do
 	"$JQ" -c 'map(select(.why == null))' "$tmp/$var.all" > "$tmp/$var"
 done
 tools="$("$JQ" -c '[.[].spec.key]' "$tmp/UNLISTED_TOOLS")"
+"$JQ" -r '.[]' <<<"$tools" > "$tmp/tools"
+# The majors a release of shipped.json still ships besides master, whose stable
+# branch of a tool without a version tag is read.
+majors="$("$JQ" -r '[.releases[]? | select(.latest and .ref != "master") | .major | tostring] | unique | join(" ")' "$shipped")"
 excluded="$("$JQ" -c '[.[].spec.key | strings]' "$tmp/UNLISTED_EXCLUDE")"
 excluded_ids="$("$JQ" -c '[.[].spec.id | strings | ascii_downcase]' "$tmp/UNLISTED_EXCLUDE")"
 
@@ -452,13 +466,14 @@ element() {
 }
 
 # read_repo <n> <key> <host> <owner/repo> <hidden>: the apps of the repository
-# into read/<n>.json as {key, apps, tag, tags, tarball}; nothing when it could
-# not be read. An info.xml with <external-app> makes an ExApp, one below a test
-# or example directory none. A warning does not name a repository whose
-# <hidden> is 1.
+# into read/<n>.json as {key, apps, tag, tags, tarball}, each app of a tool
+# without a tag with its branches; nothing when it could not be read. An
+# info.xml with <external-app> makes an ExApp, one below a test or example
+# directory none. A warning does not name a repository whose <hidden> is 1.
 read_repo() {
 	local test_dir='/((tests?|fixtures?|examples?|e2e)([-_][^/]*)?|[^/]*[-_](tests?|fixtures?|examples?|e2e))/'
 	local n="$1" key="$2" host="$3" slug="$4" dir="$tmp/clone/$1" f="" path="" parent="" nc="" exapp="" tags="" tarball="" i=""
+	local branch="" head="" branched=false
 	local url="https://$host/$slug.git"
 	local name="$url"
 	[ "$5" = 0 ] || name=""
@@ -490,7 +505,6 @@ read_repo() {
 			'{path: $path, id: $id, name: $name, version: $version, nextcloud: {min: $min, max: $max}, exapp: $exapp}
 			 | select(.id != "")' >> "$dir.apps"
 	done < <("$GIT" -C "$dir" ls-tree -r -z --name-only HEAD | grep -z -E '(^|/)appinfo/info\.xml$' || true)
-	rm -rf "$dir"
 	tags="" tarball=false
 	if [ -s "$dir.apps" ]; then
 		# Only a tag that names a version counts; sort -V would order a name such
@@ -519,14 +533,39 @@ read_repo() {
 		fi
 		! grep -q -E '\.(tar\.gz|tgz)$' "$dir.rel" || tarball=true
 	fi
-	"$JQ" -n -c --arg key "$key" --slurpfile apps "$dir.apps" --arg tags "$tags" --argjson tarball "$tarball" \
+	# A tool without a release has nothing to measure but its branches, so each
+	# stable<major> of a major the server still ships is read: its head commit,
+	# and for every app of the default branch the version and range its
+	# info.xml declares there.
+	: > "$dir.branches"
+	if [ -s "$dir.apps" ] && [ -z "$tags" ] && grep -qxF "$key" "$tmp/tools"; then
+		branched=true
+		while read -r branch; do
+			"$GIT" -C "$dir" fetch -q --depth 1 --filter=blob:none origin "refs/heads/$branch" 2>/dev/null || continue
+			head="$("$GIT" -C "$dir" rev-parse FETCH_HEAD)"
+			while IFS= read -r path; do
+				"$GIT" -C "$dir" cat-file -p "$head:${path:+$path/}appinfo/info.xml" > "$dir.xml" 2>/dev/null || continue
+				nc="$(tr '\r\n\t' '   ' < "$dir.xml" | sed -n 's:.*<nextcloud\([[:space:]][^>]*\)\{0,1\}/\{0,1\}>.*:\1:p')"
+				"$JQ" -n -c --arg path "$path" --arg branch "$branch" --arg head "$head" --arg version "$(element version "$dir.xml")" \
+					--arg min "$(sed -n 's/.*min-version="\([^"]*\)".*/\1/p' <<<"$nc")" \
+					--arg max "$(sed -n 's/.*max-version="\([^"]*\)".*/\1/p' <<<"$nc")" \
+					'{path: $path, branch: $branch, head: $head, version: $version, nextcloud: {min: $min, max: $max}}' >> "$dir.branches"
+			done < <("$JQ" -r '.path' "$dir.apps")
+		done < <("$GIT" ls-remote --heads "$url" 2>/dev/null \
+			| awk -v majors=" $majors " '{ b = $2; sub(/^refs\/heads\//, "", b) }
+				b ~ /^stable[0-9]+$/ && index(majors, " " substr(b, 7) " ") { print b }' | sort -V -r)
+	fi
+	rm -rf "$dir"
+	"$JQ" -n -c --arg key "$key" --slurpfile apps "$dir.apps" --slurpfile branches "$dir.branches" --argjson branched "$branched" \
+		--arg tags "$tags" --argjson tarball "$tarball" \
 		'($tags | split("\n") | map(select(. != ""))) as $t
-		 | {key: $key, apps: $apps, tag: $t[0], tags: $t, tarball: $tarball}' > "$tmp/read/$n.json"
-	rm -f "$dir.err" "$dir.apps" "$dir.xml" "$dir.rel"
+		 | {key: $key, apps: (if $branched then $apps | map(.path as $p | .branches = [$branches[] | select(.path == $p) | del(.path)]) else $apps end),
+		    tag: $t[0], tags: $t, tarball: $tarball}' > "$tmp/read/$n.json"
+	rm -f "$dir.err" "$dir.apps" "$dir.xml" "$dir.rel" "$dir.branches"
 }
 
 # shellcheck disable=SC2090 # UTC_JQ is a jq definition, never split as words
-export tmp JQ GIT GH RETRIES UNLISTED_RELEASES UNLISTED_TAGS UTC_JQ
+export tmp JQ GIT GH RETRIES UNLISTED_RELEASES UNLISTED_TAGS UTC_JQ majors
 export -f warn trouble list element read_repo
 
 awk 'FILENAME == ARGV[1] { hidden[$0]; next }
@@ -563,9 +602,11 @@ awk '{ print NR "\t" tolower(($1 == "github.com" ? "" : $1 "/") $2) }' "$tmp/own
 # mirror, not archived, not empty and not private, every included one that is
 # not empty and not private, none that UNLISTED_EXCLUDE names. Then the ones
 # whose pushed time the previous file holds are taken over, unless they have
-# an app and no tags or an app not yet marked as ExApp or not, and of the rest
-# UNLISTED_MAX_READS are read: the included ones first, so a run that stops
-# at the limit never leaves a tool to the next, then the most recently pushed.
+# an app and no tags or an app not yet marked as ExApp or not, or are a tool
+# with an app and no tag, whose stable branches follow the majors of
+# shipped.json, and of the rest UNLISTED_MAX_READS are read: the included ones
+# first, so a run that stops at the limit never leaves a tool to the next, then
+# the most recently pushed.
 find "$tmp/list" -name 'i*.json' -exec cat {} + > "$tmp/included.json"
 find "$tmp/list" -name '[0-9]*.json' -exec cat {} + > "$tmp/listed.json"
 "$JQ" -n -c --argjson excluded "$excluded" --slurpfile included "$tmp/included.json" --slurpfile listed "$tmp/listed.json" '
@@ -573,10 +614,11 @@ find "$tmp/list" -name '[0-9]*.json' -exec cat {} + > "$tmp/listed.json"
 	 + [$included[][] | select((.empty or .private) | not)])
 	| map(select(.key as $k | any($excluded[]; . as $x | $k == $x or ($k | startswith($x + "/"))) | not))
 	| unique_by(.key) | .[]' > "$tmp/repos"
-"$JQ" -r --slurpfile prev "$prev" --slurpfile included "$tmp/included.json" '
+"$JQ" -r --slurpfile prev "$prev" --slurpfile included "$tmp/included.json" --argjson tools "$tools" '
 	[$included[][] | .key] as $first
 	| $prev[0].repos[.key] as $o
-	| select(($o.pushed // null) != .pushed or (($o.apps // []) != [] and (($o | has("tags") | not) or any($o.apps[]; has("exapp") | not))))
+	| select(($o.pushed // null) != .pushed or (($o.apps // []) != [] and (($o | has("tags") | not) or any($o.apps[]; has("exapp") | not)
+		or ((.key | IN($tools[])) and ($o.tags // []) == []))))
 	| [(if .key | IN($first[]) then 1 else 0 end), .pushed, .key, .host, .repo] | @tsv' "$tmp/repos" \
 	| sort -r | cut -f3- > "$tmp/stale"
 head -n "$UNLISTED_MAX_READS" "$tmp/stale" | awk -F '\t' 'FILENAME == ARGV[1] { hidden[$0]; next }
@@ -611,6 +653,7 @@ left="$(($(wc -l < "$tmp/stale") - UNLISTED_MAX_READS))"
 	   | select(any($r.apps[]; .id | ascii_downcase | IN($known[])) | not) | $r.apps[]
 	   | {id, name, version, nextcloud, exapp, tool: ($k | IN($tools[])), host: $r.host, repo: $r.repo, path,
 	                                tag: $r.tag, tags: $r.tags, tarball: $r.tarball, pushed: $r.pushed, created: $r.created}
+	     + (if .branches then {branches} else {} end)
 	   | select(.id | ascii_downcase | IN($known[], $excluded[]) | not)]
 	| group_by(.id | ascii_downcase) | map(min_by(.created, .host, .repo, .path) | del(.created)) | sort_by(.id | ascii_downcase)
 	| {scanned: $scanned, apps: ., repos: $all,

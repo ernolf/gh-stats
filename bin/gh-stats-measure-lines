@@ -27,6 +27,7 @@ Writes one line per app version, as gh-nc-appsdiag is asked for it:
   -s master nextcloud/server:apps/comments
   nextcloud/absence 1.0.6
   codeberg.org/someone/someapp
+  -b stable35 nextcloud/profiler
 
   - with --shipped, every app of each server release <file> marks as the
     newest of its major, and of master, as that release ships it, and the
@@ -34,12 +35,14 @@ Writes one line per app version, as gh-nc-appsdiag is asked for it:
   - with --unlisted, every app of <file> whose repository publishes no release
     tarball and that is no ExApp, with the version of its newest tag, read from
     the first digit on; an app whose repository has no tag comes without a
-    version, so gh-nc-appsdiag builds its default branch, and one whose tags
-    carry no digit is left out
+    version, so gh-nc-appsdiag builds its default branch, and once more for
+    every branch <file> lists of it, as -b <branch>, so gh-nc-appsdiag builds
+    the head of that branch; one whose tags carry no digit is left out
 
 With --keys, the line of a default branch comes as "<key>\t<line>", the key
 naming the version its info.xml declares, which is the version its run is
-known under.
+known under, and the line of a branch the same way, the key naming its head
+commit after the line, so a new commit makes a new key.
 
       --keys             write the key of a default branch in front
       --shipped <file>   the shipped.json to read
@@ -74,5 +77,6 @@ done
 [ -z "$unlisted" ] || jq -r --argjson keys "$keys" '.apps[] | select(.tarball == false and .exapp != true)
 	| ((if .host == "github.com" then "" else .host + "/" end) + .repo
 	   + (if .path != "" then ":" + .path else "" end)) as $app
-	| if (.tags // []) == [] then (if $keys == 1 then "\($app) \(.version // "")\t" else "" end) + $app
+	| if (.tags // []) == [] then (if $keys == 1 then "\($app) \(.version // "")\t" else "" end) + $app,
+	    (.branches // [] | .[] | "-b \(.branch) \($app)" as $line | (if $keys == 1 then "\($line) \(.head)\t" else "" end) + $line)
 	  else first(.tags[] | sub("^[^0-9]*"; "") | select(. != "")) as $v | "\($app) \($v)" end' "$unlisted"

@@ -268,7 +268,7 @@ function shippedApps(id = null) {
 // with an id only that app.
 function unlistedApps(id = null) {
 	return query(`
-		SELECT id, name, version, platform, exapp, tool, host, repo, path, tags, CAST(strftime('%s', pushed) AS INTEGER) AS pushed
+		SELECT id, name, version, platform, exapp, tool, host, repo, path, tags, branches, CAST(strftime('%s', pushed) AS INTEGER) AS pushed
 		  FROM unlisted WHERE NOT tarball AND ($id IS NULL OR id = $id) ORDER BY id`, { $id: id })
 }
 
@@ -350,7 +350,7 @@ function categories() {
 // warn, style, sec, sec_other, abandoned, endpoints, loader and unreferenced
 // are the counts gh-stats-site-db and gh-stats-security-site take from the
 // findings.
-const MEASUREMENT = `m.dir, m.host, m.owner, m.repo, m.subdir, m.app_id, m.version, m.restrictable, m.server, m.tag, m.stamp, m.tarball, m.signed, m.diff, m.info_xml,
+const MEASUREMENT = `m.dir, m.host, m.owner, m.repo, m.subdir, m.app_id, m.version, m.restrictable, m.server, m.branch, m.tag, m.stamp, m.tarball, m.signed, m.diff, m.info_xml,
 	m.declared, m.shipped_version, m.source, m.warn, m.style, m.sec, m.sec_other, m.abandoned, m.endpoints, m.loader, m.unreferenced,
 	(SELECT s.repo FROM shipped s WHERE s.ref = m.server AND s.id = m.app_id) AS shipped_repo,
 	(SELECT s.path FROM shipped s WHERE s.ref = m.server AND s.id = m.app_id) AS shipped_path,
@@ -468,8 +468,8 @@ function serverLine(ref) {
 
 // The version a run measured, which names its tab on the page of its app: the
 // release line for nextcloud/server, server-<ref> for an app as a server
-// release ships it, else the version of the release, or the directory the run
-// is kept under where it read none.
+// release ships it, branch-<branch> for the head of a branch, else the version
+// of the release, or the directory the run is kept under where it read none.
 function runVersion(m) {
 	if (isServerRun(m)) {
 		return serverLine(m.server)
@@ -477,10 +477,18 @@ function runVersion(m) {
 	if (m.server) {
 		return `server-${m.server.replace(/^v/, '')}`
 	}
+	if (m.branch) {
+		return `branch-${m.branch}`
+	}
 	return m.version ?? m.dir.split('/').at(-2)
 }
 
-function versionLabel(v) {
+// A branch is named with the version its head declares.
+function versionLabel(v, runs) {
+	if (v.startsWith('branch-')) {
+		const declared = runs.map((m) => m.version).find(Boolean)
+		return declared ? `${v.slice(7)} (${declared})` : v.slice(7)
+	}
 	return v.startsWith('server-') ? `Nextcloud ${v.slice(7)}` : v
 }
 
@@ -2326,15 +2334,38 @@ function catalogueRow(a) {
 }
 
 // An app outside the App Store and the server has the row of its newest tag,
-// or of its default branch. Nobody downloads it from a release gh-stats
+// or of its default branch, and a tool without a tag a line below it for each
+// stable branch gh-nc-unlisted read. Nobody downloads it from a release gh-stats
 // samples, so its download columns stay empty and say why. A template or
 // developer tool goes to their tab, an ExApp among them marked as such, any
 // other ExApp to the ExApps; no ExApp is measured.
 function unlistedRow(u) {
 	const version = unlistedVersion(u)
+	const empty = { class: 'num na', title: u.exapp ? 'no release of its repository carries a tarball' : UNLISTED_TEXT }
+	const branches = u.exapp ? [] : JSON.parse(u.branches)
+	const byBranch = branches.length ? measurementsByVersion(u.id) : null
+	const line = (b) => {
+		const runs = byBranch.get(`branch-${b.branch}`)
+		const [checks, sec] = checksCell(runs)
+		if (!runs) {
+			checks.title = `ncmake builds the app from the head of ${b.branch} and checks that build; it has no result yet`
+			checks.append(el('span', { class: 'check-why' }, 'not measured yet'))
+		}
+		const r = {
+			published: null, nc: b.platform, warn: warnings(runs), sec: securityWarnings(runs), abandoned: abandoned(runs), ...setCode({}, runs),
+			compare: el('tr', { class: 'compare', hidden: '' }),
+		}
+		r.tr = el('tr', {}, el('td', { class: 'pick' }), el('td', { class: 'line-label' }, b.branch),
+			el('td', { class: 'tag' }, b.version ?? '', ...restrictionMark(runs ?? [])),
+			el('td', {}, ncRange(b.platform)),
+			el('td'),
+			...['total', ...PERIODS].map(() => el('td', empty)), el('td', { class: 'num' }),
+			abandonedCell(r.abandoned, null, runs), ...codeCells(r, null, runs), ...sec, checks, el('td'))
+		return r
+	}
 	const p = {
 		tab: u.tool ? 'tools' : u.exapp ? 'exapps' : 'apps', listed: false, name: u.name, tag: version, published: null, nc: u.platform,
-		total: null, d1: null, d7: null, d30: null, stars: null, lines: [],
+		total: null, d1: null, d7: null, d30: null, stars: null, lines: branches.map(line),
 		search: `${u.name} ${u.id} ${u.repo}`.toLowerCase(), categories: new Set(),
 	}
 	const runs = version === null || u.exapp ? undefined : measurementsByVersion(u.id).get(version)
@@ -2352,17 +2383,22 @@ function unlistedRow(u) {
 		checks.title = title
 		checks.append(el('span', { class: 'check-why' }, why))
 	}
-	const empty = { class: 'num na', title: u.exapp ? 'no release of its repository carries a tarball' : UNLISTED_TEXT }
+	const head = el('td', {}, el('span', { class: 'name' }, el('a', { href: `#app/${encodeURIComponent(u.id)}` }, u.name)), ...securityMark(u.id), unlistedSource(u), ...exappMark(u))
 	p.main = el('tbody', {}, el('tr', {},
 		el('td', { class: 'pick' }),
-		el('td', {}, el('span', { class: 'name' }, el('a', { href: `#app/${encodeURIComponent(u.id)}` }, u.name)), ...securityMark(u.id), unlistedSource(u), ...exappMark(u)),
+		head,
 		el('td', { class: 'tag' }, version ?? '', ...restrictionMark(runs ?? [])),
 		el('td', {}, ncRange(u.platform)),
 		el('td'),
 		...['total', ...PERIODS].map(() => el('td', empty)), el('td', { class: 'num' }),
 		abandonedCell(p.abandoned, null, runs), ...codeCells(p, null, runs), ...sec, checks, el('td')))
 	p.older = el('tbody', { class: 'older', hidden: '' })
-	p.toggle = el('button', { type: 'button', class: 'toggle', hidden: '' })
+	if (p.lines.length) {
+		p.toggle = olderToggle(p, `unlisted\n${u.id}`)
+		head.append(p.toggle)
+	} else {
+		p.toggle = el('button', { type: 'button', class: 'toggle', hidden: '' })
+	}
 	return p
 }
 
@@ -2994,13 +3030,14 @@ function runsOfApp(id) {
 }
 
 // The versions of an app: its releases, the newest first, then the server
-// releases that ship it, then what the runs of no release are kept under.
+// releases that ship it, then its branches, then what the runs of no release
+// are kept under.
 function appVersions(id) {
-	const group = (v) => (v.startsWith('server-') ? 1 : /^\d/.test(v) ? 0 : 2)
-	const bare = (v) => v.replace(/^server-/, '')
+	const group = (v) => (v.startsWith('server-') ? 1 : v.startsWith('branch-') ? 2 : /^\d/.test(v) ? 0 : 3)
+	const bare = (v) => v.replace(/^(server|branch)-/, '')
 	return [...Map.groupBy(runsOfApp(id), runVersion)]
 		.sort(([a], [b]) => group(a) - group(b) || bare(b).localeCompare(bare(a), 'en', { numeric: true }))
-		.map(([v, runs]) => [v, versionLabel(v), runs])
+		.map(([v, runs]) => [v, versionLabel(v, runs), runs])
 }
 
 // The versions of the server are its release lines, master first, each with
@@ -3403,25 +3440,27 @@ function unlistedRequestCell(id, version, runs, newest) {
 }
 
 // The tags gh-nc-unlisted keeps, newest first, or the default branch of a
-// repository without tags, which only the daily run measures. An ExApp is not
-// measured, so it has no requests.
+// repository without tags and the stable branches of a tool, which only the
+// daily run measures. An ExApp is not measured, so it has no requests.
 function appTags(u) {
 	const runs = measurementsByVersion(u.id)
 	const tags = JSON.parse(u.tags)
 	const asks = Boolean(issues) && tags.length > 0 && !u.exapp
 	const newest = tags.map(tagVersion).find(Boolean)
-	const rows = tags.length ? tags.map((t) => [t, tagVersion(t)]) : [['default branch', u.version ?? '']]
+	const rows = tags.length ? tags.map((t) => [t, tagVersion(t), tagVersion(t)])
+		: [['default branch', u.version ?? '', u.version ?? ''],
+			...JSON.parse(u.branches).map((b) => [b.branch, b.version ?? '', `branch-${b.branch}`])]
 	return el('table', {},
 		el('thead', {}, el('tr', {}, ...['Tag', 'Version'].map((h) => el('th', {}, h)),
 			styleHead(), ...securityHead(), el('th', { title: 'warnings the ncmake analysers found in the ncmake build' }, 'Checks'),
 			...(asks ? [el('th', { title: 'opens a prefilled issue that asks for the measurement' }, 'Request')] : []))),
-		...rows.map(([tag, version]) => {
-			const [checks, sec] = checksCell(version ? runs.get(version) : undefined)
+		...rows.map(([tag, version, key]) => {
+			const [checks, sec] = checksCell(key ? runs.get(key) : undefined)
 			return el('tbody', {}, el('tr', {},
 				el('td', {}, tag),
-				el('td', {}, version, ...restrictionMark(runs.get(version) ?? [])),
+				el('td', {}, version, ...restrictionMark(runs.get(key) ?? [])),
 				...sec, checks,
-				...(asks ? [unlistedRequestCell(u.id, version, runs.get(version), newest)] : [])))
+				...(asks ? [unlistedRequestCell(u.id, version, runs.get(key), newest)] : [])))
 		}))
 }
 
@@ -3440,7 +3479,7 @@ function unlistedPage(u) {
 		]),
 		el('p', { class: 'hint' }, u.exapp
 			? 'The App Store catalogue has no app of this id, and the server ships none. It is an ExApp, which ncmake does not build, so it is not measured.'
-			: 'The App Store catalogue has no app of this id, and the server ships none. No release of its repository carries a tarball, so ncmake builds the app from the tag gh-stats measures, or from the default branch where the repository has no tag, and checks that build: the tarball measured is a build of ncmake, not one of the maintainer.'),
+			: 'The App Store catalogue has no app of this id, and the server ships none. No release of its repository carries a tarball, so ncmake builds the app from the tag gh-stats measures, or from the default branch where the repository has no tag, and a tool without a tag also from the head of each stable branch of a major the server still ships, and checks that build: the tarball measured is a build of ncmake, not one of the maintainer.'),
 		el('h3', {}, 'Tags'),
 		el('div', { class: 'scroll' }, appTags(u)))]
 }

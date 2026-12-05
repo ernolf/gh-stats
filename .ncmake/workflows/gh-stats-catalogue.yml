@@ -58,7 +58,10 @@
 # run names its repository, its directory below the root and that version, for
 # the default branch the version its info.xml declares. One whose tags carry no
 # digit is not sent, nor an ExApp, which is not built. An older tag is measured
-# on request only.
+# on request only. A tool without a tag is sent as well once per branch
+# stable<major> of a major the server still ships, so gh-nc-appsdiag builds the
+# head of that branch, when no complete run names its repository, its
+# directory, that branch and that head commit.
 #
 # The same holds for the apps the server ships, each as a server release ships
 # it: shipped.json names the repository and directory of every app in each
@@ -259,10 +262,12 @@ jobs:
           export SOURCES_CACHE="$STATE/sources.json"
           # "[<host>/]<owner>/<repo> <version>" in lower case, as gh-nc-appslist
           # names a version and gh-nc-appsdiag is asked for it, and for a shipped
-          # app "-s <server release> [<host>/]<owner>/<repo>[:<directory>]". A run
-          # of an app below the root is known under "[<host>/]<owner>/<repo>:<directory> <version>"
-          # as well, as an unlisted app is sent; a run without that key has "-"
-          # in its place, since read -a joins empty fields.
+          # app "-s <server release> [<host>/]<owner>/<repo>[:<directory>]", for
+          # a branch "-b <branch> [<host>/]<owner>/<repo>[:<directory>] <head commit>".
+          # A run of an app below the root is known under
+          # "[<host>/]<owner>/<repo>:<directory> <version>" as well, as an
+          # unlisted app is sent; a run without that key has "-" in its place,
+          # since read -a joins empty fields.
           {
             # Every result, whatever its status: gh-stats-measure.yml repeats a run that
             # says nothing about the app on its own. A run counts only while it
@@ -285,9 +290,11 @@ jobs:
                 | ((if (.repo_host // "github.com") == "github.com" then "" else .repo_host + "/" end)
                    + .owner + "/" + .repo) as $repo
                 | (" " + (.requested_version // .version // "")) as $version
-                | [ (if .server then "-s " + .server + " " + $repo + (if .subdir then ":" + .subdir else "" end)
+                | (if .subdir then ":" + .subdir else "" end) as $dir
+                | [ (if .server then "-s " + .server + " " + $repo + $dir
+                     elif .branch then "-b " + .branch + " " + $repo + $dir + " " + (.head.sha // "")
                      else $repo + $version end),
-                    (if .server or (.subdir | not) then "-" else $repo + ":" + .subdir + $version end),
+                    (if .server or .branch or (.subdir | not) then "-" else $repo + $dir + $version end),
                     (input_filename | rtrimstr("/summary.json")), (.files // [])[] ] | join("\t")' {} + \
                 | while IFS=$'\t' read -r -a run; do
                     keys=("${run[0]}")
@@ -325,12 +332,15 @@ jobs:
           {
             bin/gh-nc-appslist -L "$LINES" -o - | sed '/^#/d'
             # "<key>\t<line>" where the line differs from the key it is known
-            # under: the default branch is measured as the version it declares.
+            # under: the default branch is measured as the version it declares,
+            # a branch at its head commit.
             files=()
             [ ! -s "$STATE/shipped.json" ] || files+=(--shipped "$STATE/shipped.json")
             [ ! -s "$STATE/unlisted.json" ] || files+=(--unlisted "$STATE/unlisted.json")
             [ ${#files[@]} -eq 0 ] || bin/gh-stats-measure-lines --keys "${files[@]}"
-            cat "$STATE/incomplete"
+            # The key of a branch names a commit, which no line takes; the line
+            # above sends its current head again.
+            sed '/^-b /d' "$STATE/incomplete"
           } \
             | awk -F '\t' 'FILENAME == ARGV[1] { known[$0]; next }
                 { k = tolower($1); line = NF > 1 ? $2 : $1 }
