@@ -1352,6 +1352,31 @@ function shippedVersionNote(m) {
 		+ 'What version-drift finds in the other files of the tag stands as it is.')]
 }
 
+// The findings of php-audit on a use of the public API over the majors, whose
+// uses name the majors that have it and those without it. A run from before
+// php-audit wrote them shows the text alone.
+const OCP_USES = new Set(['ocp-missing', 'ocp-since-above-min', 'ocp-removed-soon'])
+
+function ocpUsesNote(uses, m) {
+	const range = ([a, b]) => (a === b ? String(a) : `${a} to ${b}`)
+	return [auditTable(['Use', 'Place', 'Nextcloud with it', 'Missing in'], uses.map((u) => el('tr', {},
+		cell(code(u.symbol)), cell(declaredIn(u.place, m)), cell(range(u.majors)), cell(majorRuns(u.missing), 'fail'))))]
+}
+
+// Majors as runs: 31 to 33, or 30, 31, 33 where they are not one.
+function majorRuns(majors) {
+	const runs = []
+	for (const n of majors) {
+		const last = runs.at(-1)
+		if (last && n === last[1] + 1) {
+			last[1] = n
+		} else {
+			runs.push([n, n])
+		}
+	}
+	return runs.map(([a, b]) => (a === b ? String(a) : b === a + 1 ? `${a}, ${b}` : `${a} to ${b}`)).join(', ')
+}
+
 // The shipped packages by licence as they state it, most packages first, as
 // deps-audit counted them; nothing for a run without its JSON.
 function licenceText(fields) {
@@ -1655,10 +1680,11 @@ function installTestTables(data) {
 		...(data.phpunit ? [el('h6', {}, 'PHPUnit'), phpunitTable(run.phpunit)] : [])))
 }
 
-// The place php-audit names for an endpoint, file:line with the key of
-// routes.php after it, or a file alone, linked to that line at the ref the run
-// measured where the repository is on GitHub. A run from before endpoints
-// carried their place has none.
+// The place php-audit names for an endpoint or a use of the public API,
+// file:line with the key of routes.php or the overriding method after it, or a
+// file alone, linked to that line at the ref the run measured where the
+// repository is on GitHub. A run from before endpoints carried their place has
+// none.
 function declaredIn(source, m) {
 	if (!source) {
 		return ''
@@ -1972,6 +1998,12 @@ function runSection(tab, m, d, several) {
 	const drift = fs.find((f) => f.id === 'version-drift' && f.level === 'warn')
 	if (drift) {
 		notes.set(drift, shippedVersionNote(m))
+	}
+	for (const f of fs.filter((x) => x.tool === 'php-audit' && OCP_USES.has(x.id))) {
+		const uses = d.fields.get(`php-audit/${f.id}/uses`)
+		if (uses) {
+			notes.set(f, ocpUsesNote(uses, m))
+		}
 	}
 	const tools = [...Map.groupBy(fs, (f) => f.tool)]
 	for (const tool of Object.keys(tab.tables ?? {})) {
