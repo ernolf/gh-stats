@@ -1082,6 +1082,10 @@ function compareSelect(row) {
 
 // == Badges ==
 
+// The findings of install-test about the PHPUnit suite it runs after the
+// install, phpunit and phpunit-<what went wrong>.
+const isPhpunit = (id) => id === 'phpunit' || id.startsWith('phpunit-')
+
 // The row above the findings of a run is a positive list: a badge stands for
 // something the run found the app to have or to do right, and a run without
 // it shows nothing in its place, so a missing badge says nothing bad by itself.
@@ -1138,8 +1142,10 @@ const BADGES = [
 	} },
 	{ id: 'changelog', of: (run) => run.pass('changelog-lint', 'changelog-section', 'Changelog') },
 	// Installed and used on real servers: a badge only where no server of the
-	// run warns, since each server reports its own ok.
-	{ id: 'installs', of: (run) => (run.warns('install-test') || run.warns('install-test-tarball') ? null : run.pass('install-test', 'install', 'Installs')) },
+	// run warns, since each server reports its own ok. The PHPUnit suite, which
+	// install-test runs after the install, has a badge of its own.
+	{ id: 'installs', of: (run) => (run.warns('install-test', (id) => !isPhpunit(id)) || run.warns('install-test-tarball') ? null : run.pass('install-test', 'install', 'Installs')) },
+	{ id: 'tests', of: (run) => (run.warns('install-test', isPhpunit) ? null : run.pass('install-test', 'phpunit', 'Tests pass')) },
 	{ id: 'runtime', of: (run) => (run.warns('runtime-audit') ? null : run.pass('runtime-audit', 'runtime', 'Runs clean')) },
 	// The class map of the Composer loader at level 1, where php-audit read the
 	// app and none of its class loading findings warns.
@@ -1600,9 +1606,41 @@ function runtimeAuditTables(data) {
 		...(run.upgradeOutput.length ? [el('h6', {}, 'occ upgrade'), el('pre', {}, run.upgradeOutput.join('\n'))] : [])))
 }
 
+// The PHPUnit suite of a server, where the run asked for it: an app without a
+// PHPUnit configuration has no suite, which is no failure; a suite that ran has
+// the counts of its JUnit log, or none where PHPUnit wrote no log.
+function phpunitHead(u) {
+	if (u?.state === 'none') {
+		return 'no PHPUnit suite'
+	}
+	if (u?.state !== 'ran') {
+		return 'PHPUnit did not run'
+	}
+	const t = u.totals
+	return `PHPUnit ${u.rc === 0 ? 'passes' : 'fails'}${t ? `: ${plural(t.tests, 'test')}${t.failures ? `, ${t.failures} failed` : ''}${t.errors ? `, ${t.errors} with an error` : ''}` : ''}`
+}
+
+const PHPUNIT_NOT_RUN = {
+	none: 'No suite: the app has no PHPUnit configuration.',
+	nobin: 'Not run: the app has a PHPUnit configuration, and composer install brought no PHPUnit.',
+	copy: 'Not run: the checkout could not be copied into the server.',
+}
+
+function phpunitTable(u) {
+	if (u?.state !== 'ran') {
+		return el('p', { class: u?.state === 'none' ? 'muted' : '' }, PHPUNIT_NOT_RUN[u?.state] ?? 'Not run: the server stopped before it.')
+	}
+	const t = u.totals
+	const n = (v, bad = false) => (t ? cell(String(v), bad && v ? 'fail' : '') : cell('–', 'muted'))
+	return auditTable(['Configuration', 'Exit code', 'Tests', 'Assertions', 'Failures', 'Errors', 'Skipped'], [el('tr', {},
+		cell(code(u.config)), cell(String(u.rc ?? '–'), u.rc === 0 ? '' : 'fail'),
+		n(t?.tests), n(t?.assertions), n(t?.failures, true), n(t?.errors, true), n(t?.skipped))])
+}
+
 function installTestTables(data) {
 	return data.runs.map((run) => el('details', { class: 'audit-run' },
-		el('summary', {}, `${runHead(run)}: ${run.enabled ? 'enabled' : 'not enabled'}, ${run.requests.length} requests, ${run.log.entries.length} log lines`),
+		el('summary', {}, `${runHead(run)}: ${run.enabled ? 'enabled' : 'not enabled'}, ${run.requests.length} requests, ${run.log.entries.length} log lines`
+			+ `${data.phpunit ? `, ${phpunitHead(run.phpunit)}` : ''}`),
 		el('h6', {}, 'Requests'),
 		auditTable(['Name', 'Path', 'Status'], run.requests.map((r) => el('tr', {}, cell(r.name), cell(code(r.path)), statusCell(r.status)))),
 		el('h6', {}, 'Steps'),
@@ -1613,7 +1651,8 @@ function installTestTables(data) {
 			? auditTable(['Level', 'App', 'URL', 'Message', 'Names the app'], run.log.entries.map((e) => el('tr', {},
 				cell(LOG_LEVELS[e.level] ?? String(e.level), e.level >= 3 ? 'fail' : ''), cell(e.app ?? ''), cell(e.url ?? ''),
 				cell(el('pre', {}, e.message ?? '')), yesNo(e.namesApp, false))))
-			: el('p', { class: 'muted' }, 'No log lines.')))
+			: el('p', { class: 'muted' }, 'No log lines.'),
+		...(data.phpunit ? [el('h6', {}, 'PHPUnit'), phpunitTable(run.phpunit)] : [])))
 }
 
 // The place php-audit names for an endpoint, file:line with the key of

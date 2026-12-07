@@ -183,7 +183,8 @@ install-test of each run that has either result, as a JSON object by tool:
 per server the routes with their controller, statuses and log lines of the
 app, the routes skipped for a missing parameter, and every command, job,
 settings form and step with its result and the log lines of the app, without
-the setup checks and background jobs of the whole server.
+the setup checks and background jobs of the whole server, and of install-test
+the PHPUnit suite with its configuration, exit code and counts.
 
 Beside <file>, samples/<project>.json holds the samples of each project, of
 the assets the summary counts, as a JSON array with one entry per asset:
@@ -354,7 +355,10 @@ links_sql="$(jq -r "$release_url"'
 # them, for the tables of the run block: every route with its controller, the
 # statuses and the log lines of the app, and every step with its result and the
 # log lines of the app, while the setup checks and background jobs of the whole
-# server, the larger part of the result, are left out. Of php-audit the
+# server, the larger part of the result, are left out. Of the PHPUnit suite of
+# install-test the state, the configuration, the exit code and the counts of its
+# JUnit log are kept, not its output, whose tail the failing finding quotes;
+# phpunit says whether the run asked for the suite at all. Of php-audit the
 # endpoints its public result lists are kept, for the endpoint table.
 # q doubles each quote with split and join, not gsub: a finding may quote a
 # whole minified line of megabytes, and gsub takes minutes and gigabytes on it.
@@ -381,8 +385,9 @@ tables_jq='
 				capabilities: (.capabilities.step | step), newCapabilities: (.capabilities.added // []),
 				dav: (.dav | step), repair: [(.repair // [])[] | step]}]}
 		elif $tool == "install-test" or $tool == "install-test-tarball" then
-			{runs: [.runs[]? | {tag, server, php, failed, stopped, enable, enabled, requests: (.requests // []), cron,
-				log: {unread: .log.unread, entries: [(.log.entries // [])[] | {level, app, url, message, namesApp}]}}]}
+			{phpunit: (.phpunit != null), runs: [.runs[]? | {tag, server, php, failed, stopped, enable, enabled, requests: (.requests // []), cron,
+				log: {unread: .log.unread, entries: [(.log.entries // [])[] | {level, app, url, message, namesApp}]},
+				phpunit: (.phpunit | if . == null then null else {state, config, rc, totals} end)}]}
 		elif $tool == "php-audit" then
 			(.endpointList // empty | {endpoints: .})
 		else empty end;'
@@ -1083,9 +1088,11 @@ SELECT dir, 'gh-nc-appsdiag', -1, 'warn', 'no-tag',
   FROM measurements WHERE source = 'tarball';
 -- A server of install-test or runtime-audit that did not start, or stopped
 -- before a request, measured nothing of the app; its warning counts like a
--- target that failed without a result, and says so.
+-- target that failed without a result, and says so. So does a PHPUnit suite
+-- that did not run because the server stopped before it or the checkout could
+-- not be copied into the server.
 UPDATE findings SET text = text || char(10) || 'This is no finding in the app: the check did not run, and the cause lies with ncmake or the run.'
- WHERE (tool IN ('install-test', 'install-test-tarball') AND id IN ('install-not-run', 'install-stopped'))
+ WHERE (tool IN ('install-test', 'install-test-tarball') AND id IN ('install-not-run', 'install-stopped', 'phpunit-not-run'))
     OR (tool = 'runtime-audit' AND id IN ('server-not-run', 'server-stopped'));
 INSERT INTO findings (dir, tool, n, level, id, text, file, line)
 SELECT dir, name, 0, 'warn', 'failed', 'make ' || name || ' ended with exit ' || exit || ' and left no result.'
