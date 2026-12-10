@@ -86,6 +86,13 @@ async function fetchDatabase(url, bytes, onProgress) {
 	return buf
 }
 
+// The files beside the database are gzip-compressed, which keeps the site within
+// the size Pages deploys. Pages serves a .gz file as application/gzip without a
+// Content-Encoding, so the browser hands it over compressed.
+function inflatedJson(res) {
+	return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).json()
+}
+
 function megabytes(n) {
 	return (n / 1048576).toFixed(1) + ' MB'
 }
@@ -520,13 +527,13 @@ function detailLink(runs, tab, attrs, ...text) {
 // after them.
 async function findingsOf(m) {
 	const path = m.dir.split('/').map(encodeURIComponent).join('/')
-	const urls = [`${findingsBase}${path}.json`, ...(m.sec !== null ? [`security/${path}/findings.json`] : [])]
+	const urls = [`${findingsBase}${path}.json.gz`, ...(m.sec !== null ? [`security/${path}/findings.json`] : [])]
 	const lists = await Promise.all(urls.map(async (url) => {
 		const res = await fetch(url)
 		if (!res.ok) {
 			throw new Error(`${url}: HTTP ${res.status}`)
 		}
-		return res.json()
+		return url.endsWith('.gz') ? inflatedJson(res) : res.json()
 	}))
 	return lists.flat()
 }
@@ -640,12 +647,12 @@ function reopenCarried() {
 // The samples of a project, from the file beside the database, into the table,
 // which the database brings empty.
 async function fetchSamples(project) {
-	const url = `${samplesBase}${project.split('/').map(encodeURIComponent).join('/')}.json`
+	const url = `${samplesBase}${project.split('/').map(encodeURIComponent).join('/')}.json.gz`
 	const res = await fetch(url)
 	if (!res.ok) {
 		throw new Error(`${url}: HTTP ${res.status}`)
 	}
-	const assets = await res.json()
+	const assets = await inflatedJson(res)
 	const stmt = db.prepare('INSERT INTO samples (ts, host, owner, repo, tag, asset, downloads) VALUES (?, ?, ?, ?, ?, ?, ?)')
 	db.run('BEGIN')
 	try {
@@ -1539,12 +1546,12 @@ async function tablesOf(m) {
 	if (!query('SELECT 1 FROM run_tables WHERE dir = $dir', { $dir: m.dir }).length) {
 		return {}
 	}
-	const url = `${tablesBase}${m.dir.split('/').map(encodeURIComponent).join('/')}.json`
+	const url = `${tablesBase}${m.dir.split('/').map(encodeURIComponent).join('/')}.json.gz`
 	const res = await fetch(url)
 	if (!res.ok) {
 		throw new Error(`${url}: HTTP ${res.status}`)
 	}
-	return res.json()
+	return inflatedJson(res)
 }
 
 // The levels of the Nextcloud log, by number.
