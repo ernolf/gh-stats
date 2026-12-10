@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 [ernolf] Raphael Gradenwitz <raphael.gradenwitz@googlemail.com>
+# SPDX-License-Identifier: MIT
+#
+# Keeps the issue of the workflows that stop passing, with gh-stats-alert. A
+# workflow fails from the time a run created after its newest successful run
+# ended red; one that a cron dispatches fails as well from the time its newest
+# run is one interval old. The issue is warn after the Actions variable
+# WARN_WORKFLOW_FAIL, default 1h, alarm after ALARM_WORKFLOW_FAIL, default 4h,
+# and closed once every workflow passes again. Only what is certain counts: a
+# run that is still going counts for nothing, and a cancelled run is red only
+# when a job of it exceeded its timeout.
+#
+# An external cron dispatches it every 15 minutes, for example with a
+# /etc/cron.d entry whose retry repeats a failed dispatch and whose logger
+# keeps its output:
+#
+#   */15 * * * * root retry gh workflow run gh-stats-watch.yml -R ernolf/gh-stats 2>&1 | /usr/bin/logger -t gh-stats-dispatch
+#
+# The schedule stands in for that cron when it does not run, and only that:
+# GitHub starts a scheduled run hours late or not at all.
+
+name: Watch the workflows
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11 */6 * * *'
+
+permissions:
+  contents: read
+
+# A queued check reads the runs as they are when it starts, so it is as good
+# as the one it replaces.
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  watch:
+    name: watch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Checks gh-stats-alert out.
+      contents: read
+      # Lists the runs of the workflows and the jobs of a cancelled run.
+      actions: read
+      # Reads the annotations of a cancelled job.
+      checks: read
+      # Opens, labels, comments on and closes the issue, and creates the
+      # labels warn and alarm where the repository lacks them.
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A cron dispatches the sampler every 30 minutes and security and
+      # deps-recheck once a day; another workflow dispatches the others, so
+      # only their red runs count.
+      - name: Check the workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WARN_WORKFLOW_FAIL: ${{ vars.WARN_WORKFLOW_FAIL }}
+          ALARM_WORKFLOW_FAIL: ${{ vars.ALARM_WORKFLOW_FAIL }}
+        run: >-
+          bin/gh-stats-alert workflows
+          gh-stats-sampler.yml:30m
+          gh-stats-catalogue.yml
+          gh-stats-site.yml
+          gh-stats-measure.yml
+          gh-stats-security.yml:24h
+          gh-stats-deps-recheck.yml:24h
+          gh-stats-unlisted.yml

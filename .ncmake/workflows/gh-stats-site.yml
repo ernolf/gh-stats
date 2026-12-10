@@ -31,6 +31,13 @@
 # issue assigned to the owner of the repository, comments there when the list
 # changes, and closes the issue once a build leaves nothing out.
 #
+# Pages documents a limit of 1 GB for a site, and it stopped serving this one at
+# about 1.25 GB while the deployment still reported success. The build job
+# measures the site as the sum of its file sizes, and the report job keeps an
+# issue of it with gh-stats-alert: warn from the Actions variable
+# WARN_SITE_SIZE, default 1GB, alarm from ALARM_SITE_SIZE, default 1.2GB,
+# closed by the first build below WARN_SITE_SIZE.
+#
 # The libraries are shipped with the site, so visitors load nothing from a
 # third-party host. site/package-lock.json names the version of each and the
 # integrity the npm registry lists for its tarball; Dependabot keeps it up to
@@ -67,6 +74,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       unreadable: ${{ steps.db.outputs.unreadable }}
+      size: ${{ steps.size.outputs.bytes }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -216,6 +224,13 @@ jobs:
           mv "$SITE/lib/dompurify/dist/"* "$SITE/lib/dompurify/"
           rmdir "$SITE/lib/dompurify/dist"
 
+      - name: Measure the site
+        id: size
+        run: |
+          bytes="$(find "$SITE" -type f -printf '%s\n' | awk '{ s += $1 } END { printf "%.0f\n", s }')"
+          echo "The site is $bytes bytes"
+          echo "bytes=$bytes" >> "$GITHUB_OUTPUT"
+
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -353,12 +368,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      # Opens, comments on and closes the issue of the results left out.
+      # Checks gh-stats-alert out.
+      contents: read
+      # Opens, labels, comments on and closes the issues of the results left
+      # out and of the site size, and creates the labels warn and alarm where
+      # the repository lacks them.
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       UNREADABLE: ${{ needs.build.outputs.unreadable }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       # The text names no run, so an unchanged list leaves the issue as it is.
       - name: Report the results left out
         run: |
@@ -382,3 +406,13 @@ jobs:
           elif [ "$(gh issue view "$number" --json body,comments --jq '[.body, .comments[].body] | last')" != "$(cat "$body")" ]; then
             gh issue comment "$number" --body-file "$body"
           fi
+
+      # The size has nothing to do with the results left out, so it is
+      # reported as well when the step before fails.
+      - name: Report the site size
+        if: ${{ !cancelled() }}
+        env:
+          SITE_SIZE: ${{ needs.build.outputs.size }}
+          WARN_SITE_SIZE: ${{ vars.WARN_SITE_SIZE }}
+          ALARM_SITE_SIZE: ${{ vars.ALARM_SITE_SIZE }}
+        run: bin/gh-stats-alert size "$SITE_SIZE"
