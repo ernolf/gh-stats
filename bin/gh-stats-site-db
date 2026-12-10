@@ -166,28 +166,30 @@ repository under its current name, plus
              other hosts of the projects and of the unlisted apps, which are
              Forgejo or Gitea hosts
 
-Beside <file>, findings/<run dir>.json holds the findings of each run as a JSON
-array: the findings of the analysers with the file and line they name, the
-findings of other targets with the same cause they name in covers and, for a
-finding that lists files, how many of its last lines are paths, for a
-finding whose entries the analyser folds, where each fold starts in its lines
-and how many it holds, style 1 for a finding of a style lint, and one
-finding per aborted run, failed target, skipped JSON result and REUSE lint. An
-app of the server tree runs no REUSE lint of its own: its REUSE finding comes
+Beside <file>, findings/<run dir>.json.gz holds the findings of each run as a
+gzip-compressed JSON array: the findings of the analysers with the file and
+line they name, the findings of other targets with the same cause they name in
+covers and, for a finding that lists files, how many of its last lines are
+paths, for a finding whose entries the analyser folds, where each fold starts
+in its lines and how many it holds, style 1 for a finding of a style lint, and
+one finding per aborted run, failed target, skipped JSON result and REUSE lint.
+An app of the server tree runs no REUSE lint of its own: its REUSE finding comes
 from the reuse.json of the newest run of nextcloud/server at the same server
 release, by the files below the directory of the app, and says so where no
 such run has one.
 
-Beside <file>, tables/<run dir>.json holds the runs of runtime-audit and
-install-test of each run that has either result, as a JSON object by tool:
+Beside <file>, tables/<run dir>.json.gz holds the runs of runtime-audit and
+install-test of each run that has either result, as a gzip-compressed JSON
+object by tool:
 per server the routes with their controller, statuses and log lines of the
 app, the routes skipped for a missing parameter, and every command, job,
 settings form and step with its result and the log lines of the app, without
 the setup checks and background jobs of the whole server, and of install-test
 the PHPUnit suite with its configuration, exit code and counts.
 
-Beside <file>, samples/<project>.json holds the samples of each project, of
-the assets the summary counts, as a JSON array with one entry per asset:
+Beside <file>, samples/<project>.json.gz holds the samples of each project, of
+the assets the summary counts, as a gzip-compressed JSON array with one entry
+per asset:
 [host, owner, repo, tag, asset, [[ts, downloads], ...]]. A project without
 samples has an empty array.
 
@@ -203,9 +205,10 @@ at its start.
 
 Options:
   -o, --output <file>  the database to write; the findings of each measurement
-                       go to findings/<run dir>.json beside it, the runs of
-                       runtime-audit and install-test to tables/<run dir>.json,
-                       the samples of each project to samples/<project>.json
+                       go to findings/<run dir>.json.gz beside it, the runs of
+                       runtime-audit and install-test to
+                       tables/<run dir>.json.gz, the samples of each project to
+                       samples/<project>.json.gz
   -r, --results <dir>  the directory apps/ of a checkout of the data branch;
                        without it the three measurement tables stay empty
                        and no findings are written
@@ -1496,5 +1499,11 @@ if [ -n "$missing" ]; then
 	rm -rf "$out" "$findings" "$samples_dir" "$tables_dir"
 	die "no head in $heads for $missing"
 fi
+# Pages leaves a site past about 1.25 GB unserved while its deployment reports
+# success. The files beside the database make up most of the site as JSON and
+# a tenth of that gzip-compressed; the page inflates them.
+for dir in "$findings" "$tables_dir" "$samples_dir"; do
+	[ ! -d "$dir" ] || find "$dir" -type f -name '*.json' -exec gzip -n {} +
+done
 trap - ERR
 echo "site database written to $out ($(stat -c %s "$out") bytes)"
