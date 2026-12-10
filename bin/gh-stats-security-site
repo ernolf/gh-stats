@@ -3,14 +3,15 @@
 # SPDX-License-Identifier: MIT
 #
 # gh-stats-security-site - keep a private copy of the site with the security
-# results in it. The tool takes the site of the newest successful run of the
-# site workflow as that run uploaded it for Pages, adds what gh-stats-security
-# --export decrypts to its database, and makes it the current build of
-# <site-dir>, which a web server serves from <site-dir>/current. The page shows
-# the security results only where its database has them, so the public site
-# stays as it is. As the findings of the public targets, those of the security
-# targets are not in the database: each run has them in security/<run
-# dir>/findings.json, beside the output of its targets.
+# results in it. The tool takes the site of the newest run of the site workflow
+# on main as that run uploaded it for Pages, whether Pages serves it or not,
+# adds what gh-stats-security --export decrypts to its database, and makes it
+# the current build of <site-dir>, which a web server serves from
+# <site-dir>/current. The page shows the security results only where its
+# database has them, so the public site stays as it is. As the findings of the
+# public targets, those of the security targets are not in the database: each
+# run has them in security/<run dir>/findings.json, beside the output of its
+# targets.
 #
 # Everything below <site-dir> is plain text: the database with the security
 # findings and the output of every security target. Only a server that only the
@@ -24,14 +25,15 @@ usage() {
 	cat <<'EOF'
 Usage: gh-stats-security-site [-i <identity>] [-d <dir>] [-g <group>] <site-dir>
 
-Builds <site-dir>/builds/<stamp>/ from the Pages artifact of the newest
-successful run of the site workflow and the security results of the data
-branch, and points <site-dir>/current at it. The build before it stays as the
-fallback, older ones are removed. The artifact is kept in <site-dir>/cache/
-until another run replaces it. The security results land in the database of the
-build, the output of each security target in security/<run dir>/<target>.log
-beside it and the findings of the run in security/<run dir>/findings.json. A
-run that the database of the artifact does not hold is left out.
+Builds <site-dir>/builds/<stamp>/ from the Pages artifact of the newest run of
+the site workflow on main that uploaded one, whether Pages serves it or not,
+and the security results of the data branch, and points <site-dir>/current at
+it. The build before it stays as the fallback, older ones are removed. The
+artifact is kept in <site-dir>/cache/ until another run replaces it. The
+security results land in the database of the build, the output of each
+security target in security/<run dir>/<target>.log beside it and the findings
+of the run in security/<run dir>/findings.json. A run that the database of the
+artifact does not hold is left out.
 
 Each build gets a database path of its own, so a browser never mixes a cached
 config.json with another database. One run at a time holds <site-dir>/.lock;
@@ -114,9 +116,17 @@ retry() {
 	done
 }
 
-run_id="$(retry timeout "$call_timeout" "$GH" run list -R "$gh_repo" -w "$workflow" -s success -L 1 --json databaseId -q '.[0].databaseId')" \
+# A run fails when Pages does not serve the build it uploaded, as with a site
+# past the size Pages serves, while its artifact still holds the newest data;
+# so the newest run with an artifact counts, whatever became of its deploy. A
+# run of another branch builds too, but Pages deploys only from main.
+runs="$(retry timeout "$call_timeout" "$GH" run list -R "$gh_repo" -w "$workflow" -b main -L 100 --json databaseId -q '[.[].databaseId] | join(",")')" \
 	|| die "cannot list the runs of $workflow"
-[ -n "$run_id" ] || die "no successful run of $workflow"
+[ -n "$runs" ] || die "no run of $workflow on main"
+run_id="$(retry timeout "$call_timeout" "$GH" api --hostname "${gh_repo%%/*}" "repos/${gh_repo#*/}/actions/artifacts?name=github-pages&per_page=100" \
+	-q "[.artifacts[] | select((.expired | not) and (.workflow_run.id | IN($runs)))] | max_by(.workflow_run.id) | .workflow_run.id // empty")" \
+	|| die "cannot list the artifacts of $gh_repo"
+[ -n "$run_id" ] || die "no run of $workflow on main has its github-pages artifact"
 data_head="$(retry timeout "$call_timeout" "$GH" api --hostname "${gh_repo%%/*}" "repos/${gh_repo#*/}/branches/$data_branch" -q .commit.sha)" 	|| die "cannot read the head of $data_branch"
 
 # What the current build was made of: the site run, the data branch and the
