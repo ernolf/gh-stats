@@ -1,0 +1,463 @@
+#!/usr/bin/env -S LC_CTYPE=C.UTF-8 LC_MESSAGES=C bash
+# SPDX-FileCopyrightText: 2026 [ernolf] Raphael Gradenwitz <raphael.gradenwitz@googlemail.com>
+# SPDX-License-Identifier: MIT
+#
+# gh-stats-alert - keep the issues that say when the site nears the size Pages
+# serves and when a workflow stops passing. Each of the two has one open issue
+# at a time, at the level warn or alarm, which its label names; a repository
+# that lacks the label, a new one or a copy, gets it the first time an issue
+# needs it. An issue is opened when a threshold is crossed, assigned to the
+# owner of the repository and mentions them, so the token of a workflow has to
+# open it: GitHub does not notify anyone of what their own token does. Once
+# everything is below the thresholds again, an all-clear closes it, and a
+# closed issue stays closed: the next one is a new issue.
+#
+# An issue has to mean what it says, so only what is certain counts. A run that
+# is still going counts for nothing, nor does a run cancelled by hand or by a
+# newer run of its concurrency group. GitHub also cancels a job that exceeds its
+# timeout-minutes; such a run is red, and an annotation of the job tells it
+# apart.
+
+set -euo pipefail
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+usage() {
+	cat <<'EOF'
+Usage: gh-stats-alert size <bytes>
+       gh-stats-alert workflows [-b <branch>] <workflow>[:<interval>]...
+
+size keeps the issue of the site size, where <bytes> is the size of the site,
+the sum of the sizes of its files: warn from WARN_SITE_SIZE, alarm from
+ALARM_SITE_SIZE.
+
+workflows keeps the issue of the workflows that stop passing. A workflow fails
+from the time a run created after its newest successful run ended red: with
+the conclusion failure, timed_out or startup_failure, or cancelled because a
+job exceeded its timeout. While a run created after that one is still going,
+the failure counts only once a second run has ended red, unless the issue
+already lists the workflow. A workflow with an <interval>, how often a cron
+starts it, fails as well from the time its newest run is one <interval> old.
+It is warn after WARN_WORKFLOW_FAIL and alarm after ALARM_WORKFLOW_FAIL.
+
+A size is a number with a unit: kB, MB and GB count in steps of 1000, KiB, MiB
+and GiB in steps of 1024, and without a unit it is bytes. A duration takes m,
+h or d, and without a unit it is hours. Case does not matter, and a fraction
+takes a point: 1.1GB, 900MiB, 1.5h, 90m. A value that cannot be read, or a
+WARN_ above its ALARM_, stops the run; a WARN_ equal to its ALARM_ skips the
+warning.
+
+  -b, --branch <branch>  the branch whose runs count, default main
+  -h, --help             this text
+
+Environment:
+  GH_REPO                the repository as owner/name, required
+  WARN_SITE_SIZE         default 1GB
+  ALARM_SITE_SIZE        default 1.2GB
+  WARN_WORKFLOW_FAIL     default 1h
+  ALARM_WORKFLOW_FAIL    default 4h
+  GITHUB_REPOSITORY_OWNER  who is assigned and mentioned, default the owner
+                         in GH_REPO
+  GITHUB_SERVER_URL, GITHUB_RUN_ID  the run that reports, for its link
+  GH_STATS_ALERT_ATTEMPTS  how often a read from GitHub is tried, default 5
+  GH_STATS_ALERT_CALL_TIMEOUT  seconds before a call is given up, default 60
+  GH_BIN, JQ_BIN
+EOF
+}
+
+attempts="${GH_STATS_ALERT_ATTEMPTS:-5}"
+call_timeout="${GH_STATS_ALERT_CALL_TIMEOUT:-60}"
+GH="${GH_BIN:-/usr/bin/gh}"
+JQ="${JQ_BIN:-/usr/bin/jq}"
+branch=main args=()
+while [ $# -gt 0 ]; do
+	case "$1" in
+		-h|--help) usage; exit 0 ;;
+		-b|--branch)
+			[ $# -ge 2 ] || die "$1 needs a branch"
+			branch="$2"; shift ;;
+		-*) die "unknown option $1, see --help" ;;
+		*) args+=("$1") ;;
+	esac
+	shift
+done
+[ "${#args[@]}" -ge 1 ] || die "no command, see --help"
+case "${args[0]}" in
+	size) [ "${#args[@]}" -eq 2 ] || die "size takes the size alone, see --help" ;;
+	workflows) [ "${#args[@]}" -ge 2 ] || die "workflows takes at least one workflow, see --help" ;;
+	*) die "unknown command ${args[0]}, see --help" ;;
+esac
+[ -n "${GH_REPO:-}" ] || die "GH_REPO is not set"
+for x in "$GH" "$JQ"; do
+	[ -x "$x" ] || die "$x not found"
+done
+owner="${GITHUB_REPOSITORY_OWNER:-${GH_REPO%%/*}}"
+this_run="this run"
+[ -z "${GITHUB_RUN_ID:-}" ] \
+	|| this_run="[this run](${GITHUB_SERVER_URL:-https://github.com}/$GH_REPO/actions/runs/$GITHUB_RUN_ID)"
+
+# == Thresholds ==
+size_factor() {
+	case "$1" in
+		''|b) echo 1 ;;
+		kb) echo 1000 ;;
+		mb) echo 1000000 ;;
+		gb) echo 1000000000 ;;
+		kib) echo 1024 ;;
+		mib) echo 1048576 ;;
+		gib) echo 1073741824 ;;
+		*) return 1 ;;
+	esac
+}
+
+duration_factor() {
+	case "$1" in
+		m) echo 60 ;;
+		''|h) echo 3600 ;;
+		d) echo 86400 ;;
+		*) return 1 ;;
+	esac
+}
+
+# Prints the value $2 of $1 as a whole number of bytes or seconds, with the
+# factor of its unit from the function $3.
+to_base() {
+	local factor="" result=""
+	if ! [[ "${2,,}" =~ ^\ *([0-9]+(\.[0-9]+)?|\.[0-9]+)\ *([a-z]*)\ *$ ]] \
+		|| ! factor="$("$3" "${BASH_REMATCH[3]}")"; then
+		die "$1 is \"$2\", which cannot be read, see --help"
+	fi
+	result="$(awk -v n="${BASH_REMATCH[1]}" -v f="$factor" 'BEGIN { printf "%.0f", n * f }')"
+	[[ "$result" =~ ^[0-9]{1,18}$ ]] && [ "$result" -gt 0 ] \
+		|| die "$1 is \"$2\", which is not above 0 or too large"
+	echo "$result"
+}
+
+# Sets warn and alarm from the variables WARN_$1 and ALARM_$1, or from $2 and
+# $3 where they are empty, with the factors of the function $4.
+thresholds() {
+	local w="WARN_$1" a="ALARM_$1"
+	warn="$(to_base "$w" "${!w:-$2}" "$4")"
+	alarm="$(to_base "$a" "${!a:-$3}" "$4")"
+	[ "$warn" -le "$alarm" ] || die "$w (${!w:-$2}) is above $a (${!a:-$3})"
+}
+
+level_of() {
+	if [ "$1" -ge "$alarm" ]; then
+		echo alarm
+	elif [ "$1" -ge "$warn" ]; then
+		echo warn
+	else
+		echo ok
+	fi
+}
+
+gb() { awk -v b="$1" 'BEGIN { printf "%.2f GB", b / 1e9 }'; }
+
+# A duration in seconds, in the largest unit that holds it whole.
+human() {
+	if [ $(($1 % 86400)) -eq 0 ]; then
+		echo "$(($1 / 86400))d"
+	elif [ $(($1 % 3600)) -eq 0 ]; then
+		echo "$(($1 / 3600))h"
+	elif [ $(($1 % 60)) -eq 0 ]; then
+		echo "$(($1 / 60))m"
+	else
+		echo "$1s"
+	fi
+}
+
+utc() { date -u -d "@$1" '+%Y-%m-%d %H:%M UTC'; }
+
+# == Issues ==
+# A connection to GitHub fails now and then where the next one gets through, so
+# a read is tried again, after a pause that grows with each attempt. A write is
+# not: one that reached GitHub before the connection broke would be made twice.
+retry() {
+	local i=""
+	for ((i = 1; ; i++)); do
+		"$@" && return 0
+		[ "$i" -lt "$attempts" ] || return 1
+		sleep $((i * 10))
+	done
+}
+
+# Sets number, labels and body to those of the open issue with the title $1,
+# or number to nothing. The list of the open issues is exact, where a search
+# may not yet find an issue opened a moment before and would open it twice.
+find_issue() {
+	local list="" issue=""
+	list="$(retry timeout "$call_timeout" "$GH" issue list --state open -L 1000 --json number,title)" \
+		|| die "cannot list the open issues"
+	# shellcheck disable=SC2016 # jq variables
+	number="$("$JQ" -r --arg title "$1" 'map(select(.title == $title)) | min_by(.number) | .number // empty' <<<"$list")"
+	labels="" body=""
+	[ -n "$number" ] || return 0
+	issue="$(retry timeout "$call_timeout" "$GH" issue view "$number" --json labels,body)" \
+		|| die "cannot read issue $number"
+	labels="$("$JQ" -r '.labels[].name' <<<"$issue")"
+	body="$("$JQ" -r '.body' <<<"$issue" | tr -d '\r')"
+}
+
+# GitHub tells labels apart without regard to case, and so does gh where it
+# adds or removes one.
+has_label() { grep -qix "$1" <<<"$labels"; }
+
+repo_has_label() {
+	local list=""
+	list="$(retry timeout "$call_timeout" "$GH" label list -L 1000 --json name)" \
+		|| die "cannot list the labels"
+	# shellcheck disable=SC2016 # jq variables
+	"$JQ" -e --arg name "$1" 'any(.[]; (.name | ascii_downcase) == ($name | ascii_downcase))' \
+		<<<"$list" >/dev/null
+}
+
+# Creates the label $1 where the repository lacks it. The report of the site
+# and the check of the workflows may create it at the same moment, so a create
+# that fails is fine once the label exists.
+ensure_label() {
+	local color="" description=""
+	! repo_has_label "$1" || return 0
+	case "$1" in
+		warn) color=FF8C00 description="Crossed a WARN_ threshold" ;;
+		alarm) color=B60205 description="Crossed an ALARM_ threshold" ;;
+	esac
+	timeout "$call_timeout" "$GH" label create "$1" --color "$color" --description "$description" >/dev/null \
+		|| repo_has_label "$1" || die "cannot create the label $1"
+}
+
+open_issue() {
+	ensure_label "$2"
+	printf '%s' "$3" | timeout "$call_timeout" "$GH" issue create --title "$1" --label "$2" \
+		--assignee "$owner" --body-file - || die "cannot open the issue \"$1\""
+}
+
+# Gives the issue the label of the level $1 in place of the other one.
+relabel() {
+	local edit=() other=warn
+	[ "$1" != warn ] || other=alarm
+	if ! has_label "$1"; then
+		ensure_label "$1"
+		edit+=(--add-label "$1")
+	fi
+	! has_label "$other" || edit+=(--remove-label "$other")
+	[ "${#edit[@]}" -eq 0 ] \
+		|| timeout "$call_timeout" "$GH" issue edit "$number" "${edit[@]}" >/dev/null \
+		|| die "cannot label issue $number"
+}
+
+comment() {
+	printf '%s' "$1" | timeout "$call_timeout" "$GH" issue comment "$number" --body-file - \
+		|| die "cannot comment on issue $number"
+}
+
+close_issue() {
+	timeout "$call_timeout" "$GH" issue close "$number" --comment "$1" || die "cannot close issue $number"
+}
+
+# == Site size ==
+if [ "${args[0]}" = size ]; then
+	size="${args[1]}"
+	[[ "$size" =~ ^[0-9]{1,18}$ ]] || die "the size is \"$size\", not a number of bytes"
+	thresholds SITE_SIZE 1GB 1.2GB size_factor
+	level="$(level_of "$size")"
+	echo "site size: $(gb "$size") ($size bytes), $level"
+	case "$level" in
+		alarm) why="at least ALARM_SITE_SIZE, $(gb "$alarm")" ;;
+		warn) why="at least WARN_SITE_SIZE, $(gb "$warn"), and below ALARM_SITE_SIZE, $(gb "$alarm")" ;;
+		*) why="below WARN_SITE_SIZE, $(gb "$warn")" ;;
+	esac
+	measured="$(gb "$size") ($size bytes), $why"
+	title="The site nears the size Pages serves"
+	find_issue "$title"
+	if [ -z "$number" ]; then
+		[ "$level" = ok ] || open_issue "$title" "$level" "@$owner The site that $this_run built is $measured.
+
+Pages documents a limit of 1 GB for a site, and it stopped serving this one at about 1.25 GB (#545) while the deployment still reported success.
+
+Every build of the site measures it again. The label is warn from WARN_SITE_SIZE and alarm from ALARM_SITE_SIZE, two Actions variables, and a build below WARN_SITE_SIZE closes the issue."
+	elif [ "$level" = ok ]; then
+		close_issue "All clear since $this_run: the site it built is $measured."
+	elif ! has_label "$level"; then
+		relabel "$level"
+		comment "@$owner Now $level: the site that $this_run built is $measured."
+	fi
+	exit 0
+fi
+
+# == Workflows ==
+thresholds WORKFLOW_FAIL 1h 4h duration_factor
+now="$(date -u +%s)"
+
+# Whether the cancelled run $1 exceeded the timeout of a job: GitHub cancels
+# such a job with an annotation that says so, while a run cancelled by hand or
+# by a newer run of its concurrency group has none. Of a run with many jobs
+# only the first five cancelled ones are asked.
+timed_out() {
+	local jobs="" job="" messages=""
+	jobs="$(retry timeout "$call_timeout" "$GH" api "repos/$GH_REPO/actions/runs/$1/jobs?per_page=100" \
+		-q '[.jobs[] | select(.conclusion == "cancelled") | .id][:5][]' </dev/null)" \
+		|| die "cannot list the jobs of run $1"
+	while IFS= read -r job; do
+		[ -n "$job" ] || continue
+		messages="$(retry timeout "$call_timeout" "$GH" api "repos/$GH_REPO/check-runs/$job/annotations?per_page=100" \
+			-q '.[].message' </dev/null)" || die "cannot read the annotations of job $job"
+		case "$messages" in
+			*"exceeded the maximum execution time"*) return 0 ;;
+		esac
+	done <<<"$jobs"
+	return 1
+}
+
+# Whether the run $1 of the kind $2, red or cancelled, ended red. Of a stream
+# of cancelled runs only the first ten of a workflow are asked; the others
+# count as cancelled by hand.
+red() {
+	[ "$2" = cancelled ] || return 0
+	[ "$asked" -lt 10 ] || return 1
+	asked=$((asked + 1))
+	timed_out "$1"
+}
+
+# Whether a run created after $2 is still going, of the runs $1.
+going_after() {
+	# shellcheck disable=SC2016 # jq variables
+	"$JQ" -e --arg created "$2" 'any(.[]; .createdAt > $created and .status != "completed")' <<<"$1" >/dev/null
+}
+
+# Sets level, since and newest of the workflow $1, with the interval $2 in
+# seconds where a cron starts it: since is the time in seconds of the epoch it
+# fails from, and newest the link to its newest run.
+evaluate() {
+	local wf="$1" interval="$2" list="" id="" created="" done_at="" kind="" first="" from=0 fail=0 asked=0 newest_created=""
+	list="$(retry timeout "$call_timeout" "$GH" run list -w "$wf" -b "$branch" -L 100 \
+		--json databaseId,conclusion,status,createdAt,updatedAt,url)" || die "cannot list the runs of $wf"
+	runs[$wf]="$list" level[$wf]=ok since[$wf]=0 newest[$wf]=""
+	if [ "$("$JQ" length <<<"$list")" -eq 0 ]; then
+		echo "::notice::$wf has no runs on $branch"
+		return 0
+	fi
+	# The runs created after the newest successful one that ended red or
+	# cancelled, in the order they ended. The failure counts from the first
+	# red one; one that ended less than WARN_WORKFLOW_FAIL ago raises nothing,
+	# and neither does any that ended after it.
+	while IFS=$'\t' read -r id created done_at kind; do
+		if [ -z "$first" ]; then
+			[ $((now - done_at)) -ge "$warn" ] || break
+			red "$id" "$kind" || continue
+			first="$done_at"
+			# A newer run still going may yet pass, which ends the failure
+			# before it is reported.
+			if [ -n "${was[$wf]:-}" ] || ! going_after "$list" "$created"; then
+				from="$first"; break
+			fi
+		elif red "$id" "$kind"; then
+			from="$first"; break
+		fi
+	done < <("$JQ" -r '
+		(map(select(.status == "completed" and .conclusion == "success") | .createdAt) | max) as $green
+		| map(select(($green == null or .createdAt > $green) and .status == "completed"
+			and (.conclusion == "failure" or .conclusion == "timed_out"
+				or .conclusion == "startup_failure" or .conclusion == "cancelled")))
+		| sort_by(.updatedAt)[]
+		| [.databaseId, .createdAt, (.updatedAt | fromdateiso8601),
+			(if .conclusion == "cancelled" then "cancelled" else "red" end)]
+		| @tsv' <<<"$list")
+	[ "$from" -eq 0 ] || fail=$((now - from))
+	newest_created="$("$JQ" -r 'max_by(.createdAt) | .createdAt | fromdateiso8601' <<<"$list")"
+	if [ -n "$interval" ] && [ $((now - newest_created - interval)) -gt "$fail" ]; then
+		from=$((newest_created + interval)) fail=$((now - newest_created - interval))
+	fi
+	level[$wf]="$(level_of "$fail")" since[$wf]="$from"
+	newest[$wf]="$("$JQ" -r 'max_by(.createdAt)
+		| "[\(if (.conclusion // "") == "" then .status else .conclusion end)](\(.url))"' <<<"$list")"
+	if [ "${level[$wf]}" = ok ]; then
+		echo "$wf: passes"
+	else
+		echo "$wf: ${level[$wf]}, fails since $(utc "$from")"
+	fi
+}
+
+title="Workflows that stop passing"
+find_issue "$title"
+# What the open issue reports: the level of each failing workflow and since
+# when it fails, in a comment of its body.
+state="$(sed -n 's/^<!-- gh-stats-alert \(.*\) -->$/\1/p' <<<"$body")"
+"$JQ" -e 'type == "object"' <<<"$state" >/dev/null 2>&1 || state='{}'
+declare -A was=() was_since=() runs=() level=() since=() newest=()
+while IFS=$'\t' read -r wf lv from; do
+	[ -n "$wf" ] || continue
+	was[$wf]="$lv" was_since[$wf]="$from"
+done < <("$JQ" -r 'to_entries[] | [.key, .value.level, .value.since] | @tsv' <<<"$state")
+
+watched=()
+for spec in "${args[@]:1}"; do
+	wf="${spec%%:*}" interval=""
+	[ "$wf" = "$spec" ] || interval="$(to_base "the interval of $wf" "${spec#*:}" duration_factor)"
+	watched+=("$wf")
+	evaluate "$wf" "$interval"
+done
+
+new_state='{}' rows="" worst=ok events=() cleared=() passed_last=0 passed_all=1
+for wf in "${watched[@]}"; do
+	lv="${level[$wf]}" old="${was[$wf]:-}"
+	if [ "$lv" != ok ]; then
+		# shellcheck disable=SC2016 # jq variables
+		new_state="$("$JQ" -c --arg wf "$wf" --arg level "$lv" --arg since "$(date -u -d "@${since[$wf]}" +%FT%TZ)" \
+			'. + {($wf): {level: $level, since: $since}}' <<<"$new_state")"
+		rows+="| \`$wf\` | $lv | $(utc "${since[$wf]}") | ${newest[$wf]} |"$'\n'
+		[ "$worst" = alarm ] || worst="$lv"
+		if [ -z "$old" ]; then
+			events+=("@$owner \`$wf\` is $lv: it fails since $(utc "${since[$wf]}"). Newest run: ${newest[$wf]}.")
+		elif [ "$old" != "$lv" ]; then
+			events+=("@$owner \`$wf\` is now $lv: it fails since $(utc "${since[$wf]}"). Newest run: ${newest[$wf]}.")
+		fi
+	elif [ -n "$old" ]; then
+		passed="" url=""
+		# shellcheck disable=SC2016 # jq variables
+		IFS=$'\t' read -r passed url < <("$JQ" -r --arg from "${was_since[$wf]}" '
+			map(select(.status == "completed" and .conclusion == "success" and .updatedAt >= $from))
+			| min_by(.updatedAt) // empty | [(.updatedAt | fromdateiso8601), .url] | @tsv' <<<"${runs[$wf]}") || true
+		if [ -n "$passed" ]; then
+			cleared+=("\`$wf\` passes again since $(utc "$passed"): [success]($url).")
+			[ "$passed" -le "$passed_last" ] || passed_last="$passed"
+		else
+			cleared+=("\`$wf\` no longer fails. Newest run: ${newest[$wf]}.")
+			passed_all=0
+		fi
+	fi
+done
+for wf in "${!was[@]}"; do
+	[ -n "${level[$wf]:-}" ] || cleared+=("\`$wf\` is no longer watched.")
+done
+
+new_body="@$owner These workflows stopped passing:
+
+| Workflow | Level | Fails since | Newest run |
+| --- | --- | --- | --- |
+${rows}
+A workflow fails from the time a run created after its newest successful run ended red, and one that a cron starts also from the time its newest run is one interval old. It is warn after WARN_WORKFLOW_FAIL, $(human "$warn"), and alarm after ALARM_WORKFLOW_FAIL, $(human "$alarm"), two Actions variables. Each check updates the table, and once every workflow passes again it closes the issue.
+
+<!-- gh-stats-alert $new_state -->"
+if [ -z "$number" ]; then
+	[ "$worst" = ok ] || open_issue "$title" "$worst" "$new_body"
+elif [ "$worst" = ok ]; then
+	all_clear="All clear: every workflow passes again."
+	[ "$passed_all" = 0 ] || [ "$passed_last" -eq 0 ] \
+		|| all_clear="All clear: every workflow passes again since $(utc "$passed_last")."
+	text=""
+	for line in "${cleared[@]}"; do
+		text+="$line"$'\n\n'
+	done
+	close_issue "$text$all_clear"
+else
+	# The comments notify, so the label they speak of comes first, and the
+	# report in the body, which the next check reads, last.
+	relabel "$worst"
+	for text in "${events[@]}" "${cleared[@]}"; do
+		comment "$text"
+	done
+	[ "$new_body" = "$body" ] || printf '%s' "$new_body" \
+		| timeout "$call_timeout" "$GH" issue edit "$number" --body-file - >/dev/null \
+		|| die "cannot update issue $number"
+fi
