@@ -67,6 +67,7 @@ Environment:
   GH_STATS_ALERT_ATTEMPTS  how often a read from GitHub is tried, default 5
   GH_STATS_ALERT_CALL_TIMEOUT  seconds before a call is given up, default 60
   GH_BIN, JQ_BIN
+  LABEL_BIN              gh-stats-label, default the one beside this script
 EOF
 }
 
@@ -74,6 +75,7 @@ attempts="${GH_STATS_ALERT_ATTEMPTS:-5}"
 call_timeout="${GH_STATS_ALERT_CALL_TIMEOUT:-60}"
 GH="${GH_BIN:-/usr/bin/gh}"
 JQ="${JQ_BIN:-/usr/bin/jq}"
+LABEL="${LABEL_BIN:-$(dirname "$(readlink -f "$0")")/gh-stats-label}"
 branch=main args=()
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -93,7 +95,7 @@ case "${args[0]}" in
 	*) die "unknown command ${args[0]}, see --help" ;;
 esac
 [ -n "${GH_REPO:-}" ] || die "GH_REPO is not set"
-for x in "$GH" "$JQ"; do
+for x in "$GH" "$JQ" "$LABEL"; do
 	[ -x "$x" ] || die "$x not found"
 done
 owner="${GITHUB_REPOSITORY_OWNER:-${GH_REPO%%/*}}"
@@ -208,27 +210,11 @@ find_issue() {
 # adds or removes one.
 has_label() { grep -qix "$1" <<<"$labels"; }
 
-repo_has_label() {
-	local list=""
-	list="$(retry timeout "$call_timeout" "$GH" label list -L 1000 --json name)" \
-		|| die "cannot list the labels"
-	# shellcheck disable=SC2016 # jq variables
-	"$JQ" -e --arg name "$1" 'any(.[]; (.name | ascii_downcase) == ($name | ascii_downcase))' \
-		<<<"$list" >/dev/null
-}
-
-# Creates the label $1 where the repository lacks it. The report of the site
-# and the check of the workflows may create it at the same moment, so a create
-# that fails is fine once the label exists.
+# Creates the label $1 where the repository lacks it; gh-stats-label says why
+# when it cannot.
 ensure_label() {
-	local color="" description=""
-	! repo_has_label "$1" || return 0
-	case "$1" in
-		warn) color=FF8C00 description="Crossed a warn threshold" ;;
-		alarm) color=B60205 description="Crossed an alarm threshold" ;;
-	esac
-	timeout "$call_timeout" "$GH" label create "$1" --color "$color" --description "$description" >/dev/null \
-		|| repo_has_label "$1" || die "cannot create the label $1"
+	GH_STATS_LABEL_ATTEMPTS="$attempts" GH_STATS_LABEL_CALL_TIMEOUT="$call_timeout" \
+		GH_BIN="$GH" JQ_BIN="$JQ" "$LABEL" "$1" || exit 1
 }
 
 open_issue() {
