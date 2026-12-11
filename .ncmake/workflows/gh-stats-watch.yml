@@ -5,7 +5,7 @@
 # workflow fails from the time a run created after its newest successful run
 # ended red; one that a cron dispatches fails as well from the time its newest
 # run is one interval old. The issue is warn after the Actions variable
-# WARN_WORKFLOW_FAIL, default 1h, alarm after ALARM_WORKFLOW_FAIL, default 4h,
+# WORKFLOW_FAIL_WARN, default 1h, alarm after WORKFLOW_FAIL_ALARM, default 4h,
 # and closed once every workflow passes again. Only what is certain counts: a
 # run that is still going counts for nothing, and a cancelled run is red only
 # when a job of it exceeded its timeout.
@@ -60,13 +60,17 @@ jobs:
           persist-credentials: false
 
       # A cron dispatches the sampler every 30 minutes and security and
-      # deps-recheck once a day; another workflow dispatches the others, so
-      # only their red runs count.
+      # deps-recheck once a day, which INTERVAL_SAMPLER, INTERVAL_SECURITY and
+      # INTERVAL_DEPS_RECHECK change for a cron that runs at other times;
+      # another workflow dispatches the others, so only their red runs count.
       - name: Check the workflows
         env:
           GH_TOKEN: ${{ github.token }}
-          WARN_WORKFLOW_FAIL: ${{ vars.WARN_WORKFLOW_FAIL }}
-          ALARM_WORKFLOW_FAIL: ${{ vars.ALARM_WORKFLOW_FAIL }}
+          WORKFLOW_FAIL_WARN: ${{ vars.WORKFLOW_FAIL_WARN }}
+          WORKFLOW_FAIL_ALARM: ${{ vars.WORKFLOW_FAIL_ALARM }}
+          INTERVAL_SAMPLER: ${{ vars.INTERVAL_SAMPLER }}
+          INTERVAL_SECURITY: ${{ vars.INTERVAL_SECURITY }}
+          INTERVAL_DEPS_RECHECK: ${{ vars.INTERVAL_DEPS_RECHECK }}
         run: >-
           bin/gh-stats-alert workflows
           gh-stats-sampler.yml:30m
