@@ -368,11 +368,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      # Checks gh-stats-alert out.
+      # Checks gh-stats-alert and gh-stats-label out.
       contents: read
       # Opens, labels, comments on and closes the issues of the results left
-      # out and of the site size, and creates the labels warn and alarm where
-      # the repository lacks them.
+      # out and of the site size, and creates their labels where the
+      # repository lacks them.
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
@@ -401,6 +401,7 @@ jobs:
             jq -r --arg url "$GITHUB_SERVER_URL/$GH_REPO/blob/$DATA_BRANCH/apps/" '.[] | "- [`\(.)`](\($url + .))"' <<<"$UNREADABLE"
           } > "$body"
           if [ -z "$number" ]; then
+            bin/gh-stats-label "$ISSUE_LABEL"
             gh issue create --title "$ISSUE_TITLE" --label "$ISSUE_LABEL" \
               --assignee "$GITHUB_REPOSITORY_OWNER" --body-file "$body"
           elif [ "$(gh issue view "$number" --json body,comments --jq '[.body, .comments[].body] | last')" != "$(cat "$body")" ]; then

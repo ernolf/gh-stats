@@ -112,7 +112,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      # Labels the request and comments on it.
+      # Checks gh-stats-label out.
+      contents: read
+      # Labels the request and comments on it, and creates the labels where
+      # the repository lacks them.
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
@@ -148,7 +151,15 @@ jobs:
             echo "::notice::The title has the form of no request, the issue stays as it is"
           fi
 
-      # A user who is no collaborator may get 404 instead of none.
+      - name: Checkout
+        if: steps.title.outputs.kind != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A user who is no collaborator may get 404 instead of none. The label
+      # approved is created as soon as a request waits, so the user who
+      # approves it finds it.
       - name: Check the permission of the sender
         id: sender
         if: steps.title.outputs.kind != ''
@@ -160,6 +171,7 @@ jobs:
           if [ "$ACTION" = opened ]; then
             label="$ISSUE_LABEL"
             [ "$KIND" != database ] || label="$SAMPLER_LABEL"
+            bin/gh-stats-label "$label"
             gh issue edit "$NUMBER" --add-label "$label"
           fi
           permission="$(gh api "repos/$GH_REPO/collaborators/$SENDER/permission" --jq .permission 2>/dev/null || echo none)"
@@ -169,6 +181,7 @@ jobs:
               exit 0 ;;
           esac
           if [ "$ACTION" = opened ]; then
+            bin/gh-stats-label "$APPROVED_LABEL"
             gh issue comment "$NUMBER" --body "This request waits for approval: a user with the permission write, maintain or admin approves it by adding the label \`$APPROVED_LABEL\`. Closing the issue rejects it."
           else
             gh issue comment "$NUMBER" --body "@$SENDER the label \`$APPROVED_LABEL\` approves a request only when a user with the permission write, maintain or admin adds it."

@@ -1,0 +1,114 @@
+#!/usr/bin/env -S LC_CTYPE=C.UTF-8 LC_MESSAGES=C bash
+# SPDX-FileCopyrightText: 2026 [ernolf] Raphael Gradenwitz <raphael.gradenwitz@googlemail.com>
+# SPDX-License-Identifier: MIT
+#
+# gh-stats-label - create the labels the gh-stats workflows set where the
+# repository lacks them, so a new repository or a copy needs no setup for them.
+# gh issue create --label and gh issue edit --add-label fail on a label the
+# repository does not have, so a step calls this first. A label that exists is
+# left as it is: its colour or description may have been changed on purpose.
+
+set -euo pipefail
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+# The labels the gh-stats workflows set: name|colour|description.
+known='alarm|B60205|Crossed an alarm threshold
+appsdiag|1D76DB|gh-nc-appsdiag and the measurement of apps
+approved|C2E0C6|Approves a request of the site when a user with write access adds it
+sampler|0E8A16|gh-release-sampler and the download samples
+warn|FF8C00|Crossed a warn threshold'
+
+# Sets color and description to those of the label $1, or fails if it is not
+# one of the list.
+spec() {
+	local name=""
+	while IFS='|' read -r name color description; do
+		[ "$name" != "$1" ] || return 0
+	done <<<"$known"
+	return 1
+}
+
+usage() {
+	local name="" color="" description=""
+	cat <<'EOF'
+Usage: gh-stats-label <label>...
+
+Creates each <label> where the repository lacks it, with its colour and
+description from this list. GitHub tells labels apart without regard to case,
+so a label that exists in another case counts as there.
+
+EOF
+	while IFS='|' read -r name color description; do
+		printf '  %-9s %s  %s\n' "$name" "$color" "$description"
+	done <<<"$known"
+	cat <<'EOF'
+
+  -h, --help             this text
+
+Environment:
+  GH_REPO                the repository as owner/name, required
+  GH_STATS_LABEL_ATTEMPTS  how often a read from GitHub is tried, default 5
+  GH_STATS_LABEL_CALL_TIMEOUT  seconds before a call is given up, default 60
+  GH_BIN, JQ_BIN
+EOF
+}
+
+attempts="${GH_STATS_LABEL_ATTEMPTS:-5}"
+call_timeout="${GH_STATS_LABEL_CALL_TIMEOUT:-60}"
+GH="${GH_BIN:-/usr/bin/gh}"
+JQ="${JQ_BIN:-/usr/bin/jq}"
+color="" description="" args=()
+while [ $# -gt 0 ]; do
+	case "$1" in
+		-h|--help) usage; exit 0 ;;
+		-*) die "unknown option $1, see --help" ;;
+		*) args+=("$1") ;;
+	esac
+	shift
+done
+[ "${#args[@]}" -ge 1 ] || die "no label, see --help"
+for x in "${args[@]}"; do
+	spec "$x" || die "unknown label $x, see --help"
+done
+[ -n "${GH_REPO:-}" ] || die "GH_REPO is not set"
+for x in "$GH" "$JQ"; do
+	[ -x "$x" ] || die "$x not found"
+done
+
+# A connection to GitHub fails now and then where the next one gets through, so
+# a read is tried again, after a pause that grows with each attempt. A create
+# is not: after one that fails, the list of the labels tells whether it got
+# through.
+retry() {
+	local i=""
+	for ((i = 1; ; i++)); do
+		"$@" && return 0
+		[ "$i" -lt "$attempts" ] || return 1
+		sleep $((i * 10))
+	done
+}
+
+# Sets present to the names of the labels of the repository, in lower case.
+read_labels() {
+	local list=""
+	list="$(retry timeout "$call_timeout" "$GH" label list -L 1000 --json name)" \
+		|| die "cannot list the labels"
+	present="$("$JQ" -r '.[].name | ascii_downcase' <<<"$list")"
+}
+
+has_label() { grep -qxF "${1,,}" <<<"$present"; }
+
+# Two workflows may create the same label at the same moment, so a create that
+# fails is fine once the label exists.
+read_labels
+for x in "${args[@]}"; do
+	! has_label "$x" || continue
+	spec "$x"
+	if timeout "$call_timeout" "$GH" label create "$x" --color "$color" --description "$description" >/dev/null; then
+		echo "created the label $x"
+		continue
+	fi
+	read_labels
+	has_label "$x" || die "cannot create the label $x"
+done
