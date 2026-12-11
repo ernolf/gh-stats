@@ -28,8 +28,8 @@ Usage: gh-stats-alert size <bytes>
        gh-stats-alert workflows [-b <branch>] <workflow>[:<interval>]...
 
 size keeps the issue of the site size, where <bytes> is the size of the site,
-the sum of the sizes of its files: warn from WARN_SITE_SIZE, alarm from
-ALARM_SITE_SIZE.
+the sum of the sizes of its files: warn from SITE_SIZE_WARN, alarm from
+SITE_SIZE_ALARM.
 
 workflows keeps the issue of the workflows that stop passing. A workflow fails
 from the time a run created after its newest successful run ended red: with
@@ -38,24 +38,29 @@ job exceeded its timeout. While a run created after that one is still going,
 the failure counts only once a second run has ended red, unless the issue
 already lists the workflow. A workflow with an <interval>, how often a cron
 starts it, fails as well from the time its newest run is one <interval> old.
-It is warn after WARN_WORKFLOW_FAIL and alarm after ALARM_WORKFLOW_FAIL.
+It is warn after WORKFLOW_FAIL_WARN and alarm after WORKFLOW_FAIL_ALARM.
+The variable INTERVAL_<NAME> replaces the <interval> where it is set, and only
+for a workflow given with one: <NAME> is the name of the workflow file without
+gh-stats- and .yml, in capitals and with _ for -, as INTERVAL_DEPS_RECHECK for
+gh-stats-deps-recheck.yml.
 
 A size is a number with a unit: kB, MB and GB count in steps of 1000, KiB, MiB
 and GiB in steps of 1024, and without a unit it is bytes. A duration takes m,
 h or d, and without a unit it is hours. Case does not matter, and a fraction
 takes a point: 1.1GB, 900MiB, 1.5h, 90m. A value that cannot be read, or a
-WARN_ above its ALARM_, stops the run; a WARN_ equal to its ALARM_ skips the
-warning.
+warn threshold above its alarm threshold, stops the run; a warn threshold
+equal to its alarm threshold skips the warning.
 
   -b, --branch <branch>  the branch whose runs count, default main
   -h, --help             this text
 
 Environment:
   GH_REPO                the repository as owner/name, required
-  WARN_SITE_SIZE         default 1GB
-  ALARM_SITE_SIZE        default 1.2GB
-  WARN_WORKFLOW_FAIL     default 1h
-  ALARM_WORKFLOW_FAIL    default 4h
+  SITE_SIZE_WARN         default 1GB
+  SITE_SIZE_ALARM        default 1.2GB
+  WORKFLOW_FAIL_WARN     default 1h
+  WORKFLOW_FAIL_ALARM    default 4h
+  INTERVAL_<NAME>        default the <interval> of the workflow
   GITHUB_REPOSITORY_OWNER  who is assigned and mentioned, default the owner
                          in GH_REPO
   GITHUB_SERVER_URL, GITHUB_RUN_ID  the run that reports, for its link
@@ -133,10 +138,10 @@ to_base() {
 	echo "$result"
 }
 
-# Sets warn and alarm from the variables WARN_$1 and ALARM_$1, or from $2 and
+# Sets warn and alarm from the variables $1_WARN and $1_ALARM, or from $2 and
 # $3 where they are empty, with the factors of the function $4.
 thresholds() {
-	local w="WARN_$1" a="ALARM_$1"
+	local w="${1}_WARN" a="${1}_ALARM"
 	warn="$(to_base "$w" "${!w:-$2}" "$4")"
 	alarm="$(to_base "$a" "${!a:-$3}" "$4")"
 	[ "$warn" -le "$alarm" ] || die "$w (${!w:-$2}) is above $a (${!a:-$3})"
@@ -219,8 +224,8 @@ ensure_label() {
 	local color="" description=""
 	! repo_has_label "$1" || return 0
 	case "$1" in
-		warn) color=FF8C00 description="Crossed a WARN_ threshold" ;;
-		alarm) color=B60205 description="Crossed an ALARM_ threshold" ;;
+		warn) color=FF8C00 description="Crossed a warn threshold" ;;
+		alarm) color=B60205 description="Crossed an alarm threshold" ;;
 	esac
 	timeout "$call_timeout" "$GH" label create "$1" --color "$color" --description "$description" >/dev/null \
 		|| repo_has_label "$1" || die "cannot create the label $1"
@@ -263,9 +268,9 @@ if [ "${args[0]}" = size ]; then
 	level="$(level_of "$size")"
 	echo "site size: $(gb "$size") ($size bytes), $level"
 	case "$level" in
-		alarm) why="at least ALARM_SITE_SIZE, $(gb "$alarm")" ;;
-		warn) why="at least WARN_SITE_SIZE, $(gb "$warn"), and below ALARM_SITE_SIZE, $(gb "$alarm")" ;;
-		*) why="below WARN_SITE_SIZE, $(gb "$warn")" ;;
+		alarm) why="at least SITE_SIZE_ALARM, $(gb "$alarm")" ;;
+		warn) why="at least SITE_SIZE_WARN, $(gb "$warn"), and below SITE_SIZE_ALARM, $(gb "$alarm")" ;;
+		*) why="below SITE_SIZE_WARN, $(gb "$warn")" ;;
 	esac
 	measured="$(gb "$size") ($size bytes), $why"
 	title="The site nears the size Pages serves"
@@ -275,7 +280,7 @@ if [ "${args[0]}" = size ]; then
 
 Pages documents a limit of 1 GB for a site, and it stopped serving this one at about 1.25 GB (#545) while the deployment still reported success.
 
-Every build of the site measures it again. The label is warn from WARN_SITE_SIZE and alarm from ALARM_SITE_SIZE, two Actions variables, and a build below WARN_SITE_SIZE closes the issue."
+Every build of the site measures it again. The label is warn from SITE_SIZE_WARN and alarm from SITE_SIZE_ALARM, two Actions variables, and a build below SITE_SIZE_WARN closes the issue."
 	elif [ "$level" = ok ]; then
 		close_issue "All clear since $this_run: the site it built is $measured."
 	elif ! has_label "$level"; then
@@ -339,7 +344,7 @@ evaluate() {
 	fi
 	# The runs created after the newest successful one that ended red or
 	# cancelled, in the order they ended. The failure counts from the first
-	# red one; one that ended less than WARN_WORKFLOW_FAIL ago raises nothing,
+	# red one; one that ended less than WORKFLOW_FAIL_WARN ago raises nothing,
 	# and neither does any that ended after it.
 	while IFS=$'\t' read -r id created done_at kind; do
 		if [ -z "$first" ]; then
@@ -393,7 +398,15 @@ done < <("$JQ" -r 'to_entries[] | [.key, .value.level, .value.since] | @tsv' <<<
 watched=()
 for spec in "${args[@]:1}"; do
 	wf="${spec%%:*}" interval=""
-	[ "$wf" = "$spec" ] || interval="$(to_base "the interval of $wf" "${spec#*:}" duration_factor)"
+	if [ "$wf" != "$spec" ]; then
+		var="${wf%.y*ml}"
+		var="${var#gh-stats-}"
+		var="INTERVAL_${var^^}"
+		var="${var//[^A-Z0-9_]/_}"
+		name="the interval of $wf"
+		[ -z "${!var:-}" ] || name="$var"
+		interval="$(to_base "$name" "${!var:-${spec#*:}}" duration_factor)"
+	fi
 	watched+=("$wf")
 	evaluate "$wf" "$interval"
 done
@@ -436,7 +449,7 @@ new_body="@$owner These workflows stopped passing:
 | Workflow | Level | Fails since | Newest run |
 | --- | --- | --- | --- |
 ${rows}
-A workflow fails from the time a run created after its newest successful run ended red, and one that a cron starts also from the time its newest run is one interval old. It is warn after WARN_WORKFLOW_FAIL, $(human "$warn"), and alarm after ALARM_WORKFLOW_FAIL, $(human "$alarm"), two Actions variables. Each check updates the table, and once every workflow passes again it closes the issue.
+A workflow fails from the time a run created after its newest successful run ended red, and one that a cron starts also from the time its newest run is one interval old. It is warn after WORKFLOW_FAIL_WARN, $(human "$warn"), and alarm after WORKFLOW_FAIL_ALARM, $(human "$alarm"), two Actions variables. Each check updates the table, and once every workflow passes again it closes the issue.
 
 <!-- gh-stats-alert $new_state -->"
 if [ -z "$number" ]; then
