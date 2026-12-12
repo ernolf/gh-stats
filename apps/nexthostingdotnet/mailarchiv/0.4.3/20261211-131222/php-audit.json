@@ -1,0 +1,947 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\MailArchiv\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/mailarchiv/lizenz/pruefen  mailarchiv.lizenz.pruefen  lib/Controller/LizenzController.php:81"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 route outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 29 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/mailarchiv/lizenz/pruefen  mailarchiv.lizenz.pruefen  lib/Controller/LizenzController.php:81"
+      ]
+    },
+    {
+      "id": "frontend-url-without-route",
+      "level": "warn",
+      "places": [
+        "src/tests/api.spec.ts:121 /index.php/apps/mailarchiv/mails/5/original?einsicht=3"
+      ],
+      "lines": [
+        "The frontend or a template builds 1 URL below /apps/mailarchiv/ that no route of the app matches. The request fails at run time.",
+        "ncmake's lint-routes workflow fails on this.",
+        "  src/tests/api.spec.ts:121 /index.php/apps/mailarchiv/mails/5/original?einsicht=3"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/PrueferController.php:100 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Controller/SeiteController.php:47 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Lizenz/Speicher.php:222 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "lines": [
+        "3 uses in 3 files of the public API that is deprecated in Nextcloud 34 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/PrueferController.php:100 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Controller/SeiteController.php:47 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Lizenz/Speicher.php:222 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/pruefer.php:11 style= attribute"
+      ],
+      "lines": [
+        "1 inline style in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/pruefer.php:11 style= attribute"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Index/Indexer.php:245",
+        "lib/Service/Bestandsuebernahme.php:115",
+        "lib/Service/PostfachService.php:639",
+        "lib/Service/ProtokollService.php:289",
+        "lib/Service/RegelService.php:179",
+        "lib/Service/ZugriffService.php:249"
+      ],
+      "lines": [
+        "6 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Index/Indexer.php:245",
+        "  lib/Service/Bestandsuebernahme.php:115",
+        "  lib/Service/PostfachService.php:639",
+        "  lib/Service/ProtokollService.php:289",
+        "  lib/Service/RegelService.php:179",
+        "  lib/Service/ZugriffService.php:249"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/AuftragJob.php OCA\\MailArchiv\\BackgroundJob\\AuftragJob",
+        "lib/BackgroundJob/IndexJob.php OCA\\MailArchiv\\BackgroundJob\\IndexJob"
+      ],
+      "lines": [
+        "2 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/AuftragJob.php OCA\\MailArchiv\\BackgroundJob\\AuftragJob",
+        "  lib/BackgroundJob/IndexJob.php OCA\\MailArchiv\\BackgroundJob\\IndexJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Command/AllesLoeschen.php:69 time()",
+        "lib/Controller/OAuthController.php:81 time()",
+        "lib/Controller/OAuthController.php:98 time()",
+        "lib/Controller/VerwaltungController.php:157 time()",
+        "lib/Export/ZipSchreiber.php:38 time()",
+        "lib/Export/ZipSchreiber.php:58 time()",
+        "lib/Speicher/AppDataSpeicher.php:77 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 7 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Command/AllesLoeschen.php:69 time()",
+        "  lib/Controller/OAuthController.php:81 time()",
+        "  lib/Controller/OAuthController.php:98 time()",
+        "  lib/Controller/VerwaltungController.php:157 time()",
+        "  lib/Export/ZipSchreiber.php:38 time()",
+        "  lib/Export/ZipSchreiber.php:58 time()",
+        "  lib/Speicher/AppDataSpeicher.php:77 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Anker/AnkerService.php:97 getValueString()",
+        "lib/Anker/AnkerService.php:103 setValueString()",
+        "lib/Controller/VerwaltungController.php:185 getValueInt()",
+        "lib/Controller/VerwaltungController.php:186 getValueString()",
+        "lib/Controller/VerwaltungController.php:750 getValueInt()",
+        "lib/Controller/VerwaltungController.php:751 getValueString()",
+        "lib/Listener/KontoGeloeschtListener.php:46 getValueString()",
+        "lib/Listener/KontoGeloeschtListener.php:49 setValueString()",
+        "lib/Lizenz/Speicher.php:54 getValueString()",
+        "lib/Lizenz/Speicher.php:60 getValueString()",
+        "lib/Lizenz/Speicher.php:73 setValueString()",
+        "lib/Lizenz/Speicher.php:74 setValueString()",
+        "lib/Lizenz/Speicher.php:75 setValueString()",
+        "lib/Lizenz/Speicher.php:76 setValueInt()",
+        "lib/Lizenz/Speicher.php:77 setValueInt()",
+        "lib/Lizenz/Speicher.php:78 setValueString()",
+        "lib/Lizenz/Speicher.php:81 setValueString()",
+        "lib/Lizenz/Speicher.php:86 setValueInt()",
+        "lib/Lizenz/Speicher.php:87 setValueString()",
+        "lib/Lizenz/Speicher.php:91 getValueString()",
+        "lib/Lizenz/Speicher.php:96 getValueInt()",
+        "lib/Lizenz/Speicher.php:100 getValueInt()",
+        "lib/Lizenz/Speicher.php:104 getValueString()",
+        "lib/Lizenz/Speicher.php:114 getValueString()",
+        "lib/Lizenz/Speicher.php:118 getValueString()",
+        "lib/Lizenz/Speicher.php:162 setValueString()",
+        "lib/Lizenz/Speicher.php:168 getValueString()",
+        "lib/Lizenz/Speicher.php:173 getValueInt()",
+        "lib/Lizenz/Speicher.php:179 setValueInt()",
+        "lib/Lizenz/Speicher.php:184 getValueInt()",
+        "lib/Lizenz/Speicher.php:188 setValueInt()",
+        "lib/Lizenz/Speicher.php:192 getValueInt()",
+        "lib/Lizenz/Speicher.php:196 setValueInt()",
+        "lib/Lizenz/Speicher.php:201 getValueString()",
+        "lib/Lizenz/Speicher.php:216 setValueString()",
+        "lib/Service/Hochwasser.php:47 getValueBool()",
+        "lib/Service/Hochwasser.php:96 setValueBool()",
+        "lib/Service/Konfig.php:29 getValueInt()",
+        "lib/Service/Konfig.php:34 getValueString()",
+        "lib/Service/Konfig.php:38 getValueBool()",
+        "lib/Service/Konfig.php:43 getValueString()",
+        "lib/Service/Konfig.php:56 getValueBool()",
+        "lib/Service/Konfig.php:60 getValueBool()",
+        "lib/Service/Konfig.php:65 getValueInt()",
+        "lib/Service/Konfig.php:71 getValueInt()",
+        "lib/Service/Konfig.php:153 setValueInt()",
+        "lib/Service/Konfig.php:156 setValueString()",
+        "lib/Service/Konfig.php:159 setValueBool()",
+        "lib/Service/Konfig.php:162 setValueString()",
+        "lib/Service/Konfig.php:165 setValueBool()",
+        "lib/Service/Konfig.php:168 setValueBool()",
+        "lib/Service/Konfig.php:171 setValueInt()",
+        "lib/Service/Konfig.php:174 setValueInt()",
+        "lib/Service/Konfig.php:180 getValueString()",
+        "lib/Service/PruefService.php:123 setValueInt()",
+        "lib/Service/PruefService.php:125 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 56 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Anker/AnkerService.php:97 getValueString()",
+        "  lib/Anker/AnkerService.php:103 setValueString()",
+        "  lib/Controller/VerwaltungController.php:185 getValueInt()",
+        "  lib/Controller/VerwaltungController.php:186 getValueString()",
+        "  lib/Controller/VerwaltungController.php:750 getValueInt()",
+        "  lib/Controller/VerwaltungController.php:751 getValueString()",
+        "  lib/Listener/KontoGeloeschtListener.php:46 getValueString()",
+        "  lib/Listener/KontoGeloeschtListener.php:49 setValueString()",
+        "  lib/Lizenz/Speicher.php:54 getValueString()",
+        "  lib/Lizenz/Speicher.php:60 getValueString()",
+        "  lib/Lizenz/Speicher.php:73 setValueString()",
+        "  lib/Lizenz/Speicher.php:74 setValueString()",
+        "  lib/Lizenz/Speicher.php:75 setValueString()",
+        "  lib/Lizenz/Speicher.php:76 setValueInt()",
+        "  lib/Lizenz/Speicher.php:77 setValueInt()",
+        "  lib/Lizenz/Speicher.php:78 setValueString()",
+        "  lib/Lizenz/Speicher.php:81 setValueString()",
+        "  lib/Lizenz/Speicher.php:86 setValueInt()",
+        "  lib/Lizenz/Speicher.php:87 setValueString()",
+        "  lib/Lizenz/Speicher.php:91 getValueString()",
+        "  lib/Lizenz/Speicher.php:96 getValueInt()",
+        "  lib/Lizenz/Speicher.php:100 getValueInt()",
+        "  lib/Lizenz/Speicher.php:104 getValueString()",
+        "  lib/Lizenz/Speicher.php:114 getValueString()",
+        "  lib/Lizenz/Speicher.php:118 getValueString()",
+        "  lib/Lizenz/Speicher.php:162 setValueString()",
+        "  lib/Lizenz/Speicher.php:168 getValueString()",
+        "  lib/Lizenz/Speicher.php:173 getValueInt()",
+        "  lib/Lizenz/Speicher.php:179 setValueInt()",
+        "  lib/Lizenz/Speicher.php:184 getValueInt()",
+        "  lib/Lizenz/Speicher.php:188 setValueInt()",
+        "  lib/Lizenz/Speicher.php:192 getValueInt()",
+        "  lib/Lizenz/Speicher.php:196 setValueInt()",
+        "  lib/Lizenz/Speicher.php:201 getValueString()",
+        "  lib/Lizenz/Speicher.php:216 setValueString()",
+        "  lib/Service/Hochwasser.php:47 getValueBool()",
+        "  lib/Service/Hochwasser.php:96 setValueBool()",
+        "  lib/Service/Konfig.php:29 getValueInt()",
+        "  lib/Service/Konfig.php:34 getValueString()",
+        "  lib/Service/Konfig.php:38 getValueBool()",
+        "  lib/Service/Konfig.php:43 getValueString()",
+        "  lib/Service/Konfig.php:56 getValueBool()",
+        "  lib/Service/Konfig.php:60 getValueBool()",
+        "  lib/Service/Konfig.php:65 getValueInt()",
+        "  lib/Service/Konfig.php:71 getValueInt()",
+        "  lib/Service/Konfig.php:153 setValueInt()",
+        "  lib/Service/Konfig.php:156 setValueString()",
+        "  lib/Service/Konfig.php:159 setValueBool()",
+        "  lib/Service/Konfig.php:162 setValueString()",
+        "  lib/Service/Konfig.php:165 setValueBool()",
+        "  lib/Service/Konfig.php:168 setValueBool()",
+        "  lib/Service/Konfig.php:171 setValueInt()",
+        "  lib/Service/Konfig.php:174 setValueInt()",
+        "  lib/Service/Konfig.php:180 getValueString()",
+        "  lib/Service/PruefService.php:123 setValueInt()",
+        "  lib/Service/PruefService.php:125 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 53
+        }
+      ]
+    },
+    {
+      "id": "openapi-missing",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "The app has 50 OCS routes and no openapi.json. Clients of OCS are generated from such a specification, and nothing else tells them what these routes take and return."
+      ]
+    }
+  ],
+  "endpoints": 72,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/",
+      "target": "OCA\\MailArchiv\\Controller\\SeiteController::index",
+      "openapi": [],
+      "source": "lib/Controller/SeiteController.php:41",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/export",
+      "target": "OCA\\MailArchiv\\Controller\\DownloadController::export",
+      "openapi": [],
+      "source": "lib/Controller/DownloadController.php:108",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/lizenz",
+      "target": "OCA\\MailArchiv\\Controller\\LizenzController::stand",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:53",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/lizenz/pruefen",
+      "target": "OCA\\MailArchiv\\Controller\\LizenzController::pruefen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:81",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/mailarchiv/lizenz/schluessel",
+      "target": "OCA\\MailArchiv\\Controller\\LizenzController::entfernen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:100",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/lizenz/schluessel",
+      "target": "OCA\\MailArchiv\\Controller\\LizenzController::schluesselSetzen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/lizenz/test",
+      "target": "OCA\\MailArchiv\\Controller\\LizenzController::testStarten",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:71",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/lizenz/umzug",
+      "target": "OCA\\MailArchiv\\Controller\\LizenzController::umziehen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:90",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/mail/{id}/anhang/{nr}",
+      "target": "OCA\\MailArchiv\\Controller\\DownloadController::anhang",
+      "openapi": [],
+      "source": "lib/Controller/DownloadController.php:85",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/mail/{id}/original",
+      "target": "OCA\\MailArchiv\\Controller\\DownloadController::original",
+      "openapi": [],
+      "source": "lib/Controller/DownloadController.php:66",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/oauth/{id}/start",
+      "target": "OCA\\MailArchiv\\Controller\\OAuthController::start",
+      "openapi": [],
+      "source": "lib/Controller/OAuthController.php:68",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/oauth/rueckkehr",
+      "target": "OCA\\MailArchiv\\Controller\\OAuthController::rueckkehr",
+      "openapi": [],
+      "source": "lib/Controller/OAuthController.php:93",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/p/{token}",
+      "target": "OCA\\MailArchiv\\Controller\\PrueferController::seite",
+      "openapi": [],
+      "source": "lib/Controller/PrueferController.php:79",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/p/{token}/abmelden",
+      "target": "OCA\\MailArchiv\\Controller\\PrueferController::abmelden",
+      "openapi": [],
+      "source": "lib/Controller/PrueferController.php:126",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/p/{token}/anmelden",
+      "target": "OCA\\MailArchiv\\Controller\\PrueferController::anmelden",
+      "openapi": [],
+      "source": "lib/Controller/PrueferController.php:110",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/p/{token}/export",
+      "target": "OCA\\MailArchiv\\Controller\\PrueferController::export",
+      "openapi": [],
+      "source": "lib/Controller/PrueferController.php:190",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/p/{token}/mails",
+      "target": "OCA\\MailArchiv\\Controller\\PrueferController::liste",
+      "openapi": [],
+      "source": "lib/Controller/PrueferController.php:136",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/p/{token}/mails/{id}",
+      "target": "OCA\\MailArchiv\\Controller\\PrueferController::mail",
+      "openapi": [],
+      "source": "lib/Controller/PrueferController.php:150",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/p/{token}/mails/{id}/anhang/{nr}",
+      "target": "OCA\\MailArchiv\\Controller\\PrueferController::anhang",
+      "openapi": [],
+      "source": "lib/Controller/PrueferController.php:179",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/mailarchiv/p/{token}/mails/{id}/original",
+      "target": "OCA\\MailArchiv\\Controller\\PrueferController::original",
+      "openapi": [],
+      "source": "lib/Controller/PrueferController.php:168",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/verwaltung/protokoll.csv",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungDownloadController::protokollCsv",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungDownloadController.php:69",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/mailarchiv/verwaltung/vorlage",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungDownloadController::vorlage",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungDownloadController.php:52",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/einsicht",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::einsichten",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:185",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/einsicht",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::einsichtBeantragen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:194",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/einsicht/{id}/beenden",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::einsichtBeenden",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:207",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/mails",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::liste",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:109",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/mails/{id}",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::mail",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:121",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/mails/{id}/loeschantrag",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::loeschantrag",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:142",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/mails/{id}/pruefsumme",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::pruefsumme",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:131",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/start",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::start",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:75",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/suchen",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::suchen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:157",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/suchen",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::sucheSpeichern",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:165",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/suchen/{id}",
+      "target": "OCA\\MailArchiv\\Controller\\ArchivApiController::sucheLoeschen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ArchivApiController.php:175",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/auftraege",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::auftraege",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:712",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/auftraege/{id}/abbrechen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::auftragAbbrechen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:734",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/einsicht",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::einsichtListe",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:688",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/einsicht/{id}",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::einsichtEntscheiden",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:697",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/einstellungen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::einstellungen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:800",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/fristen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::fristen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:483",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/halt",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::haltListe",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:564",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/halt",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::haltAnlegen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:589",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/halt/{id}/aufheben",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::haltAufheben",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:604",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/halt/{id}/aufhebung",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::haltAufhebungEntscheiden",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:613",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/halt/vorschau",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::haltVorschau",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:581",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/import",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::importStarten",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:721",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/integritaet",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::integritaet",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:743",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/integritaet/pruefen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::integritaetPruefen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:759",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/integritaet/siegel",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::siegelJetzt",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:767",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/kennungen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::kennungen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:445",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/kennungen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::kennungenSetzen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:454",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/klassen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::klasseSpeichern",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:506",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/klassen/vorschlag",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::klassenVorschlag",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:496",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/loeschantraege/{id}",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::loeschantragEntscheiden",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:555",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/loeschen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::loeschen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:538",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/oauth",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::oauthListe",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:406",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/oauth",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::oauthSpeichern",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:416",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/oauth/{id}",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::oauthLoeschen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:432",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/postfaecher",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::postfaecher",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:203",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/postfaecher",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::postfachAnlegen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:219",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/postfaecher/{id}",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::postfachAendern",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:304",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/postfaecher/{id}/abholen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::postfachAbholen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:333",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/postfaecher/{id}/zugriffe",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::zugriffeSetzen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:371",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/postfaecher/{id}/zustand",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::postfachZustand",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:318",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/postfaecher/mehrere",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::postfaecherMehrere",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:253",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/postfaecher/test",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::postfachTesten",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:351",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/protokoll",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::protokoll",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:776",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/pruefer",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::prueferListe",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:625",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/pruefer",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::prueferAnlegen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:635",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/pruefer/{id}/ausnahmen",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::prueferAusnahmen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:665",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/pruefer/{id}/sperren",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::prueferSperren",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:656",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/regeln",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::regelnSetzen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:521",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/mailarchiv/api/v1/verwaltung/uebersicht",
+      "target": "OCA\\MailArchiv\\Controller\\VerwaltungController::uebersicht",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VerwaltungController.php:146",
+      "kind": "OCS"
+    }
+  ]
+}

@@ -1,0 +1,1758 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Polls\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "vendor-shadows-server",
+      "level": "warn",
+      "places": [
+        "psr/event-dispatcher 1.0.0, in 3rdparty/ of Nextcloud 32 to 34",
+        "symfony/deprecation-contracts v3.6.0, in 3rdparty/ of Nextcloud 32 to 34"
+      ],
+      "lines": [
+        "vendor/ ships 2 packages that the server ships itself in a major of Nextcloud 32 to 34. Both copies define the same classes, and the autoloader that is asked first decides which version runs.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  psr/event-dispatcher 1.0.0, in 3rdparty/ of Nextcloud 32 to 34",
+        "  symfony/deprecation-contracts v3.6.0, in 3rdparty/ of Nextcloud 32 to 34"
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Command/Share/Add.php:26 OC\\Core\\Command\\Base",
+        "lib/Command/Share/Remove.php:25 OC\\Core\\Command\\Base"
+      ],
+      "lines": [
+        "2 uses of the private API of the server in 2 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Command/Share/Add.php:26 OC\\Core\\Command\\Base",
+        "  lib/Command/Share/Remove.php:25 OC\\Core\\Command\\Base"
+      ]
+    },
+    {
+      "id": "route-target-missing",
+      "level": "warn",
+      "places": [
+        "OPTIONS /index.php/apps/polls/api/v1.0/{path}  polls.baseapiv1.preflighted_cors  appinfo/routes.php:11 routes: no class OCA\\Polls\\Controller\\BaseApiV1Controller"
+      ],
+      "lines": [
+        "1 route names a controller class or a method that does not exist, or a method that is not public. A request to such a route ends in an error.",
+        "ncmake's lint-routes workflow fails on this.",
+        "  OPTIONS /index.php/apps/polls/api/v1.0/{path}  polls.baseapiv1.preflighted_cors  appinfo/routes.php:11 routes: no class OCA\\Polls\\Controller\\BaseApiV1Controller"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Command/Share/TShareCommand.php:37 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Controller/PageController.php:53 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Model/User/User.php:46 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Model/User/User.php:47 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Model/User/User.php:48 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "lines": [
+        "5 uses in 3 files of the public API that is deprecated in Nextcloud 32 to 34. The text of the tag names the replacement where it has one.",
+        "  lib/Command/Share/TShareCommand.php:37 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Controller/PageController.php:53 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Model/User/User.php:46 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Model/User/User.php:47 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Model/User/User.php:48 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/Cron/AutoReminderCron.php OCA\\Polls\\Cron\\AutoReminderCron",
+        "lib/Cron/JanitorCron.php OCA\\Polls\\Cron\\JanitorCron",
+        "lib/Cron/NotificationCron.php OCA\\Polls\\Cron\\NotificationCron"
+      ],
+      "lines": [
+        "3 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/Cron/AutoReminderCron.php OCA\\Polls\\Cron\\AutoReminderCron",
+        "  lib/Cron/JanitorCron.php OCA\\Polls\\Cron\\JanitorCron",
+        "  lib/Cron/NotificationCron.php OCA\\Polls\\Cron\\NotificationCron"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Cron/JanitorCron.php:65 time()",
+        "lib/Cron/JanitorCron.php:68 time()",
+        "lib/Cron/JanitorCron.php:75 time()",
+        "lib/Cron/JanitorCron.php:76 time()",
+        "lib/Cron/JanitorCron.php:77 time()",
+        "lib/Cron/JanitorCron.php:86 time()",
+        "lib/Cron/JanitorCron.php:111 time()",
+        "lib/Db/EntityWithUser.php:84 time()",
+        "lib/Db/Poll.php:219 time()",
+        "lib/Db/Poll.php:237 time()",
+        "lib/Db/Poll.php:397 time()",
+        "lib/Db/Poll.php:590 time()",
+        "lib/Db/PollGroupMapper.php:98 time()",
+        "lib/Db/PollMapper.php:124 time()",
+        "lib/Db/PollMapper.php:149 time()",
+        "lib/Db/V10/TableManager.php:590 time()",
+        "lib/Migration/RepairSteps/CleanTables.php:45 time()",
+        "lib/Migration/Version080307Date20250826231102.php:76 time()",
+        "lib/Model/Mail/ReminderMail.php:45 time()",
+        "lib/Model/Mail/ReminderMail.php:54 time()",
+        "lib/Model/Mail/ReminderMail.php:98 new DateTime()",
+        "lib/Service/ActivityService.php:81 time()",
+        "lib/Service/CommentService.php:82 time()",
+        "lib/Service/CommentService.php:111 time()",
+        "lib/Service/LogService.php:30 time()",
+        "lib/Service/MailService.php:200 time()",
+        "lib/Service/MailService.php:258 time()",
+        "lib/Service/NotificationService.php:54 new DateTime()",
+        "lib/Service/NotificationService.php:64 new DateTime()",
+        "lib/Service/OptionService.php:240 time()",
+        "lib/Service/OptionService.php:257 time()",
+        "lib/Service/PollGroupService.php:84 time()",
+        "lib/Service/PollService.php:208 time()",
+        "lib/Service/PollService.php:281 time()",
+        "lib/Service/PollService.php:337 time()",
+        "lib/Service/PollService.php:372 time()",
+        "lib/Service/PreferencesService.php:45 time()",
+        "lib/Service/PreferencesService.php:52 time()",
+        "lib/Service/PreferencesService.php:70 time()",
+        "lib/Service/ShareService.php:415 time()",
+        "lib/Service/ShareService.php:444 time()",
+        "lib/Service/ShareService.php:794 time()",
+        "lib/Service/SystemService.php:302 time()",
+        "lib/Service/WatchService.php:44 time()",
+        "lib/Service/WatchService.php:54 time()",
+        "lib/Service/WatchService.php:95 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 46 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Cron/JanitorCron.php:65 time()",
+        "  lib/Cron/JanitorCron.php:68 time()",
+        "  lib/Cron/JanitorCron.php:75 time()",
+        "  lib/Cron/JanitorCron.php:76 time()",
+        "  lib/Cron/JanitorCron.php:77 time()",
+        "  lib/Cron/JanitorCron.php:86 time()",
+        "  lib/Cron/JanitorCron.php:111 time()",
+        "  lib/Db/EntityWithUser.php:84 time()",
+        "  lib/Db/Poll.php:219 time()",
+        "  lib/Db/Poll.php:237 time()",
+        "  lib/Db/Poll.php:397 time()",
+        "  lib/Db/Poll.php:590 time()",
+        "  lib/Db/PollGroupMapper.php:98 time()",
+        "  lib/Db/PollMapper.php:124 time()",
+        "  lib/Db/PollMapper.php:149 time()",
+        "  lib/Db/V10/TableManager.php:590 time()",
+        "  lib/Migration/RepairSteps/CleanTables.php:45 time()",
+        "  lib/Migration/Version080307Date20250826231102.php:76 time()",
+        "  lib/Model/Mail/ReminderMail.php:45 time()",
+        "  lib/Model/Mail/ReminderMail.php:54 time()",
+        "  lib/Model/Mail/ReminderMail.php:98 new DateTime()",
+        "  lib/Service/ActivityService.php:81 time()",
+        "  lib/Service/CommentService.php:82 time()",
+        "  lib/Service/CommentService.php:111 time()",
+        "  lib/Service/LogService.php:30 time()",
+        "  lib/Service/MailService.php:200 time()",
+        "  lib/Service/MailService.php:258 time()",
+        "  lib/Service/NotificationService.php:54 new DateTime()",
+        "  lib/Service/NotificationService.php:64 new DateTime()",
+        "  lib/Service/OptionService.php:240 time()",
+        "  lib/Service/OptionService.php:257 time()",
+        "  lib/Service/PollGroupService.php:84 time()",
+        "  lib/Service/PollService.php:208 time()",
+        "  lib/Service/PollService.php:281 time()",
+        "  lib/Service/PollService.php:337 time()",
+        "  lib/Service/PollService.php:372 time()",
+        "  lib/Service/PreferencesService.php:45 time()",
+        "  lib/Service/PreferencesService.php:52 time()",
+        "  lib/Service/PreferencesService.php:70 time()",
+        "  lib/Service/ShareService.php:415 time()",
+        "  lib/Service/ShareService.php:444 time()",
+        "  lib/Service/ShareService.php:794 time()",
+        "  lib/Service/SystemService.php:302 time()",
+        "  lib/Service/WatchService.php:44 time()",
+        "  lib/Service/WatchService.php:54 time()",
+        "  lib/Service/WatchService.php:95 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 43
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Controller/PublicController.php:84 getValueBool()",
+        "lib/Model/Settings/AppSettings.php:138 getValueType()",
+        "lib/Model/Settings/AppSettings.php:176 getValueBool()",
+        "lib/Model/Settings/AppSettings.php:180 getValueBool()",
+        "lib/Model/Settings/AppSettings.php:187 setValueBool()",
+        "lib/Model/Settings/AppSettings.php:197 getValueArray()",
+        "lib/Model/Settings/AppSettings.php:204 setValueArray()",
+        "lib/Model/Settings/AppSettings.php:214 getValueInt()",
+        "lib/Model/Settings/AppSettings.php:221 setValueInt()",
+        "lib/Model/Settings/AppSettings.php:231 getValueString()",
+        "lib/Model/Settings/AppSettings.php:238 setValueString()",
+        "lib/Model/Settings/AppSettings.php:330 getValueString()",
+        "lib/Model/Settings/AppSettings.php:369 getValueString()",
+        "lib/Model/Settings/AppSettings.php:447 getValueString()",
+        "lib/Model/Settings/AppSettings.php:448 getValueString()",
+        "lib/Model/Settings/AppSettings.php:449 getValueString()",
+        "lib/Model/Settings/AppSettings.php:458 getValueString()",
+        "lib/Model/Settings/AppSettings.php:459 getValueString()",
+        "lib/Model/Settings/SystemSettings.php:63 getValueString()",
+        "lib/Model/Settings/SystemSettings.php:77 getValueArray()",
+        "lib/Model/Settings/SystemSettings.php:110 getValueString()",
+        "lib/Model/Settings/SystemSettings.php:124 getValueArray()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 22 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Controller/PublicController.php:84 getValueBool()",
+        "  lib/Model/Settings/AppSettings.php:138 getValueType()",
+        "  lib/Model/Settings/AppSettings.php:176 getValueBool()",
+        "  lib/Model/Settings/AppSettings.php:180 getValueBool()",
+        "  lib/Model/Settings/AppSettings.php:187 setValueBool()",
+        "  lib/Model/Settings/AppSettings.php:197 getValueArray()",
+        "  lib/Model/Settings/AppSettings.php:204 setValueArray()",
+        "  lib/Model/Settings/AppSettings.php:214 getValueInt()",
+        "  lib/Model/Settings/AppSettings.php:221 setValueInt()",
+        "  lib/Model/Settings/AppSettings.php:231 getValueString()",
+        "  lib/Model/Settings/AppSettings.php:238 setValueString()",
+        "  lib/Model/Settings/AppSettings.php:330 getValueString()",
+        "  lib/Model/Settings/AppSettings.php:369 getValueString()",
+        "  lib/Model/Settings/AppSettings.php:447 getValueString()",
+        "  lib/Model/Settings/AppSettings.php:448 getValueString()",
+        "  lib/Model/Settings/AppSettings.php:449 getValueString()",
+        "  lib/Model/Settings/AppSettings.php:458 getValueString()",
+        "  lib/Model/Settings/AppSettings.php:459 getValueString()",
+        "  lib/Model/Settings/SystemSettings.php:63 getValueString()",
+        "  lib/Model/Settings/SystemSettings.php:77 getValueArray()",
+        "  lib/Model/Settings/SystemSettings.php:110 getValueString()",
+        "  lib/Model/Settings/SystemSettings.php:124 getValueArray()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 19
+        }
+      ]
+    }
+  ],
+  "endpoints": 155,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/",
+      "target": "OCA\\Polls\\Controller\\PageController::index",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PageController.php:45",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/administration",
+      "target": "OCA\\Polls\\Controller\\AdminController::index",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/AdminController.php:47",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/administration/job/run",
+      "target": "OCA\\Polls\\Controller\\AdminController::runJob",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:67",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/administration/jobs",
+      "target": "OCA\\Polls\\Controller\\AdminController::getJobs",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:58",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/administration/poll/{pollId}/takeover",
+      "target": "OCA\\Polls\\Controller\\AdminController::takeover",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:84",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/administration/polls",
+      "target": "OCA\\Polls\\Controller\\AdminController::list",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:75",
+      "kind": "route"
+    },
+    {
+      "verb": "OPTIONS",
+      "path": "/index.php/apps/polls/api/v1.0/{path}",
+      "target": "OCA\\Polls\\Controller\\BaseApiV1Controller::preflightedCors",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/calendars",
+      "target": "OCA\\Polls\\Controller\\UserController::getCalendars",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/UserController.php:79",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/check/emailaddress/{emailAddress}",
+      "target": "OCA\\Polls\\Controller\\PublicController::validateEmailAddress",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:428",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/check/username",
+      "target": "OCA\\Polls\\Controller\\PublicController::validatePublicDisplayName",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:399",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/combo",
+      "target": "OCA\\Polls\\Controller\\PageController::index",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PageController.php:46",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/comment/{commentId}",
+      "target": "OCA\\Polls\\Controller\\CommentController::delete",
+      "openapi": [],
+      "source": "lib/Controller/CommentController.php:59",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/comment/{commentId}/restore",
+      "target": "OCA\\Polls\\Controller\\CommentController::restore",
+      "openapi": [],
+      "source": "lib/Controller/CommentController.php:71",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/group/{slug}",
+      "target": "OCA\\Polls\\Controller\\PageController::index",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PageController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/groups",
+      "target": "OCA\\Polls\\Controller\\SystemController::groupAll",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/SystemController.php:50",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/groups/{query}",
+      "target": "OCA\\Polls\\Controller\\SystemController::groupSearch",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/SystemController.php:60",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/list/{category}",
+      "target": "OCA\\Polls\\Controller\\PageController::index",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PageController.php:47",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/option/{optionId}",
+      "target": "OCA\\Polls\\Controller\\OptionController::delete",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:115",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/option/{optionId}",
+      "target": "OCA\\Polls\\Controller\\OptionController::update",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:100",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/option/{optionId}/confirm",
+      "target": "OCA\\Polls\\Controller\\OptionController::confirm",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:135",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/option/{optionId}/events",
+      "target": "OCA\\Polls\\Controller\\OptionController::findCalendarEvents",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:181",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/option/{optionId}/restore",
+      "target": "OCA\\Polls\\Controller\\OptionController::restore",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:125",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/option/{optionId}/sequence",
+      "target": "OCA\\Polls\\Controller\\OptionController::sequence",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:158",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/option/bulk",
+      "target": "OCA\\Polls\\Controller\\OptionController::addBulk",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:87",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollController::delete",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:209",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollController::getFull",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:107",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollController::update",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:159",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}/addresses",
+      "target": "OCA\\Polls\\Controller\\PollController::getParticipantsEmailAddresses",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:289",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}/changeowner/{targetUserId}",
+      "target": "OCA\\Polls\\Controller\\PollController::changeOwner",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:278",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/{pollId}/clone",
+      "target": "OCA\\Polls\\Controller\\PollController::clone",
+      "openapi": [],
+      "source": "lib/Controller/PollController.php:247",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}/close",
+      "target": "OCA\\Polls\\Controller\\PollController::close",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:222",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/{pollId}/comment",
+      "target": "OCA\\Polls\\Controller\\CommentController::add",
+      "openapi": [],
+      "source": "lib/Controller/CommentController.php:47",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}/comments",
+      "target": "OCA\\Polls\\Controller\\CommentController::list",
+      "openapi": [],
+      "source": "lib/Controller/CommentController.php:34",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/{pollId}/confirmation",
+      "target": "OCA\\Polls\\Controller\\PollController::sendConfirmation",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:183",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}/inviteAll",
+      "target": "OCA\\Polls\\Controller\\ShareController::sendAllInvitations",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:234",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}/lockAnonymous",
+      "target": "OCA\\Polls\\Controller\\PollController::lockAnonymous",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:170",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/{pollId}/option",
+      "target": "OCA\\Polls\\Controller\\OptionController::add",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}/options",
+      "target": "OCA\\Polls\\Controller\\OptionController::list",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:45",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/{pollId}/options/reorder",
+      "target": "OCA\\Polls\\Controller\\OptionController::reorder",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:146",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}/poll",
+      "target": "OCA\\Polls\\Controller\\PollController::get",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:84",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/{pollId}/publicshare",
+      "target": "OCA\\Polls\\Controller\\ShareController::addPublicShare",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:106",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}/reopen",
+      "target": "OCA\\Polls\\Controller\\PollController::reopen",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:235",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/{pollId}/share",
+      "target": "OCA\\Polls\\Controller\\ShareController::add",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:66",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}/shares",
+      "target": "OCA\\Polls\\Controller\\ShareController::list",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:40",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/{pollId}/shift",
+      "target": "OCA\\Polls\\Controller\\OptionController::shift",
+      "openapi": [],
+      "source": "lib/Controller/OptionController.php:170",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}/subscribe",
+      "target": "OCA\\Polls\\Controller\\SubscriptionController::subscribe",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/SubscriptionController.php:49",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}/subscription",
+      "target": "OCA\\Polls\\Controller\\SubscriptionController::get",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/SubscriptionController.php:36",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}/toggleArchive",
+      "target": "OCA\\Polls\\Controller\\PollController::toggleArchive",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:196",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/{pollId}/unsubscribe",
+      "target": "OCA\\Polls\\Controller\\SubscriptionController::unsubscribe",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/SubscriptionController.php:62",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/poll/{pollId}/user",
+      "target": "OCA\\Polls\\Controller\\VoteController::delete",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/VoteController.php:76",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/poll/{pollId}/user/{userId}",
+      "target": "OCA\\Polls\\Controller\\VoteController::delete",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/VoteController.php:75",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}/votes",
+      "target": "OCA\\Polls\\Controller\\VoteController::list",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/VoteController.php:41",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/poll/{pollId}/votes/orphaned",
+      "target": "OCA\\Polls\\Controller\\VoteController::deleteOrphaned",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/VoteController.php:92",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/poll/{pollId}/watch",
+      "target": "OCA\\Polls\\Controller\\WatchController::watchPoll",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/WatchController.php:40",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/poll/add",
+      "target": "OCA\\Polls\\Controller\\PollController::add",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:140",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/poll/transfer/{sourceUserId}/{targetUserId}",
+      "target": "OCA\\Polls\\Controller\\PollController::transferPolls",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:266",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/pollgroup/{pollGroupId}/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollGroupController::removePoll",
+      "openapi": [],
+      "source": "lib/Controller/PollGroupController.php:103",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/pollgroup/{pollGroupId}/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollGroupController::addPoll",
+      "openapi": [],
+      "source": "lib/Controller/PollGroupController.php:71",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/pollgroup/{pollGroupId}/share",
+      "target": "OCA\\Polls\\Controller\\ShareController::addForPollGroup",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:88",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/pollgroup/{pollGroupId}/shares",
+      "target": "OCA\\Polls\\Controller\\ShareController::listForPollGroup",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/pollgroup/{pollGroupId}/update",
+      "target": "OCA\\Polls\\Controller\\PollGroupController::update",
+      "openapi": [],
+      "source": "lib/Controller/PollGroupController.php:83",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/pollgroup/new/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollGroupController::add",
+      "openapi": [],
+      "source": "lib/Controller/PollGroupController.php:55",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/pollgroups",
+      "target": "OCA\\Polls\\Controller\\PollGroupController::list",
+      "openapi": [],
+      "source": "lib/Controller/PollGroupController.php:37",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/polls",
+      "target": "OCA\\Polls\\Controller\\PollController::listPolls",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PollController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/preferences",
+      "target": "OCA\\Polls\\Controller\\UserController::getUserSettings",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/UserController.php:41",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/preferences",
+      "target": "OCA\\Polls\\Controller\\UserController::writePreferences",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/UserController.php:52",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/randomname",
+      "target": "OCA\\Polls\\Controller\\PublicController::getRandomUserName",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:414",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}",
+      "target": "OCA\\Polls\\Controller\\PublicController::votePage",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:76",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/s/{token}/comment",
+      "target": "OCA\\Polls\\Controller\\PublicController::addComment",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:316",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/s/{token}/comment/{commentId}",
+      "target": "OCA\\Polls\\Controller\\PublicController::deleteComment",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:330",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/s/{token}/comment/{commentId}/restore",
+      "target": "OCA\\Polls\\Controller\\PublicController::restoreComment",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:344",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/comments",
+      "target": "OCA\\Polls\\Controller\\PublicController::getComments",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:302",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/s/{token}/email",
+      "target": "OCA\\Polls\\Controller\\PublicController::deleteEmailAddress",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:472",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/s/{token}/email/{emailAddress}",
+      "target": "OCA\\Polls\\Controller\\PublicController::setEmailAddress",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:458",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/s/{token}/name/{displayName}",
+      "target": "OCA\\Polls\\Controller\\PublicController::setDisplayName",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:443",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/s/{token}/option",
+      "target": "OCA\\Polls\\Controller\\PublicController::addOption",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:223",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/s/{token}/option/{optionId}",
+      "target": "OCA\\Polls\\Controller\\PublicController::deleteOption",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:255",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/s/{token}/option/{optionId}/restore",
+      "target": "OCA\\Polls\\Controller\\PublicController::restoreOption",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:269",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/options",
+      "target": "OCA\\Polls\\Controller\\PublicController::getOptions",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:207",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/poll",
+      "target": "OCA\\Polls\\Controller\\PublicController::getPoll",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:95",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/register",
+      "target": "OCA\\Polls\\Controller\\PublicController::votePage",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:77",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/s/{token}/register",
+      "target": "OCA\\Polls\\Controller\\PublicController::register",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:490",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/s/{token}/resend",
+      "target": "OCA\\Polls\\Controller\\PublicController::resendInvitation",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:505",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/session",
+      "target": "OCA\\Polls\\Controller\\PublicController::getSession",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:110",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/share",
+      "target": "OCA\\Polls\\Controller\\PublicController::getShare",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:147",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/s/{token}/subscribe",
+      "target": "OCA\\Polls\\Controller\\PublicController::subscribe",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:370",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/subscription",
+      "target": "OCA\\Polls\\Controller\\PublicController::getSubscription",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:357",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/s/{token}/unsubscribe",
+      "target": "OCA\\Polls\\Controller\\PublicController::unsubscribe",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:383",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/s/{token}/user",
+      "target": "OCA\\Polls\\Controller\\PublicController::deleteUser",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:173",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/s/{token}/vote",
+      "target": "OCA\\Polls\\Controller\\PublicController::setVote",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:284",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/votes",
+      "target": "OCA\\Polls\\Controller\\PublicController::getVotes",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:160",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/s/{token}/votes/orphaned",
+      "target": "OCA\\Polls\\Controller\\PublicController::deleteOrphanedVotes",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:190",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/s/{token}/watch",
+      "target": "OCA\\Polls\\Controller\\PublicController::watchPoll",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PublicController.php:133",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/search/users/{query}",
+      "target": "OCA\\Polls\\Controller\\SystemController::userSearch",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/SystemController.php:37",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/session",
+      "target": "OCA\\Polls\\Controller\\UserController::getSession",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/UserController.php:62",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/settings/app",
+      "target": "OCA\\Polls\\Controller\\SettingsController::getAppSettings",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/SettingsController.php:37",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/settings/app",
+      "target": "OCA\\Polls\\Controller\\SettingsController::writeAppSettings",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/SettingsController.php:47",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/polls/share/{token}",
+      "target": "OCA\\Polls\\Controller\\ShareController::delete",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:173",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/share/{token}/admin",
+      "target": "OCA\\Polls\\Controller\\ShareController::userToAdmin",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:159",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/polls/share/{token}/invite",
+      "target": "OCA\\Polls\\Controller\\ShareController::sendInvitation",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:218",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/share/{token}/lock",
+      "target": "OCA\\Polls\\Controller\\ShareController::lock",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:195",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/share/{token}/publicpollemail/{value}",
+      "target": "OCA\\Polls\\Controller\\ShareController::setPublicPollEmail",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:121",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/share/{token}/resolve",
+      "target": "OCA\\Polls\\Controller\\ShareController::resolveGroup",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:248",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/share/{token}/restore",
+      "target": "OCA\\Polls\\Controller\\ShareController::restore",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:184",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/share/{token}/setlabel",
+      "target": "OCA\\Polls\\Controller\\ShareController::setLabel",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:133",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/share/{token}/unlock",
+      "target": "OCA\\Polls\\Controller\\ShareController::unlock",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:206",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/share/{token}/user",
+      "target": "OCA\\Polls\\Controller\\ShareController::adminToUser",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ShareController.php:146",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/polls/vote",
+      "target": "OCA\\Polls\\Controller\\VoteController::set",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/VoteController.php:54",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/polls/vote/{id}",
+      "target": "OCA\\Polls\\Controller\\PageController::vote",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PageController.php:67",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/comment/{commentId}",
+      "target": "OCA\\Polls\\Controller\\CommentApiController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CommentApiController.php:71",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/comment/{commentId}/restore",
+      "target": "OCA\\Polls\\Controller\\CommentApiController::restore",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CommentApiController.php:85",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}",
+      "target": "OCA\\Polls\\Controller\\OptionApiController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OptionApiController.php:139",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}",
+      "target": "OCA\\Polls\\Controller\\OptionApiController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OptionApiController.php:120",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}/confirm",
+      "target": "OCA\\Polls\\Controller\\OptionApiController::confirm",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OptionApiController.php:167",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}/order/{order}",
+      "target": "OCA\\Polls\\Controller\\OptionApiController::setOrder",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OptionApiController.php:182",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}/restore",
+      "target": "OCA\\Polls\\Controller\\OptionApiController::restore",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OptionApiController.php:153",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/option/{optionId}/vote/{answer}",
+      "target": "OCA\\Polls\\Controller\\VoteApiController::set",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VoteApiController.php:57",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll",
+      "target": "OCA\\Polls\\Controller\\PollApiController::add",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:93",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollApiController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:171",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollApiController::get",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:70",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}",
+      "target": "OCA\\Polls\\Controller\\PollApiController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:108",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/addresses",
+      "target": "OCA\\Polls\\Controller\\PollApiController::getParticipantsEmailAddresses",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:227",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/archive/toggle",
+      "target": "OCA\\Polls\\Controller\\PollApiController::toggleArchive",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:129",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/clone",
+      "target": "OCA\\Polls\\Controller\\PollApiController::clone",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:185",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/close",
+      "target": "OCA\\Polls\\Controller\\PollApiController::close",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:143",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/comment",
+      "target": "OCA\\Polls\\Controller\\CommentApiController::add",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CommentApiController.php:57",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/comments",
+      "target": "OCA\\Polls\\Controller\\CommentApiController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CommentApiController.php:42",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/option",
+      "target": "OCA\\Polls\\Controller\\OptionApiController::add",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OptionApiController.php:68",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/options",
+      "target": "OCA\\Polls\\Controller\\OptionApiController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OptionApiController.php:51",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/options",
+      "target": "OCA\\Polls\\Controller\\OptionApiController::addBulk",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OptionApiController.php:101",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/reopen",
+      "target": "OCA\\Polls\\Controller\\PollApiController::reopen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:157",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/share/{type}",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::add",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:139",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/shares",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:48",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/subscription",
+      "target": "OCA\\Polls\\Controller\\SubscriptionApiController::unsubscribe",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/SubscriptionApiController.php:75",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/subscription",
+      "target": "OCA\\Polls\\Controller\\SubscriptionApiController::get",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/SubscriptionApiController.php:41",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/subscription",
+      "target": "OCA\\Polls\\Controller\\SubscriptionApiController::subscribe",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/SubscriptionApiController.php:58",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/transfer/{targetUserId}",
+      "target": "OCA\\Polls\\Controller\\PollApiController::transferPoll",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:213",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/user/{userId}",
+      "target": "OCA\\Polls\\Controller\\VoteApiController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VoteApiController.php:72",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/votes",
+      "target": "OCA\\Polls\\Controller\\VoteApiController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VoteApiController.php:42",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/votes/orphaned",
+      "target": "OCA\\Polls\\Controller\\VoteApiController::deleteOrphaned",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/VoteApiController.php:87",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/{pollId}/watch",
+      "target": "OCA\\Polls\\Controller\\WatchApiController::watchPoll",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/WatchApiController.php:44",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/poll/transfer/{sourceUserId}/{targetUserId}",
+      "target": "OCA\\Polls\\Controller\\PollApiController::transferPolls",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:199",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/polls",
+      "target": "OCA\\Polls\\Controller\\PollApiController::listPolls",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PollApiController.php:56",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/preferences",
+      "target": "OCA\\Polls\\Controller\\UserApiController::writePreferences",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/UserApiController.php:46",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/s/{token}/email",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::deleteEmailAddress",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:119",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/s/{token}/email/{emailAddress}",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::setEmailAddress",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:101",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/s/{token}/register",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::register",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:82",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/session",
+      "target": "OCA\\Polls\\Controller\\UserApiController::getSession",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/UserApiController.php:60",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/share/{token}",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:153",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/share/{token}",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::get",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:63",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/share/{token}/invite",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::sendInvitation",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:209",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/share/{token}/lock",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::lock",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:181",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/share/{token}/restore",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::restore",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:167",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/polls/api/v1.0/share/{token}/unlock",
+      "target": "OCA\\Polls\\Controller\\ShareApiController::unlock",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareApiController.php:195",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\Polls\\Capabilities",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:103",
+      "kind": "capability"
+    }
+  ]
+}

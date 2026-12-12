@@ -1,0 +1,717 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\HealthCheck\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Controller/PageController.php:136 OC\\Security\\CSRF\\CsrfTokenManager"
+      ],
+      "lines": [
+        "1 use of the private API of the server in 1 file. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Controller/PageController.php:136 OC\\Security\\CSRF\\CsrfTokenManager"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/healthcheck/api/ingest/ping  healthcheck.ingest.ping  appinfo/routes.php:58 routes",
+        "GET /index.php/apps/healthcheck/api/summary/daily  healthcheck.ingest.summary  appinfo/routes.php:62 routes",
+        "GET /index.php/apps/healthcheck/api/automation/summary  healthcheck.api.automationsummary  appinfo/routes.php:78 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 3 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 14 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/healthcheck/api/ingest/ping  healthcheck.ingest.ping  appinfo/routes.php:58 routes",
+        "  GET /index.php/apps/healthcheck/api/summary/daily  healthcheck.ingest.summary  appinfo/routes.php:62 routes",
+        "  GET /index.php/apps/healthcheck/api/automation/summary  healthcheck.api.automationsummary  appinfo/routes.php:78 routes"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/AdminController.php:77 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/IngestService.php:69 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "lib/Service/IngestService.php:79 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "lib/Service/Settings.php:35 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/Settings.php:39 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/Settings.php:43 OCP\\IConfig::deleteUserValue(): deprecated since Nextcloud 33; use IUserConfig::deleteUserConfig directly",
+        "lib/Service/Settings.php:55 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "lib/Service/Settings.php:64 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/Settings.php:79 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "lines": [
+        "9 uses in 3 files of the public API that is deprecated in Nextcloud 31 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/AdminController.php:77 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/IngestService.php:69 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "  lib/Service/IngestService.php:79 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "  lib/Service/Settings.php:35 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/Settings.php:39 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/Settings.php:43 OCP\\IConfig::deleteUserValue(): deprecated since Nextcloud 33; use IUserConfig::deleteUserConfig directly",
+        "  lib/Service/Settings.php:55 OCP\\IConfig::getUsersForUserValue(): deprecated since Nextcloud 33; use IUserConfig::searchUsersByValueString directly",
+        "  lib/Service/Settings.php:64 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/Settings.php:79 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/Store.php:44",
+        "lib/Service/Store.php:79",
+        "lib/Service/Store.php:220",
+        "lib/Service/Store.php:353",
+        "lib/Service/Store.php:640"
+      ],
+      "lines": [
+        "5 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/Store.php:44",
+        "  lib/Service/Store.php:79",
+        "  lib/Service/Store.php:220",
+        "  lib/Service/Store.php:353",
+        "  lib/Service/Store.php:640"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Controller/IngestController.php:47 time()",
+        "lib/Controller/IngestController.php:66 time()",
+        "lib/Service/Notify.php:31 new DateTime()",
+        "lib/Service/Settings.php:121 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 4 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Controller/IngestController.php:47 time()",
+        "  lib/Controller/IngestController.php:66 time()",
+        "  lib/Service/Notify.php:31 new DateTime()",
+        "  lib/Service/Settings.php:121 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Controller/AdminController.php:74 setValueString()",
+        "lib/Controller/AdminController.php:79 setValueString()",
+        "lib/Controller/AdminController.php:82 getValueString()",
+        "lib/Controller/AdminController.php:84 setValueString()",
+        "lib/Service/Settings.php:203 setValueString()",
+        "lib/Service/Settings.php:206 getValueString()",
+        "lib/Service/Settings.php:210 getValueString()",
+        "lib/Service/Settings.php:214 getValueString()",
+        "lib/Service/Settings.php:218 getValueString()",
+        "lib/Service/Settings.php:223 getValueString()",
+        "lib/Service/Settings.php:246 getValueString()",
+        "lib/Service/Settings.php:247 getValueString()",
+        "lib/Service/Settings.php:248 getValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 13 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Controller/AdminController.php:74 setValueString()",
+        "  lib/Controller/AdminController.php:79 setValueString()",
+        "  lib/Controller/AdminController.php:82 getValueString()",
+        "  lib/Controller/AdminController.php:84 setValueString()",
+        "  lib/Service/Settings.php:203 setValueString()",
+        "  lib/Service/Settings.php:206 getValueString()",
+        "  lib/Service/Settings.php:210 getValueString()",
+        "  lib/Service/Settings.php:214 getValueString()",
+        "  lib/Service/Settings.php:218 getValueString()",
+        "  lib/Service/Settings.php:223 getValueString()",
+        "  lib/Service/Settings.php:246 getValueString()",
+        "  lib/Service/Settings.php:247 getValueString()",
+        "  lib/Service/Settings.php:248 getValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version0001Date20261119000000.php:37 a column of hc_day whose name is no constant",
+        "lib/Migration/Version0001Date20261119000000.php:40 a column of hc_day whose name is no constant",
+        "lib/Migration/Version0006Date20261129000000.php:29 a column of hc_day whose name is no constant",
+        "lib/Migration/Version0006Date20261129000000.php:34 a column of hc_day whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version0001Date20261119000000.php:37 a column of hc_day whose name is no constant",
+        "  lib/Migration/Version0001Date20261119000000.php:40 a column of hc_day whose name is no constant",
+        "  lib/Migration/Version0006Date20261129000000.php:29 a column of hc_day whose name is no constant",
+        "  lib/Migration/Version0006Date20261129000000.php:34 a column of hc_day whose name is no constant"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "endpoints": 66,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/",
+      "target": "OCA\\HealthCheck\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/admin/settings",
+      "target": "OCA\\HealthCheck\\Controller\\AdminController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/healthcheck/api/admin/settings",
+      "target": "OCA\\HealthCheck\\Controller\\AdminController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/admin/test",
+      "target": "OCA\\HealthCheck\\Controller\\AdminController::test",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/ai/reports",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::reports",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/ai/request",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::requestReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/ai/task/{kind}",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::aiTask",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/android",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::android",
+      "openapi": [],
+      "source": "appinfo/routes.php:69 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/automation/report",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::automationReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:79 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/automation/summary",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::automationSummary",
+      "openapi": [],
+      "source": "appinfo/routes.php:78 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/bedtime/snooze",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::bedtimeSnooze",
+      "openapi": [],
+      "source": "appinfo/routes.php:77 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/calendar/remove",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::calendarRemove",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/calendar/sync",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::calendarSync",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/chat",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::chats",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/chat",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::ask",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/checkins",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::checkins",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/checkins",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::addCheckin",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/healthcheck/api/checkins/{day}",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::deleteCheckin",
+      "openapi": [],
+      "source": "appinfo/routes.php:45 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/healthcheck/api/data",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::deleteAll",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/export",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/habits",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::habits",
+      "openapi": [],
+      "source": "appinfo/routes.php:67 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/healthcheck/api/habits",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::setHabits",
+      "openapi": [],
+      "source": "appinfo/routes.php:68 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/import",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::importNow",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/infographic",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::infographic",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/ingest",
+      "target": "OCA\\HealthCheck\\Controller\\IngestController::push",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/ingest/ping",
+      "target": "OCA\\HealthCheck\\Controller\\IngestController::ping",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/healthcheck/api/ingest/token",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::ingestRevoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:61 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/ingest/token",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::ingestToken",
+      "openapi": [],
+      "source": "appinfo/routes.php:60 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/lab",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::lab",
+      "openapi": [],
+      "source": "appinfo/routes.php:66 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/labs",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::labs",
+      "openapi": [],
+      "source": "appinfo/routes.php:70 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/labs/import",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::labsImport",
+      "openapi": [],
+      "source": "appinfo/routes.php:75 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/labs/parse",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::labsParse",
+      "openapi": [],
+      "source": "appinfo/routes.php:74 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/labs/reports",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::labsAdd",
+      "openapi": [],
+      "source": "appinfo/routes.php:71 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/healthcheck/api/labs/reports/{id}",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::labsDelete",
+      "openapi": [],
+      "source": "appinfo/routes.php:73 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/healthcheck/api/labs/reports/{id}",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::labsUpdate",
+      "openapi": [],
+      "source": "appinfo/routes.php:72 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/healthcheck/api/labs/settings",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::labsPrefs",
+      "openapi": [],
+      "source": "appinfo/routes.php:76 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/measures",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::vitals",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/measures",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::addMeasure",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/healthcheck/api/measures/{id}",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::deleteMeasure",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/overview",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::overview",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/report",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::report",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/series",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::series",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/settings",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::settings",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/healthcheck/api/settings",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::updateSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/settings/secret",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::newSecret",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/shares",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::shares",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/shares",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::addShare",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/healthcheck/api/shares/{id}",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::deleteShare",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/shares/{id}/revoke",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::revokeShare",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/status",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/summary/daily",
+      "target": "OCA\\HealthCheck\\Controller\\IngestController::summary",
+      "openapi": [],
+      "source": "appinfo/routes.php:62 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/healthcheck/api/summary/token",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::summaryRevoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/summary/token",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::summaryToken",
+      "openapi": [],
+      "source": "appinfo/routes.php:63 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/webhook/daily",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::webhookDaily",
+      "openapi": [],
+      "source": "appinfo/routes.php:65 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/weights",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::weights",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/api/weights",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::addWeight",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/healthcheck/api/weights/{id}",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::deleteWeight",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/api/wrapped",
+      "target": "OCA\\HealthCheck\\Controller\\ApiController::wrapped",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/infographic",
+      "target": "OCA\\HealthCheck\\Controller\\PageController::infographic",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/manifest",
+      "target": "OCA\\HealthCheck\\Controller\\PageController::manifest",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/report",
+      "target": "OCA\\HealthCheck\\Controller\\PageController::report",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/ring/{kind}/{value}.svg",
+      "target": "OCA\\HealthCheck\\Controller\\PageController::ring",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/s/{token}",
+      "target": "OCA\\HealthCheck\\Controller\\PageController::share",
+      "openapi": [],
+      "source": "appinfo/routes.php:54 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/healthcheck/s/{token}/data",
+      "target": "OCA\\HealthCheck\\Controller\\ShareController::open",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/shortcut",
+      "target": "OCA\\HealthCheck\\Controller\\IngestController::shortcut",
+      "openapi": [],
+      "source": "appinfo/routes.php:59 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/healthcheck/sw.js",
+      "target": "OCA\\HealthCheck\\Controller\\PageController::serviceWorker",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    }
+  ]
+}

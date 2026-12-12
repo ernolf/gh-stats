@@ -1,0 +1,616 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Unterweisung\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/unterweisung/diagnose/statistik/kennung  unterweisung.diagnose.neuekennung  lib/Controller/DiagnoseController.php:77",
+        "POST /index.php/apps/unterweisung/lizenz/pruefen  unterweisung.lizenz.pruefen  lib/Controller/LizenzController.php:83"
+      ],
+      "lines": [
+        "Nothing in the app calls 2 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 45 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/unterweisung/diagnose/statistik/kennung  unterweisung.diagnose.neuekennung  lib/Controller/DiagnoseController.php:77",
+        "  POST /index.php/apps/unterweisung/lizenz/pruefen  unterweisung.lizenz.pruefen  lib/Controller/LizenzController.php:83"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Lizenz/Aufraeumen.php:56 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Inhalte.php:238 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Inhalte.php:247 OCP\\IAppConfig::getKeys(): deprecated since Nextcloud 13; use method getAppKeys of \\OCP\\IConfig  This function gets all keys of an app. Please note that the values are not returned.",
+        "lib/Lizenz/Inhalte.php:249 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Speicher.php:222 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Statistik.php:84 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Statistik.php:92 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/Entfernen.php:102 OCP\\IAppConfig::getKeys(): deprecated since Nextcloud 13; use method getAppKeys of \\OCP\\IConfig  This function gets all keys of an app. Please note that the values are not returned.",
+        "lib/Service/Entfernen.php:106 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "lines": [
+        "9 uses in 5 files of the public API that is deprecated in Nextcloud 34 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Lizenz/Aufraeumen.php:56 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Inhalte.php:238 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Inhalte.php:247 OCP\\IAppConfig::getKeys(): deprecated since Nextcloud 13; use method getAppKeys of \\OCP\\IConfig  This function gets all keys of an app. Please note that the values are not returned.",
+        "  lib/Lizenz/Inhalte.php:249 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Speicher.php:222 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Statistik.php:84 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Statistik.php:92 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/Entfernen.php:102 OCP\\IAppConfig::getKeys(): deprecated since Nextcloud 13; use method getAppKeys of \\OCP\\IConfig  This function gets all keys of an app. Please note that the values are not returned.",
+        "  lib/Service/Entfernen.php:106 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/InhaltDienst.php:179"
+      ],
+      "lines": [
+        "1 transaction is opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/InhaltDienst.php:179"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/ZipSchreiber.php:38 time()",
+        "lib/Service/ZipSchreiber.php:58 time()",
+        "lib/Service/ZipSchreiber.php:92 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 3 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/ZipSchreiber.php:38 time()",
+        "  lib/Service/ZipSchreiber.php:58 time()",
+        "  lib/Service/ZipSchreiber.php:92 time()"
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Lizenz/Diagnose.php:101 getValueString()",
+        "lib/Lizenz/Diagnose.php:169 getValueString()",
+        "lib/Lizenz/Diagnose.php:173 getValueInt()",
+        "lib/Lizenz/Inhalte.php:81 getValueInt()",
+        "lib/Lizenz/Inhalte.php:82 getValueString()",
+        "lib/Lizenz/Inhalte.php:115 getValueInt()",
+        "lib/Lizenz/Inhalte.php:116 getValueInt()",
+        "lib/Lizenz/Inhalte.php:152 getValueInt()",
+        "lib/Lizenz/Inhalte.php:156 setValueInt()",
+        "lib/Lizenz/Inhalte.php:158 setValueInt()",
+        "lib/Lizenz/Inhalte.php:162 setValueString()",
+        "lib/Lizenz/Inhalte.php:198 setValueString()",
+        "lib/Lizenz/Inhalte.php:237 setValueInt()",
+        "lib/Lizenz/Inhalte.php:247 getKeys()",
+        "lib/Lizenz/Inhalte.php:401 getValueString()",
+        "lib/Lizenz/Inhalte.php:431 setValueString()",
+        "lib/Lizenz/Speicher.php:54 getValueString()",
+        "lib/Lizenz/Speicher.php:60 getValueString()",
+        "lib/Lizenz/Speicher.php:73 setValueString()",
+        "lib/Lizenz/Speicher.php:74 setValueString()",
+        "lib/Lizenz/Speicher.php:75 setValueString()",
+        "lib/Lizenz/Speicher.php:76 setValueInt()",
+        "lib/Lizenz/Speicher.php:77 setValueInt()",
+        "lib/Lizenz/Speicher.php:78 setValueString()",
+        "lib/Lizenz/Speicher.php:81 setValueString()",
+        "lib/Lizenz/Speicher.php:86 setValueInt()",
+        "lib/Lizenz/Speicher.php:87 setValueString()",
+        "lib/Lizenz/Speicher.php:91 getValueString()",
+        "lib/Lizenz/Speicher.php:96 getValueInt()",
+        "lib/Lizenz/Speicher.php:100 getValueInt()",
+        "lib/Lizenz/Speicher.php:104 getValueString()",
+        "lib/Lizenz/Speicher.php:114 getValueString()",
+        "lib/Lizenz/Speicher.php:118 getValueString()",
+        "lib/Lizenz/Speicher.php:162 setValueString()",
+        "lib/Lizenz/Speicher.php:168 getValueString()",
+        "lib/Lizenz/Speicher.php:173 getValueInt()",
+        "lib/Lizenz/Speicher.php:179 setValueInt()",
+        "lib/Lizenz/Speicher.php:184 getValueInt()",
+        "lib/Lizenz/Speicher.php:188 setValueInt()",
+        "lib/Lizenz/Speicher.php:192 getValueInt()",
+        "lib/Lizenz/Speicher.php:196 setValueInt()",
+        "lib/Lizenz/Speicher.php:201 getValueString()",
+        "lib/Lizenz/Speicher.php:216 setValueString()",
+        "lib/Lizenz/Statistik.php:65 getValueBool()",
+        "lib/Lizenz/Statistik.php:69 getValueString()",
+        "lib/Lizenz/Statistik.php:78 setValueBool()",
+        "lib/Lizenz/Statistik.php:97 setValueString()",
+        "lib/Lizenz/Statistik.php:154 getValueInt()",
+        "lib/Lizenz/Statistik.php:155 getValueString()",
+        "lib/Lizenz/Statistik.php:170 getValueInt()",
+        "lib/Lizenz/Statistik.php:171 getValueInt()",
+        "lib/Lizenz/Statistik.php:208 setValueInt()",
+        "lib/Lizenz/Statistik.php:215 setValueString()",
+        "lib/Lizenz/Statistik.php:223 setValueInt()",
+        "lib/Lizenz/Statistik.php:224 setValueString()",
+        "lib/Service/Entfernen.php:102 getKeys()",
+        "lib/Service/Konfig.php:22 getValueString()",
+        "lib/Service/Konfig.php:34 setValueString()",
+        "lib/Service/Konfig.php:38 getValueBool()",
+        "lib/Service/Konfig.php:42 setValueBool()",
+        "lib/Service/Konfig.php:47 getValueBool()",
+        "lib/Service/Konfig.php:51 setValueBool()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 62 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Lizenz/Diagnose.php:101 getValueString()",
+        "  lib/Lizenz/Diagnose.php:169 getValueString()",
+        "  lib/Lizenz/Diagnose.php:173 getValueInt()",
+        "  lib/Lizenz/Inhalte.php:81 getValueInt()",
+        "  lib/Lizenz/Inhalte.php:82 getValueString()",
+        "  lib/Lizenz/Inhalte.php:115 getValueInt()",
+        "  lib/Lizenz/Inhalte.php:116 getValueInt()",
+        "  lib/Lizenz/Inhalte.php:152 getValueInt()",
+        "  lib/Lizenz/Inhalte.php:156 setValueInt()",
+        "  lib/Lizenz/Inhalte.php:158 setValueInt()",
+        "  lib/Lizenz/Inhalte.php:162 setValueString()",
+        "  lib/Lizenz/Inhalte.php:198 setValueString()",
+        "  lib/Lizenz/Inhalte.php:237 setValueInt()",
+        "  lib/Lizenz/Inhalte.php:247 getKeys()",
+        "  lib/Lizenz/Inhalte.php:401 getValueString()",
+        "  lib/Lizenz/Inhalte.php:431 setValueString()",
+        "  lib/Lizenz/Speicher.php:54 getValueString()",
+        "  lib/Lizenz/Speicher.php:60 getValueString()",
+        "  lib/Lizenz/Speicher.php:73 setValueString()",
+        "  lib/Lizenz/Speicher.php:74 setValueString()",
+        "  lib/Lizenz/Speicher.php:75 setValueString()",
+        "  lib/Lizenz/Speicher.php:76 setValueInt()",
+        "  lib/Lizenz/Speicher.php:77 setValueInt()",
+        "  lib/Lizenz/Speicher.php:78 setValueString()",
+        "  lib/Lizenz/Speicher.php:81 setValueString()",
+        "  lib/Lizenz/Speicher.php:86 setValueInt()",
+        "  lib/Lizenz/Speicher.php:87 setValueString()",
+        "  lib/Lizenz/Speicher.php:91 getValueString()",
+        "  lib/Lizenz/Speicher.php:96 getValueInt()",
+        "  lib/Lizenz/Speicher.php:100 getValueInt()",
+        "  lib/Lizenz/Speicher.php:104 getValueString()",
+        "  lib/Lizenz/Speicher.php:114 getValueString()",
+        "  lib/Lizenz/Speicher.php:118 getValueString()",
+        "  lib/Lizenz/Speicher.php:162 setValueString()",
+        "  lib/Lizenz/Speicher.php:168 getValueString()",
+        "  lib/Lizenz/Speicher.php:173 getValueInt()",
+        "  lib/Lizenz/Speicher.php:179 setValueInt()",
+        "  lib/Lizenz/Speicher.php:184 getValueInt()",
+        "  lib/Lizenz/Speicher.php:188 setValueInt()",
+        "  lib/Lizenz/Speicher.php:192 getValueInt()",
+        "  lib/Lizenz/Speicher.php:196 setValueInt()",
+        "  lib/Lizenz/Speicher.php:201 getValueString()",
+        "  lib/Lizenz/Speicher.php:216 setValueString()",
+        "  lib/Lizenz/Statistik.php:65 getValueBool()",
+        "  lib/Lizenz/Statistik.php:69 getValueString()",
+        "  lib/Lizenz/Statistik.php:78 setValueBool()",
+        "  lib/Lizenz/Statistik.php:97 setValueString()",
+        "  lib/Lizenz/Statistik.php:154 getValueInt()",
+        "  lib/Lizenz/Statistik.php:155 getValueString()",
+        "  lib/Lizenz/Statistik.php:170 getValueInt()",
+        "  lib/Lizenz/Statistik.php:171 getValueInt()",
+        "  lib/Lizenz/Statistik.php:208 setValueInt()",
+        "  lib/Lizenz/Statistik.php:215 setValueString()",
+        "  lib/Lizenz/Statistik.php:223 setValueInt()",
+        "  lib/Lizenz/Statistik.php:224 setValueString()",
+        "  lib/Service/Entfernen.php:102 getKeys()",
+        "  lib/Service/Konfig.php:22 getValueString()",
+        "  lib/Service/Konfig.php:34 setValueString()",
+        "  lib/Service/Konfig.php:38 getValueBool()",
+        "  lib/Service/Konfig.php:42 setValueBool()",
+        "  lib/Service/Konfig.php:47 getValueBool()",
+        "  lib/Service/Konfig.php:51 setValueBool()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 59
+        }
+      ]
+    },
+    {
+      "id": "controller-method-unrouted",
+      "level": "info",
+      "places": [
+        "lib/Controller/TeilnahmeController.php:198 OCA\\Unterweisung\\Controller\\TeilnahmeController::fehlerSeite()"
+      ],
+      "lines": [
+        "1 public method of a controller is reached by no route.",
+        "  lib/Controller/TeilnahmeController.php:198 OCA\\Unterweisung\\Controller\\TeilnahmeController::fehlerSeite()"
+      ]
+    }
+  ],
+  "endpoints": 47,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/",
+      "target": "OCA\\Unterweisung\\Controller\\SeiteController::index",
+      "openapi": [],
+      "source": "lib/Controller/SeiteController.php:40",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/bestaetigungen/{seq}/storno",
+      "target": "OCA\\Unterweisung\\Controller\\LinkController::stornieren",
+      "openapi": [],
+      "source": "lib/Controller/LinkController.php:107",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/einstellungen",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::einstellungen",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:186",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/unterweisung/api/einstellungen",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::einstellungenSetzen",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:200",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/gruppen",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::gruppenSuchen",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:174",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/inhalte",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::liste",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/inhalte",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::anlegen",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:65",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::loeschen",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:126",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::holen",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:85",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::speichern",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:93",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}/dokument",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::dokument",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:135",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}/gruppen",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::gruppen",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:144",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}/links",
+      "target": "OCA\\Unterweisung\\Controller\\LinkController::liste",
+      "openapi": [],
+      "source": "lib/Controller/LinkController.php:49",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}/links",
+      "target": "OCA\\Unterweisung\\Controller\\LinkController::anlegen",
+      "openapi": [],
+      "source": "lib/Controller/LinkController.php:58",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}/paket",
+      "target": "OCA\\Unterweisung\\Controller\\PaketController::aktualisieren",
+      "openapi": [],
+      "source": "lib/Controller/PaketController.php:59",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}/stand",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::stand",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:153",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}/status",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::status",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:117",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/inhalte/{id}/veroeffentlichen",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::veroeffentlichen",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:108",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/unterweisung/api/links/{linkId}",
+      "target": "OCA\\Unterweisung\\Controller\\LinkController::loeschen",
+      "openapi": [],
+      "source": "lib/Controller/LinkController.php:93",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/unterweisung/api/links/{linkId}",
+      "target": "OCA\\Unterweisung\\Controller\\LinkController::aendern",
+      "openapi": [],
+      "source": "lib/Controller/LinkController.php:77",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/meine",
+      "target": "OCA\\Unterweisung\\Controller\\TeilnehmerController::liste",
+      "openapi": [],
+      "source": "lib/Controller/TeilnehmerController.php:53",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/meine/{id}",
+      "target": "OCA\\Unterweisung\\Controller\\TeilnehmerController::ansicht",
+      "openapi": [],
+      "source": "lib/Controller/TeilnehmerController.php:65",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/meine/{id}",
+      "target": "OCA\\Unterweisung\\Controller\\TeilnehmerController::bestaetigen",
+      "openapi": [],
+      "source": "lib/Controller/TeilnehmerController.php:79",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/nachweis",
+      "target": "OCA\\Unterweisung\\Controller\\NachweisController::status",
+      "openapi": [],
+      "source": "lib/Controller/NachweisController.php:50",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/nachweis/anker",
+      "target": "OCA\\Unterweisung\\Controller\\NachweisController::verankern",
+      "openapi": [],
+      "source": "lib/Controller/NachweisController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/api/pakete",
+      "target": "OCA\\Unterweisung\\Controller\\PaketController::katalog",
+      "openapi": [],
+      "source": "lib/Controller/PaketController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/pakete/{paket}",
+      "target": "OCA\\Unterweisung\\Controller\\PaketController::uebernehmen",
+      "openapi": [],
+      "source": "lib/Controller/PaketController.php:50",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/api/vorlagen/{name}",
+      "target": "OCA\\Unterweisung\\Controller\\VerwaltungController::vorlage",
+      "openapi": [],
+      "source": "lib/Controller/VerwaltungController.php:73",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/diagnose/bericht",
+      "target": "OCA\\Unterweisung\\Controller\\DiagnoseController::bericht",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:40",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/diagnose/statistik",
+      "target": "OCA\\Unterweisung\\Controller\\DiagnoseController::statistik",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:47",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/diagnose/statistik/an",
+      "target": "OCA\\Unterweisung\\Controller\\DiagnoseController::einschalten",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/diagnose/statistik/aus",
+      "target": "OCA\\Unterweisung\\Controller\\DiagnoseController::ausschalten",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/diagnose/statistik/beispiel",
+      "target": "OCA\\Unterweisung\\Controller\\DiagnoseController::beispiel",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:54",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/diagnose/statistik/kennung",
+      "target": "OCA\\Unterweisung\\Controller\\DiagnoseController::neueKennung",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:77",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/dokument/{id}/{version}",
+      "target": "OCA\\Unterweisung\\Controller\\TeilnehmerController::dokument",
+      "openapi": [],
+      "source": "lib/Controller/TeilnehmerController.php:116",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/export/bestaetigungen.csv",
+      "target": "OCA\\Unterweisung\\Controller\\NachweisController::csv",
+      "openapi": [],
+      "source": "lib/Controller/NachweisController.php:80",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/export/nachweis.zip",
+      "target": "OCA\\Unterweisung\\Controller\\NachweisController::zip",
+      "openapi": [],
+      "source": "lib/Controller/NachweisController.php:93",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/lizenz",
+      "target": "OCA\\Unterweisung\\Controller\\LizenzController::stand",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:55",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/lizenz/inhalte",
+      "target": "OCA\\Unterweisung\\Controller\\LizenzController::inhalteHolen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:96",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/lizenz/pruefen",
+      "target": "OCA\\Unterweisung\\Controller\\LizenzController::pruefen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:83",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/unterweisung/lizenz/schluessel",
+      "target": "OCA\\Unterweisung\\Controller\\LizenzController::entfernen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:127",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/lizenz/schluessel",
+      "target": "OCA\\Unterweisung\\Controller\\LizenzController::schluesselSetzen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:63",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/lizenz/test",
+      "target": "OCA\\Unterweisung\\Controller\\LizenzController::testStarten",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:73",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/lizenz/umzug",
+      "target": "OCA\\Unterweisung\\Controller\\LizenzController::umziehen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:117",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/t/{token}",
+      "target": "OCA\\Unterweisung\\Controller\\TeilnahmeController::seite",
+      "openapi": [],
+      "source": "lib/Controller/TeilnahmeController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/unterweisung/t/{token}",
+      "target": "OCA\\Unterweisung\\Controller\\TeilnahmeController::senden",
+      "openapi": [],
+      "source": "lib/Controller/TeilnahmeController.php:83",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/unterweisung/t/{token}/dokument/{version}",
+      "target": "OCA\\Unterweisung\\Controller\\TeilnahmeController::dokument",
+      "openapi": [],
+      "source": "lib/Controller/TeilnahmeController.php:175",
+      "kind": "route"
+    }
+  ]
+}

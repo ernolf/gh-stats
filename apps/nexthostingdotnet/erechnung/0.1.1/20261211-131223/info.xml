@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 Friedl & Friedl GbR (Nexthosting)
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>erechnung</id>
+	<name>E-Invoice Inbox</name>
+	<summary>Read incoming e-invoices (XRechnung, ZUGFeRD/Factur-X, Peppol UBL) as a readable invoice</summary>
+	<description><![CDATA[Shows incoming electronic invoices (XRechnung, ZUGFeRD/Factur-X, Peppol UBL) in Files as a readable invoice. Plus adds validation against EN 16931, an inbox folder, approval, mail import, export and protection against changes.
+
+## Plus and licence check
+
+The free features work without any connection to us. Plus is a paid subscription from Nexthosting (nexthosting.net) and is unlocked with a key; a 30-day trial can be started directly in the app.
+
+Without a key and without a trial this app sends nothing to us.
+With a key or trial it checks once a day with lizenz.nexthosting.net (server in Germany) and sends only:
+- the key
+- an identifier of this Nextcloud (a hash of the internal instance number and the address; we cannot read the address or the number from it)
+- the address of this Nextcloud (host and path) in plain text, so that your customer account shows where the key is used
+- the app and its version, the Nextcloud version
+- a random number so that the answer belongs to this request
+
+When the trial starts it additionally sends a hash of the address only, so that the trial runs once per address. We do not see the address itself, but we could check whether an address known to us matches.
+Like every request on the internet, our server sees the IP address. The web server log keeps it shortened for at most 7 days; the licence database never stores the IP address, only a checksum of the shortened network (at most 30 days, for trials 12 months).
+Never sent: content, files, user names, email addresses, user counts.
+If our server cannot be reached, Plus keeps working for 14 days. If Plus ends, all data stays readable and exportable.
+
+With Plus and the check service switched on, the app sends each invoice XML to be checked to the check service of Nexthosting (server in Germany). It is checked in memory and deleted right away; nothing is stored. An administrator has to agree to this first (data processing on behalf, Art. 28 GDPR).
+
+## Locks
+
+The lock against changes and deletion only works while the app is enabled. While the app is disabled (also when Nextcloud disables it during an upgrade), locked invoice files can be changed and deleted like any other file. When the app is enabled again, it checks all locked files right away and reports missing or changed files to the administrators.
+
+Support: support@nexthosting.net]]></description>
+	<version>0.1.1</version>
+	<licence>agpl</licence>
+	<author mail="support@nexthosting.net" homepage="https://nexthosting.net">Nexthosting (Friedl &amp; Friedl GbR)</author>
+	<namespace>ERechnung</namespace>
+	<documentation>
+		<user>https://docs.nexthosting.net/en/nextcloud-apps/erechnung/</user>
+	</documentation>
+	<category>office</category>
+	<category>files</category>
+	<website>https://nexthosting.net/en/apps/e-invoicing</website>
+	<bugs>https://github.com/nexthostingdotnet/erechnung/issues</bugs>
+	<repository type="git">https://github.com/nexthostingdotnet/erechnung</repository>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/erechnung/main/screenshots/rechnung-lesbar.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/erechnung/main/screenshots/beleg-pruefen.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/erechnung/main/screenshots/eingang-liste.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/erechnung/main/screenshots/eingang-regeln.webp</screenshot>
+	<dependencies>
+		<php min-version="8.2"/>
+		<nextcloud min-version="34" max-version="35"/>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\ERechnung\Lizenz\LizenzPruefJob</job>
+		<job>OCA\ERechnung\BackgroundJob\EingangNachlaufJob</job>
+		<job>OCA\ERechnung\BackgroundJob\PruefJob</job>
+		<job>OCA\ERechnung\BackgroundJob\IntegritaetJob</job>
+		<job>OCA\ERechnung\BackgroundJob\VerlaufAnkerJob</job>
+		<job>OCA\ERechnung\BackgroundJob\PostfachAbrufJob</job>
+	</background-jobs>
+	<repair-steps>
+		<post-migration>
+			<step>OCA\ERechnung\Migration\MetadatenAnlegen</step>
+		</post-migration>
+		<install>
+			<step>OCA\ERechnung\Migration\MetadatenAnlegen</step>
+		</install>
+		<uninstall>
+			<step>OCA\ERechnung\Migration\Deinstallation</step>
+			<step>OCA\ERechnung\Migration\HintergrundJobsEntfernen</step>
+			<step>OCA\ERechnung\Lizenz\Aufraeumen</step>
+		</uninstall>
+	</repair-steps>
+	<commands>
+		<command>OCA\ERechnung\Lizenz\Command\Status</command>
+		<command>OCA\ERechnung\Lizenz\Command\Setzen</command>
+		<command>OCA\ERechnung\Lizenz\Command\Pruefen</command>
+		<command>OCA\ERechnung\Lizenz\Command\Entfernen</command>
+		<command>OCA\ERechnung\Command\Scan</command>
+		<command>OCA\ERechnung\Command\Integritaet</command>
+		<command>OCA\ERechnung\Command\VerlaufPruefen</command>
+		<command>OCA\ERechnung\Command\PostfachAbruf</command>
+		<command>OCA\ERechnung\Command\Entfernen</command>
+	</commands>
+	<settings>
+		<admin>OCA\ERechnung\Settings\AdminSettings</admin>
+		<admin-section>OCA\ERechnung\Settings\AdminSection</admin-section>
+	</settings>
+	<activity>
+		<settings>
+			<setting>OCA\ERechnung\Activity\Einstellung</setting>
+		</settings>
+		<providers>
+			<provider>OCA\ERechnung\Activity\Provider</provider>
+		</providers>
+	</activity>
+	<navigations>
+		<navigation>
+			<name>E-Invoice Inbox</name>
+			<route>erechnung.page.index</route>
+			<icon>app.svg</icon>
+		</navigation>
+	</navigations>
+</info>

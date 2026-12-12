@@ -1,0 +1,638 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Recall\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "namespace-mismatch",
+      "level": "warn",
+      "places": [
+        "lib/Domain/AnkiPackage.php:521 OCA\\Recall\\Domain\\AnkiPackageException, by its path OCA\\Recall\\Domain\\AnkiPackage"
+      ],
+      "lines": [
+        "1 class in lib/ whose name does not follow PSR-4 below OCA\\Recall, the namespace the server derives from <namespace> of info.xml. The loader of the server does not find such a class.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  lib/Domain/AnkiPackage.php:521 OCA\\Recall\\Domain\\AnkiPackageException, by its path OCA\\Recall\\Domain\\AnkiPackage"
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "templates/main.php:22 OC"
+      ],
+      "lines": [
+        "1 use of the private API of the server in 1 file. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  templates/main.php:22 OC"
+      ]
+    },
+    {
+      "id": "ocp-missing",
+      "level": "warn",
+      "uses": [
+        {
+          "place": "templates/settings/personal.php:9",
+          "symbol": "OCP\\Util::linkToRoute()",
+          "majors": [
+            13,
+            13
+          ],
+          "missing": [
+            31,
+            32,
+            33,
+            34,
+            35
+          ]
+        }
+      ],
+      "places": [
+        "templates/settings/personal.php:9 OCP\\Util::linkToRoute(): Nextcloud 13 is the last major to have it, the app declares up to 35; Use \\OC::$server->getURLGenerator()->linkToRoute($route, $parameters)"
+      ],
+      "lines": [
+        "1 use in 1 file of the public API that a major of Nextcloud 31 to 35 no longer has. The app fails there where it comes to that line, or the server no longer calls the method it overrides.",
+        "ncmake's lint-ocp workflow fails on this.",
+        "  templates/settings/personal.php:9 OCP\\Util::linkToRoute(): Nextcloud 13 is the last major to have it, the app declares up to 35; Use \\OC::$server->getURLGenerator()->linkToRoute($route, $parameters)"
+      ]
+    },
+    {
+      "id": "display-name-lookup",
+      "level": "warn",
+      "places": [
+        "lib/Controller/ClassController.php:228",
+        "lib/Controller/ClassController.php:238",
+        "lib/Service/Live.php:165"
+      ],
+      "lines": [
+        "3 places load a user with IUserManager::get() only to ask for the display name. IUserManager::getDisplayName(), there since Nextcloud 25, answers from a cache and loads no user.",
+        "  lib/Controller/ClassController.php:228",
+        "  lib/Controller/ClassController.php:238",
+        "  lib/Service/Live.php:165"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/recall/api/review/summary  recall.review.summary  appinfo/routes.php:34 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 route outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 20 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/recall/api/review/summary  recall.review.summary  appinfo/routes.php:34 routes"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/ReminderJob.php:44 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/PageController.php:39 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/PageController.php:71 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "lib/Service/Roles.php:33 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Roles.php:64 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly"
+      ],
+      "lines": [
+        "5 uses in 3 files of the public API that is deprecated in Nextcloud 31 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/BackgroundJob/ReminderJob.php:44 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/PageController.php:39 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/PageController.php:71 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "  lib/Service/Roles.php:33 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Roles.php:64 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/settings/admin.php:16 style= attribute"
+      ],
+      "lines": [
+        "1 inline style in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/settings/admin.php:16 style= attribute"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/ReminderJob.php:46 new DateTimeImmutable()",
+        "lib/BackgroundJob/ReminderJob.php:79 new DateTime()",
+        "lib/Controller/ClassController.php:201 time()",
+        "lib/Controller/ClassController.php:338 time()",
+        "lib/Db/LiveStore.php:34 time()",
+        "lib/Db/LiveStore.php:72 time()",
+        "lib/Db/LiveStore.php:84 time()",
+        "lib/Db/LiveStore.php:107 time()",
+        "lib/Db/Store.php:25 time()",
+        "lib/Db/Store.php:56 time()",
+        "lib/Db/Store.php:164 time()",
+        "lib/Db/Store.php:191 time()",
+        "lib/Db/Store.php:227 time()",
+        "lib/Db/Store.php:343 time()",
+        "lib/Db/Store.php:377 time()",
+        "lib/Db/Store.php:579 time()",
+        "lib/Db/Store.php:743 time()",
+        "lib/Db/Store.php:820 time()",
+        "lib/Db/Store.php:833 time()",
+        "lib/Db/Store.php:953 time()",
+        "lib/Db/Store.php:962 time()",
+        "lib/Service/Decks.php:43 time()",
+        "lib/Service/Live.php:103 time()",
+        "lib/Service/Quiz.php:62 time()",
+        "lib/Service/Reviews.php:38 time()",
+        "lib/Service/Reviews.php:145 time()",
+        "lib/Service/Reviews.php:226 time()",
+        "lib/Service/Statistics.php:24 time()",
+        "lib/Service/Statistics.php:89 time()",
+        "lib/Service/Statistics.php:152 time()",
+        "lib/Service/Statistics.php:165 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 31 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/BackgroundJob/ReminderJob.php:46 new DateTimeImmutable()",
+        "  lib/BackgroundJob/ReminderJob.php:79 new DateTime()",
+        "  lib/Controller/ClassController.php:201 time()",
+        "  lib/Controller/ClassController.php:338 time()",
+        "  lib/Db/LiveStore.php:34 time()",
+        "  lib/Db/LiveStore.php:72 time()",
+        "  lib/Db/LiveStore.php:84 time()",
+        "  lib/Db/LiveStore.php:107 time()",
+        "  lib/Db/Store.php:25 time()",
+        "  lib/Db/Store.php:56 time()",
+        "  lib/Db/Store.php:164 time()",
+        "  lib/Db/Store.php:191 time()",
+        "  lib/Db/Store.php:227 time()",
+        "  lib/Db/Store.php:343 time()",
+        "  lib/Db/Store.php:377 time()",
+        "  lib/Db/Store.php:579 time()",
+        "  lib/Db/Store.php:743 time()",
+        "  lib/Db/Store.php:820 time()",
+        "  lib/Db/Store.php:833 time()",
+        "  lib/Db/Store.php:953 time()",
+        "  lib/Db/Store.php:962 time()",
+        "  lib/Service/Decks.php:43 time()",
+        "  lib/Service/Live.php:103 time()",
+        "  lib/Service/Quiz.php:62 time()",
+        "  lib/Service/Reviews.php:38 time()",
+        "  lib/Service/Reviews.php:145 time()",
+        "  lib/Service/Reviews.php:226 time()",
+        "  lib/Service/Statistics.php:24 time()",
+        "  lib/Service/Statistics.php:89 time()",
+        "  lib/Service/Statistics.php:152 time()",
+        "  lib/Service/Statistics.php:165 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 28
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/Roles.php:33 getAppValue()",
+        "lib/Service/Roles.php:64 setAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 2 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/Roles.php:33 getAppValue()",
+        "  lib/Service/Roles.php:64 setAppValue()"
+      ]
+    }
+  ],
+  "endpoints": 52,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/",
+      "target": "OCA\\Recall\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/admin/roles",
+      "target": "OCA\\Recall\\Controller\\AdminController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:59 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/admin/roles",
+      "target": "OCA\\Recall\\Controller\\AdminController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:60 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/admin/users",
+      "target": "OCA\\Recall\\Controller\\AdminController::users",
+      "openapi": [],
+      "source": "appinfo/routes.php:61 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/recall/api/cards/{cardId}",
+      "target": "OCA\\Recall\\Controller\\CardController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/recall/api/cards/{cardId}",
+      "target": "OCA\\Recall\\Controller\\CardController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/cards/{cardId}/suspend",
+      "target": "OCA\\Recall\\Controller\\CardController::suspend",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/classes",
+      "target": "OCA\\Recall\\Controller\\ClassController::list",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/classes",
+      "target": "OCA\\Recall\\Controller\\ClassController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/recall/api/classes/{id}",
+      "target": "OCA\\Recall\\Controller\\ClassController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/classes/{id}",
+      "target": "OCA\\Recall\\Controller\\ClassController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/recall/api/classes/{id}",
+      "target": "OCA\\Recall\\Controller\\ClassController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/classes/{id}/assign",
+      "target": "OCA\\Recall\\Controller\\ClassController::assign",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/classes/{id}/board",
+      "target": "OCA\\Recall\\Controller\\ClassController::board",
+      "openapi": [],
+      "source": "appinfo/routes.php:53 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/classes/{id}/member",
+      "target": "OCA\\Recall\\Controller\\ClassController::member",
+      "openapi": [],
+      "source": "appinfo/routes.php:54 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/classes/{id}/unassign",
+      "target": "OCA\\Recall\\Controller\\ClassController::unassign",
+      "openapi": [],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/decks",
+      "target": "OCA\\Recall\\Controller\\DeckController::list",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/decks",
+      "target": "OCA\\Recall\\Controller\\DeckController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/recall/api/decks/{id}",
+      "target": "OCA\\Recall\\Controller\\DeckController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/decks/{id}",
+      "target": "OCA\\Recall\\Controller\\DeckController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/recall/api/decks/{id}",
+      "target": "OCA\\Recall\\Controller\\DeckController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/decks/{id}/cards",
+      "target": "OCA\\Recall\\Controller\\CardController::list",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/decks/{id}/cards",
+      "target": "OCA\\Recall\\Controller\\CardController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/decks/{id}/class.csv",
+      "target": "OCA\\Recall\\Controller\\StatsController::classCsv",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/decks/{id}/quiz",
+      "target": "OCA\\Recall\\Controller\\QuizController::build",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/decks/{id}/quiz.pdf",
+      "target": "OCA\\Recall\\Controller\\QuizController::print",
+      "openapi": [],
+      "source": "appinfo/routes.php:45 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/decks/{id}/restore",
+      "target": "OCA\\Recall\\Controller\\DeckController::restore",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/decks/{id}/shares",
+      "target": "OCA\\Recall\\Controller\\ShareController::list",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/decks/{id}/shares",
+      "target": "OCA\\Recall\\Controller\\ShareController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/decks/{id}/stats",
+      "target": "OCA\\Recall\\Controller\\StatsController::deck",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/import/{id}",
+      "target": "OCA\\Recall\\Controller\\ImportController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/import/anki",
+      "target": "OCA\\Recall\\Controller\\ImportController::anki",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/import/csv",
+      "target": "OCA\\Recall\\Controller\\ImportController::csv",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/live",
+      "target": "OCA\\Recall\\Controller\\LiveController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:68 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/live/{code}",
+      "target": "OCA\\Recall\\Controller\\LiveController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:69 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/live/{code}/answer",
+      "target": "OCA\\Recall\\Controller\\LiveController::answer",
+      "openapi": [],
+      "source": "appinfo/routes.php:71 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/live/{code}/end",
+      "target": "OCA\\Recall\\Controller\\LiveController::end",
+      "openapi": [],
+      "source": "appinfo/routes.php:73 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/live/{code}/join",
+      "target": "OCA\\Recall\\Controller\\LiveController::join",
+      "openapi": [],
+      "source": "appinfo/routes.php:70 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/live/{code}/next",
+      "target": "OCA\\Recall\\Controller\\LiveController::next",
+      "openapi": [],
+      "source": "appinfo/routes.php:72 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/me",
+      "target": "OCA\\Recall\\Controller\\AdminController::me",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/my-classes",
+      "target": "OCA\\Recall\\Controller\\ClassController::myClasses",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/review",
+      "target": "OCA\\Recall\\Controller\\ReviewController::answer",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/review/next",
+      "target": "OCA\\Recall\\Controller\\ReviewController::next",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/review/summary",
+      "target": "OCA\\Recall\\Controller\\ReviewController::summary",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/settings",
+      "target": "OCA\\Recall\\Controller\\SettingsController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:63 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/settings",
+      "target": "OCA\\Recall\\Controller\\SettingsController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/settings/export",
+      "target": "OCA\\Recall\\Controller\\SettingsController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:65 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/recall/api/settings/purge",
+      "target": "OCA\\Recall\\Controller\\SettingsController::purge",
+      "openapi": [],
+      "source": "appinfo/routes.php:66 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/share-targets",
+      "target": "OCA\\Recall\\Controller\\ShareController::search",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/recall/api/shares/{shareId}",
+      "target": "OCA\\Recall\\Controller\\ShareController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/api/stats",
+      "target": "OCA\\Recall\\Controller\\StatsController::me",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/recall/asset/{file}",
+      "target": "OCA\\Recall\\Controller\\PageController::asset",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    }
+  ]
+}

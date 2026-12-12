@@ -1,0 +1,289 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\FlzAkut\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/flz_akut/api/shifts/{id}/accept  flz_akut.shift.accept  appinfo/routes.php:8 routes",
+        "GET /index.php/apps/flz_akut/api/privacy/retention  flz_akut.retention.show  appinfo/routes.php:16 routes",
+        "POST /index.php/apps/flz_akut/api/privacy/retention  flz_akut.retention.save  appinfo/routes.php:17 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 3 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 3 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/flz_akut/api/shifts/{id}/accept  flz_akut.shift.accept  appinfo/routes.php:8 routes",
+        "  GET /index.php/apps/flz_akut/api/privacy/retention  flz_akut.retention.show  appinfo/routes.php:16 routes",
+        "  POST /index.php/apps/flz_akut/api/privacy/retention  flz_akut.retention.save  appinfo/routes.php:17 routes"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Repository/DbShiftStore.php:44 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Repository/DbShiftStore.php:48 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId"
+      ],
+      "lines": [
+        "2 uses in 1 file of the public API that is deprecated in Nextcloud 33 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Repository/DbShiftStore.php:44 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Repository/DbShiftStore.php:48 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Repository/DbShiftStore.php:17",
+        "lib/Repository/DbShiftStore.php:52"
+      ],
+      "lines": [
+        "2 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Repository/DbShiftStore.php:17",
+        "  lib/Repository/DbShiftStore.php:52"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/RetentionJob.php OCA\\FlzAkut\\BackgroundJob\\RetentionJob"
+      ],
+      "lines": [
+        "1 timed job does not say whether it is time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/RetentionJob.php OCA\\FlzAkut\\BackgroundJob\\RetentionJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Controller/ShiftController.php:51 new DateTimeImmutable()",
+        "lib/Controller/ShiftController.php:103 new DateTimeImmutable()",
+        "lib/Domain/ShiftWorkflow.php:18 new DateTimeImmutable()",
+        "lib/Domain/ShiftWorkflow.php:222 new DateTimeImmutable()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 4 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Controller/ShiftController.php:51 new DateTimeImmutable()",
+        "  lib/Controller/ShiftController.php:103 new DateTimeImmutable()",
+        "  lib/Domain/ShiftWorkflow.php:18 new DateTimeImmutable()",
+        "  lib/Domain/ShiftWorkflow.php:222 new DateTimeImmutable()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/MailTemplateService.php:18 getValueString()",
+        "lib/Service/MailTemplateService.php:26 setValueString()",
+        "lib/Service/OfficeDayService.php:24 getValueString()",
+        "lib/Service/OfficeDayService.php:34 setValueString()",
+        "lib/Service/PermissionSettingsService.php:37 getValueString()",
+        "lib/Service/PermissionSettingsService.php:47 getValueString()",
+        "lib/Service/PermissionSettingsService.php:69 getValueString()",
+        "lib/Service/PermissionSettingsService.php:99 getValueString()",
+        "lib/Service/PermissionSettingsService.php:143 setValueString()",
+        "lib/Service/RetentionSettingsService.php:15 getValueInt()",
+        "lib/Service/RetentionSettingsService.php:16 setValueInt()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 11 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/MailTemplateService.php:18 getValueString()",
+        "  lib/Service/MailTemplateService.php:26 setValueString()",
+        "  lib/Service/OfficeDayService.php:24 getValueString()",
+        "  lib/Service/OfficeDayService.php:34 setValueString()",
+        "  lib/Service/PermissionSettingsService.php:37 getValueString()",
+        "  lib/Service/PermissionSettingsService.php:47 getValueString()",
+        "  lib/Service/PermissionSettingsService.php:69 getValueString()",
+        "  lib/Service/PermissionSettingsService.php:99 getValueString()",
+        "  lib/Service/PermissionSettingsService.php:143 setValueString()",
+        "  lib/Service/RetentionSettingsService.php:15 getValueInt()",
+        "  lib/Service/RetentionSettingsService.php:16 setValueInt()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version000001Date202610270001.php:19 a column of flz_akut_shifts whose name is no constant",
+        "lib/Migration/Version000001Date202610270001.php:20 a column of flz_akut_shifts whose name is no constant",
+        "lib/Migration/Version000001Date202610270001.php:28 a column of flz_akut_contacts whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version000001Date202610270001.php:19 a column of flz_akut_shifts whose name is no constant",
+        "  lib/Migration/Version000001Date202610270001.php:20 a column of flz_akut_shifts whose name is no constant",
+        "  lib/Migration/Version000001Date202610270001.php:28 a column of flz_akut_contacts whose name is no constant"
+      ]
+    }
+  ],
+  "endpoints": 18,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flz_akut/",
+      "target": "OCA\\FlzAkut\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:3 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flz_akut/api/admin/mail-template",
+      "target": "OCA\\FlzAkut\\Controller\\AdminSettingsController::saveMailTemplate",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flz_akut/api/admin/office-day-start",
+      "target": "OCA\\FlzAkut\\Controller\\AdminSettingsController::saveOfficeDayStart",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flz_akut/api/admin/permissions",
+      "target": "OCA\\FlzAkut\\Controller\\PermissionSettingsController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flz_akut/api/assistants/{assistantUid}/meta",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::saveAssistantMeta",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flz_akut/api/privacy/retention",
+      "target": "OCA\\FlzAkut\\Controller\\RetentionController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/privacy/retention",
+      "target": "OCA\\FlzAkut\\Controller\\RetentionController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flz_akut/api/profile/kuerzel",
+      "target": "OCA\\FlzAkut\\Controller\\ProfileController::saveKuerzel",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/shifts",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:6 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/shifts/{id}/accept",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::accept",
+      "openapi": [],
+      "source": "appinfo/routes.php:8 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/shifts/{id}/confirm",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::confirm",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/shifts/{id}/contacts",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::contact",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/shifts/{id}/mail-sent",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::mailSent",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/shifts/{id}/reopen",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::reopen",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/shifts/{id}/split",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::split",
+      "openapi": [],
+      "source": "appinfo/routes.php:7 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flz_akut/api/shifts/{id}/update",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flz_akut/api/state",
+      "target": "OCA\\FlzAkut\\Controller\\ShiftController::state",
+      "openapi": [],
+      "source": "appinfo/routes.php:5 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flz_akut/suchbogen",
+      "target": "OCA\\FlzAkut\\Controller\\PageController::search",
+      "openapi": [],
+      "source": "appinfo/routes.php:4 routes",
+      "kind": "route"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\AzureTheme\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/azure_theme/  azure_theme.redirect.appearance  appinfo/routes.php:16 routes",
+        "PUT /index.php/apps/azure_theme/variant  azure_theme.theme_settings.setvariant  appinfo/routes.php:19 routes",
+        "PUT /index.php/apps/azure_theme/login-style  azure_theme.theme_settings.setloginstyle  appinfo/routes.php:21 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 3 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 1 file of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/azure_theme/  azure_theme.redirect.appearance  appinfo/routes.php:16 routes",
+        "  PUT /index.php/apps/azure_theme/variant  azure_theme.theme_settings.setvariant  appinfo/routes.php:19 routes",
+        "  PUT /index.php/apps/azure_theme/login-style  azure_theme.theme_settings.setloginstyle  appinfo/routes.php:21 routes"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "vimeo/psalm, phpunit/phpunit are in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Command/PurgeSettings.php:58 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Migration/RemoveObsoleteSettings.php:38 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/CoreTheming.php:38 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/VersionedScripts.php:28 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "lib/Service/VersionedStyles.php:28 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "lib/Service/VersionedStyles.php:45 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion"
+      ],
+      "lines": [
+        "6 uses in 5 files of the public API that is deprecated in Nextcloud 34 to 36. The text of the tag names the replacement where it has one.",
+        "  lib/Command/PurgeSettings.php:58 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Migration/RemoveObsoleteSettings.php:38 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/CoreTheming.php:38 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/VersionedScripts.php:28 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "  lib/Service/VersionedStyles.php:28 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "  lib/Service/VersionedStyles.php:45 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/LoginStyle.php:33 getValueString()",
+        "lib/Service/LoginStyle.php:56 getValueString()",
+        "lib/Service/LoginStyle.php:57 getValueString()",
+        "lib/Service/LoginStyle.php:85 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 4 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/LoginStyle.php:33 getValueString()",
+        "  lib/Service/LoginStyle.php:56 getValueString()",
+        "  lib/Service/LoginStyle.php:57 getValueString()",
+        "  lib/Service/LoginStyle.php:85 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "endpoints": 4,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/azure_theme/",
+      "target": "OCA\\AzureTheme\\Controller\\RedirectController::appearance",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/azure_theme/login-style",
+      "target": "OCA\\AzureTheme\\Controller\\ThemeSettingsController::setLoginStyle",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/azure_theme/titre",
+      "target": "OCA\\AzureTheme\\Controller\\TitreController::css",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/azure_theme/variant",
+      "target": "OCA\\AzureTheme\\Controller\\ThemeSettingsController::setVariant",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    }
+  ]
+}

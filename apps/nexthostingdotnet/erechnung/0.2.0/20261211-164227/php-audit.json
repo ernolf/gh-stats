@@ -1,0 +1,748 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\ERechnung\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Listener/SperreListener.php:50 OC\\Files\\Filesystem",
+        "lib/Sperre/StorageHuelle.php:25 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ],
+      "lines": [
+        "2 uses of the private API of the server in 2 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Listener/SperreListener.php:50 OC\\Files\\Filesystem",
+        "  lib/Sperre/StorageHuelle.php:25 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ]
+    },
+    {
+      "id": "display-name-lookup",
+      "level": "warn",
+      "places": [
+        "lib/Service/Anzeigenamen.php:30"
+      ],
+      "lines": [
+        "1 place loads a user with IUserManager::get() only to ask for the display name. IUserManager::getDisplayName(), there since Nextcloud 25, answers from a cache and loads no user.",
+        "  lib/Service/Anzeigenamen.php:30"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/erechnung/api/v1/admin/stand  erechnung.admin.stand  lib/Controller/AdminController.php:98",
+        "POST /index.php/apps/erechnung/api/v1/admin/ablagen  erechnung.admin.ablageanlegen  lib/Controller/AdminController.php:139",
+        "PUT /index.php/apps/erechnung/api/v1/admin/ablagen/{id}/rollen  erechnung.admin.rollensetzen  lib/Controller/AdminController.php:190",
+        "GET /index.php/apps/erechnung/api/v1/admin/suche  erechnung.admin.suche  lib/Controller/AdminController.php:212",
+        "POST /index.php/apps/erechnung/api/v1/admin/pruefdienst/an  erechnung.admin.pruefdienstan  lib/Controller/AdminController.php:227",
+        "POST /index.php/apps/erechnung/api/v1/admin/pruefdienst/aus  erechnung.admin.pruefdienstaus  lib/Controller/AdminController.php:244",
+        "GET /index.php/apps/erechnung/api/v1/admin/pruefdienst/stand  erechnung.admin.pruefdienststand  lib/Controller/AdminController.php:263",
+        "POST /index.php/apps/erechnung/api/v1/admin/scan  erechnung.admin.scan  lib/Controller/AdminController.php:273",
+        "GET /index.php/apps/erechnung/api/v1/admin/sperren  erechnung.admin.sperren  lib/Controller/AdminController.php:283",
+        "POST /index.php/apps/erechnung/api/v1/admin/sperren/{id}/aufheben  erechnung.admin.aufheben  lib/Controller/AdminController.php:294",
+        "GET /index.php/apps/erechnung/api/v1/ablagen  erechnung.beleg.ablagen  lib/Controller/BelegController.php:95",
+        "GET /index.php/apps/erechnung/api/v1/belege  erechnung.beleg.liste  lib/Controller/BelegController.php:117",
+        "GET /index.php/apps/erechnung/api/v1/belege/{id}/rechnung  erechnung.beleg.rechnung  lib/Controller/BelegController.php:185",
+        "POST /index.php/apps/erechnung/api/v1/belege/hochladen  erechnung.beleg.hochladen  lib/Controller/BelegController.php:233",
+        "POST /index.php/apps/erechnung/api/v1/belege/{id}/status  erechnung.beleg.status  lib/Controller/BelegController.php:267",
+        "POST /index.php/apps/erechnung/api/v1/belege/{id}/doppel  erechnung.beleg.doppel  lib/Controller/BelegController.php:279",
+        "POST /index.php/apps/erechnung/api/v1/belege/{id}/felder  erechnung.beleg.felder  lib/Controller/BelegController.php:312",
+        "POST /index.php/apps/erechnung/api/v1/belege/{id}/pruefen  erechnung.beleg.pruefen  lib/Controller/BelegController.php:355",
+        "POST /index.php/apps/erechnung/diagnose/statistik/kennung  erechnung.diagnose.neuekennung  lib/Controller/DiagnoseController.php:77",
+        "POST /index.php/apps/erechnung/api/v1/export  erechnung.export.export  lib/Controller/ExportController.php:54",
+        "POST /index.php/apps/erechnung/api/v1/export/paket  erechnung.export.paket  lib/Controller/ExportController.php:67",
+        "POST /index.php/apps/erechnung/lizenz/pruefen  erechnung.lizenz.pruefen  lib/Controller/LizenzController.php:81",
+        "GET /index.php/apps/erechnung/api/v1/admin/ablagen/{id}/postfaecher  erechnung.postfach.liste  lib/Controller/PostfachController.php:57",
+        "POST /index.php/apps/erechnung/api/v1/admin/ablagen/{id}/postfaecher  erechnung.postfach.anlegen  lib/Controller/PostfachController.php:70",
+        "POST /index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/testen  erechnung.postfach.testen  lib/Controller/PostfachController.php:117",
+        "POST /index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/abrufen  erechnung.postfach.abrufen  lib/Controller/PostfachController.php:144",
+        "POST /index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/erneut  erechnung.postfach.erneut  lib/Controller/PostfachController.php:162"
+      ],
+      "lines": [
+        "Nothing in the app calls 27 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 60 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/erechnung/api/v1/admin/stand  erechnung.admin.stand  lib/Controller/AdminController.php:98",
+        "  POST /index.php/apps/erechnung/api/v1/admin/ablagen  erechnung.admin.ablageanlegen  lib/Controller/AdminController.php:139",
+        "  PUT /index.php/apps/erechnung/api/v1/admin/ablagen/{id}/rollen  erechnung.admin.rollensetzen  lib/Controller/AdminController.php:190",
+        "  GET /index.php/apps/erechnung/api/v1/admin/suche  erechnung.admin.suche  lib/Controller/AdminController.php:212",
+        "  POST /index.php/apps/erechnung/api/v1/admin/pruefdienst/an  erechnung.admin.pruefdienstan  lib/Controller/AdminController.php:227",
+        "  POST /index.php/apps/erechnung/api/v1/admin/pruefdienst/aus  erechnung.admin.pruefdienstaus  lib/Controller/AdminController.php:244",
+        "  GET /index.php/apps/erechnung/api/v1/admin/pruefdienst/stand  erechnung.admin.pruefdienststand  lib/Controller/AdminController.php:263",
+        "  POST /index.php/apps/erechnung/api/v1/admin/scan  erechnung.admin.scan  lib/Controller/AdminController.php:273",
+        "  GET /index.php/apps/erechnung/api/v1/admin/sperren  erechnung.admin.sperren  lib/Controller/AdminController.php:283",
+        "  POST /index.php/apps/erechnung/api/v1/admin/sperren/{id}/aufheben  erechnung.admin.aufheben  lib/Controller/AdminController.php:294",
+        "  GET /index.php/apps/erechnung/api/v1/ablagen  erechnung.beleg.ablagen  lib/Controller/BelegController.php:95",
+        "  GET /index.php/apps/erechnung/api/v1/belege  erechnung.beleg.liste  lib/Controller/BelegController.php:117",
+        "  GET /index.php/apps/erechnung/api/v1/belege/{id}/rechnung  erechnung.beleg.rechnung  lib/Controller/BelegController.php:185",
+        "  POST /index.php/apps/erechnung/api/v1/belege/hochladen  erechnung.beleg.hochladen  lib/Controller/BelegController.php:233",
+        "  POST /index.php/apps/erechnung/api/v1/belege/{id}/status  erechnung.beleg.status  lib/Controller/BelegController.php:267",
+        "  POST /index.php/apps/erechnung/api/v1/belege/{id}/doppel  erechnung.beleg.doppel  lib/Controller/BelegController.php:279",
+        "  POST /index.php/apps/erechnung/api/v1/belege/{id}/felder  erechnung.beleg.felder  lib/Controller/BelegController.php:312",
+        "  POST /index.php/apps/erechnung/api/v1/belege/{id}/pruefen  erechnung.beleg.pruefen  lib/Controller/BelegController.php:355",
+        "  POST /index.php/apps/erechnung/diagnose/statistik/kennung  erechnung.diagnose.neuekennung  lib/Controller/DiagnoseController.php:77",
+        "  POST /index.php/apps/erechnung/api/v1/export  erechnung.export.export  lib/Controller/ExportController.php:54",
+        "  POST /index.php/apps/erechnung/api/v1/export/paket  erechnung.export.paket  lib/Controller/ExportController.php:67",
+        "  POST /index.php/apps/erechnung/lizenz/pruefen  erechnung.lizenz.pruefen  lib/Controller/LizenzController.php:81",
+        "  GET /index.php/apps/erechnung/api/v1/admin/ablagen/{id}/postfaecher  erechnung.postfach.liste  lib/Controller/PostfachController.php:57",
+        "  POST /index.php/apps/erechnung/api/v1/admin/ablagen/{id}/postfaecher  erechnung.postfach.anlegen  lib/Controller/PostfachController.php:70",
+        "  POST /index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/testen  erechnung.postfach.testen  lib/Controller/PostfachController.php:117",
+        "  POST /index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/abrufen  erechnung.postfach.abrufen  lib/Controller/PostfachController.php:144",
+        "  POST /index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/erneut  erechnung.postfach.erneut  lib/Controller/PostfachController.php:162"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 24
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/EingangNachlaufJob.php:132 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/BackgroundJob/IntegritaetJob.php:54 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/BackgroundJob/IntegritaetJob.php:55 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Aufraeumen.php:52 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Speicher.php:222 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Statistik.php:84 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lizenz/Statistik.php:92 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/Entfernen.php:84 OCP\\IAppConfig::getKeys(): deprecated since Nextcloud 13; use method getAppKeys of \\OCP\\IConfig  This function gets all keys of an app. Please note that the values are not returned.",
+        "lib/Service/Entfernen.php:88 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Sperre/StorageHuelle.php:156 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Sperre/StorageHuelle.php:156 OCP\\Constants::PERMISSION_DELETE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_DELETE instead"
+      ],
+      "lines": [
+        "11 uses in 7 files of the public API that is deprecated in Nextcloud 34 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/BackgroundJob/EingangNachlaufJob.php:132 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/BackgroundJob/IntegritaetJob.php:54 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/BackgroundJob/IntegritaetJob.php:55 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Aufraeumen.php:52 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Speicher.php:222 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Statistik.php:84 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lizenz/Statistik.php:92 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/Entfernen.php:84 OCP\\IAppConfig::getKeys(): deprecated since Nextcloud 13; use method getAppKeys of \\OCP\\IConfig  This function gets all keys of an app. Please note that the values are not returned.",
+        "  lib/Service/Entfernen.php:88 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Sperre/StorageHuelle.php:156 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Sperre/StorageHuelle.php:156 OCP\\Constants::PERMISSION_DELETE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_DELETE instead"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/AblageService.php:204",
+        "lib/Service/StatusService.php:148"
+      ],
+      "lines": [
+        "2 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/AblageService.php:204",
+        "  lib/Service/StatusService.php:148"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/PruefJob.php OCA\\ERechnung\\BackgroundJob\\PruefJob"
+      ],
+      "lines": [
+        "1 timed job does not say whether it is time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/PruefJob.php OCA\\ERechnung\\BackgroundJob\\PruefJob"
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/EingangNachlaufJob.php:115 getValueString()",
+        "lib/BackgroundJob/EingangNachlaufJob.php:135 setValueString()",
+        "lib/BackgroundJob/IntegritaetJob.php:52 getValueString()",
+        "lib/BackgroundJob/IntegritaetJob.php:53 setValueString()",
+        "lib/BackgroundJob/IntegritaetJob.php:57 getValueInt()",
+        "lib/BackgroundJob/IntegritaetJob.php:58 getValueInt()",
+        "lib/BackgroundJob/IntegritaetJob.php:62 getValueInt()",
+        "lib/BackgroundJob/IntegritaetJob.php:63 getValueInt()",
+        "lib/BackgroundJob/IntegritaetJob.php:65 setValueInt()",
+        "lib/BackgroundJob/IntegritaetJob.php:66 setValueInt()",
+        "lib/BackgroundJob/IntegritaetJob.php:74 setValueInt()",
+        "lib/BackgroundJob/IntegritaetJob.php:76 setValueInt()",
+        "lib/BackgroundJob/IntegritaetJob.php:77 setValueInt()",
+        "lib/BackgroundJob/VerlaufAnkerJob.php:47 getValueInt()",
+        "lib/BackgroundJob/VerlaufAnkerJob.php:50 getValueInt()",
+        "lib/BackgroundJob/VerlaufAnkerJob.php:51 setValueInt()",
+        "lib/BackgroundJob/VerlaufAnkerJob.php:57 setValueInt()",
+        "lib/BackgroundJob/VerlaufAnkerJob.php:58 setValueInt()",
+        "lib/Diagnose/AppDiagnose.php:54 getValueBool()",
+        "lib/Diagnose/AppDiagnose.php:75 getValueBool()",
+        "lib/Lizenz/Diagnose.php:101 getValueString()",
+        "lib/Lizenz/Diagnose.php:169 getValueString()",
+        "lib/Lizenz/Diagnose.php:173 getValueInt()",
+        "lib/Lizenz/Speicher.php:54 getValueString()",
+        "lib/Lizenz/Speicher.php:60 getValueString()",
+        "lib/Lizenz/Speicher.php:73 setValueString()",
+        "lib/Lizenz/Speicher.php:74 setValueString()",
+        "lib/Lizenz/Speicher.php:75 setValueString()",
+        "lib/Lizenz/Speicher.php:76 setValueInt()",
+        "lib/Lizenz/Speicher.php:77 setValueInt()",
+        "lib/Lizenz/Speicher.php:78 setValueString()",
+        "lib/Lizenz/Speicher.php:81 setValueString()",
+        "lib/Lizenz/Speicher.php:86 setValueInt()",
+        "lib/Lizenz/Speicher.php:87 setValueString()",
+        "lib/Lizenz/Speicher.php:91 getValueString()",
+        "lib/Lizenz/Speicher.php:96 getValueInt()",
+        "lib/Lizenz/Speicher.php:100 getValueInt()",
+        "lib/Lizenz/Speicher.php:104 getValueString()",
+        "lib/Lizenz/Speicher.php:114 getValueString()",
+        "lib/Lizenz/Speicher.php:118 getValueString()",
+        "lib/Lizenz/Speicher.php:162 setValueString()",
+        "lib/Lizenz/Speicher.php:168 getValueString()",
+        "lib/Lizenz/Speicher.php:173 getValueInt()",
+        "lib/Lizenz/Speicher.php:179 setValueInt()",
+        "lib/Lizenz/Speicher.php:184 getValueInt()",
+        "lib/Lizenz/Speicher.php:188 setValueInt()",
+        "lib/Lizenz/Speicher.php:192 getValueInt()",
+        "lib/Lizenz/Speicher.php:196 setValueInt()",
+        "lib/Lizenz/Speicher.php:201 getValueString()",
+        "lib/Lizenz/Speicher.php:216 setValueString()",
+        "lib/Lizenz/Statistik.php:65 getValueBool()",
+        "lib/Lizenz/Statistik.php:69 getValueString()",
+        "lib/Lizenz/Statistik.php:78 setValueBool()",
+        "lib/Lizenz/Statistik.php:97 setValueString()",
+        "lib/Lizenz/Statistik.php:154 getValueInt()",
+        "lib/Lizenz/Statistik.php:155 getValueString()",
+        "lib/Lizenz/Statistik.php:170 getValueInt()",
+        "lib/Lizenz/Statistik.php:171 getValueInt()",
+        "lib/Lizenz/Statistik.php:208 setValueInt()",
+        "lib/Lizenz/Statistik.php:215 setValueString()",
+        "lib/Lizenz/Statistik.php:223 setValueInt()",
+        "lib/Lizenz/Statistik.php:224 setValueString()",
+        "lib/Pruefung/BerichtService.php:160 getValueInt()",
+        "lib/Pruefung/BerichtService.php:163 setValueInt()",
+        "lib/Service/Einstellungen.php:44 getValueBool()",
+        "lib/Service/Einstellungen.php:50 getValueString()",
+        "lib/Service/Einstellungen.php:59 setValueString()",
+        "lib/Service/Einstellungen.php:61 setValueBool()",
+        "lib/Service/Einstellungen.php:86 getValueInt()",
+        "lib/Service/Einstellungen.php:90 setValueInt()",
+        "lib/Service/Einstellungen.php:101 getValueInt()",
+        "lib/Service/Einstellungen.php:102 getValueInt()",
+        "lib/Service/Einstellungen.php:113 getValueString()",
+        "lib/Service/Einstellungen.php:126 setValueString()",
+        "lib/Service/Einstellungen.php:131 getValueInt()",
+        "lib/Service/Einstellungen.php:135 setValueInt()",
+        "lib/Service/Entfernen.php:84 getKeys()",
+        "lib/SetupChecks/CronCheck.php:44 getValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 78 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/BackgroundJob/EingangNachlaufJob.php:115 getValueString()",
+        "  lib/BackgroundJob/EingangNachlaufJob.php:135 setValueString()",
+        "  lib/BackgroundJob/IntegritaetJob.php:52 getValueString()",
+        "  lib/BackgroundJob/IntegritaetJob.php:53 setValueString()",
+        "  lib/BackgroundJob/IntegritaetJob.php:57 getValueInt()",
+        "  lib/BackgroundJob/IntegritaetJob.php:58 getValueInt()",
+        "  lib/BackgroundJob/IntegritaetJob.php:62 getValueInt()",
+        "  lib/BackgroundJob/IntegritaetJob.php:63 getValueInt()",
+        "  lib/BackgroundJob/IntegritaetJob.php:65 setValueInt()",
+        "  lib/BackgroundJob/IntegritaetJob.php:66 setValueInt()",
+        "  lib/BackgroundJob/IntegritaetJob.php:74 setValueInt()",
+        "  lib/BackgroundJob/IntegritaetJob.php:76 setValueInt()",
+        "  lib/BackgroundJob/IntegritaetJob.php:77 setValueInt()",
+        "  lib/BackgroundJob/VerlaufAnkerJob.php:47 getValueInt()",
+        "  lib/BackgroundJob/VerlaufAnkerJob.php:50 getValueInt()",
+        "  lib/BackgroundJob/VerlaufAnkerJob.php:51 setValueInt()",
+        "  lib/BackgroundJob/VerlaufAnkerJob.php:57 setValueInt()",
+        "  lib/BackgroundJob/VerlaufAnkerJob.php:58 setValueInt()",
+        "  lib/Diagnose/AppDiagnose.php:54 getValueBool()",
+        "  lib/Diagnose/AppDiagnose.php:75 getValueBool()",
+        "  lib/Lizenz/Diagnose.php:101 getValueString()",
+        "  lib/Lizenz/Diagnose.php:169 getValueString()",
+        "  lib/Lizenz/Diagnose.php:173 getValueInt()",
+        "  lib/Lizenz/Speicher.php:54 getValueString()",
+        "  lib/Lizenz/Speicher.php:60 getValueString()",
+        "  lib/Lizenz/Speicher.php:73 setValueString()",
+        "  lib/Lizenz/Speicher.php:74 setValueString()",
+        "  lib/Lizenz/Speicher.php:75 setValueString()",
+        "  lib/Lizenz/Speicher.php:76 setValueInt()",
+        "  lib/Lizenz/Speicher.php:77 setValueInt()",
+        "  lib/Lizenz/Speicher.php:78 setValueString()",
+        "  lib/Lizenz/Speicher.php:81 setValueString()",
+        "  lib/Lizenz/Speicher.php:86 setValueInt()",
+        "  lib/Lizenz/Speicher.php:87 setValueString()",
+        "  lib/Lizenz/Speicher.php:91 getValueString()",
+        "  lib/Lizenz/Speicher.php:96 getValueInt()",
+        "  lib/Lizenz/Speicher.php:100 getValueInt()",
+        "  lib/Lizenz/Speicher.php:104 getValueString()",
+        "  lib/Lizenz/Speicher.php:114 getValueString()",
+        "  lib/Lizenz/Speicher.php:118 getValueString()",
+        "  lib/Lizenz/Speicher.php:162 setValueString()",
+        "  lib/Lizenz/Speicher.php:168 getValueString()",
+        "  lib/Lizenz/Speicher.php:173 getValueInt()",
+        "  lib/Lizenz/Speicher.php:179 setValueInt()",
+        "  lib/Lizenz/Speicher.php:184 getValueInt()",
+        "  lib/Lizenz/Speicher.php:188 setValueInt()",
+        "  lib/Lizenz/Speicher.php:192 getValueInt()",
+        "  lib/Lizenz/Speicher.php:196 setValueInt()",
+        "  lib/Lizenz/Speicher.php:201 getValueString()",
+        "  lib/Lizenz/Speicher.php:216 setValueString()",
+        "  lib/Lizenz/Statistik.php:65 getValueBool()",
+        "  lib/Lizenz/Statistik.php:69 getValueString()",
+        "  lib/Lizenz/Statistik.php:78 setValueBool()",
+        "  lib/Lizenz/Statistik.php:97 setValueString()",
+        "  lib/Lizenz/Statistik.php:154 getValueInt()",
+        "  lib/Lizenz/Statistik.php:155 getValueString()",
+        "  lib/Lizenz/Statistik.php:170 getValueInt()",
+        "  lib/Lizenz/Statistik.php:171 getValueInt()",
+        "  lib/Lizenz/Statistik.php:208 setValueInt()",
+        "  lib/Lizenz/Statistik.php:215 setValueString()",
+        "  lib/Lizenz/Statistik.php:223 setValueInt()",
+        "  lib/Lizenz/Statistik.php:224 setValueString()",
+        "  lib/Pruefung/BerichtService.php:160 getValueInt()",
+        "  lib/Pruefung/BerichtService.php:163 setValueInt()",
+        "  lib/Service/Einstellungen.php:44 getValueBool()",
+        "  lib/Service/Einstellungen.php:50 getValueString()",
+        "  lib/Service/Einstellungen.php:59 setValueString()",
+        "  lib/Service/Einstellungen.php:61 setValueBool()",
+        "  lib/Service/Einstellungen.php:86 getValueInt()",
+        "  lib/Service/Einstellungen.php:90 setValueInt()",
+        "  lib/Service/Einstellungen.php:101 getValueInt()",
+        "  lib/Service/Einstellungen.php:102 getValueInt()",
+        "  lib/Service/Einstellungen.php:113 getValueString()",
+        "  lib/Service/Einstellungen.php:126 setValueString()",
+        "  lib/Service/Einstellungen.php:131 getValueInt()",
+        "  lib/Service/Einstellungen.php:135 setValueInt()",
+        "  lib/Service/Entfernen.php:84 getKeys()",
+        "  lib/SetupChecks/CronCheck.php:44 getValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 75
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/erechnung/api/v1/admin/sperren/protokoll  erechnung.admin.protokoll  lib/Controller/AdminController.php:316",
+        "GET /index.php/apps/erechnung/api/v1/belege/{id}/datei  erechnung.beleg.datei  lib/Controller/BelegController.php:213"
+      ],
+      "lines": [
+        "Nothing in the app names 2 GET routes outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/erechnung/api/v1/admin/sperren/protokoll  erechnung.admin.protokoll  lib/Controller/AdminController.php:316",
+        "  GET /index.php/apps/erechnung/api/v1/belege/{id}/datei  erechnung.beleg.datei  lib/Controller/BelegController.php:213"
+      ]
+    }
+  ],
+  "endpoints": 49,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/",
+      "target": "OCA\\ERechnung\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:43",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/ablagen",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::ablagen",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:95",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/ablagen",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::ablageAnlegen",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:139",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/erechnung/api/v1/admin/ablagen/{id}",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::ablageLoeschen",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:168",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/erechnung/api/v1/admin/ablagen/{id}",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::ablageAendern",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:152",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/admin/ablagen/{id}/postfaecher",
+      "target": "OCA\\ERechnung\\Controller\\PostfachController::liste",
+      "openapi": [],
+      "source": "lib/Controller/PostfachController.php:57",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/ablagen/{id}/postfaecher",
+      "target": "OCA\\ERechnung\\Controller\\PostfachController::anlegen",
+      "openapi": [],
+      "source": "lib/Controller/PostfachController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/erechnung/api/v1/admin/ablagen/{id}/rollen",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::rollenSetzen",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:190",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/erechnung/api/v1/admin/postfaecher/{id}",
+      "target": "OCA\\ERechnung\\Controller\\PostfachController::loeschen",
+      "openapi": [],
+      "source": "lib/Controller/PostfachController.php:103",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/erechnung/api/v1/admin/postfaecher/{id}",
+      "target": "OCA\\ERechnung\\Controller\\PostfachController::aendern",
+      "openapi": [],
+      "source": "lib/Controller/PostfachController.php:86",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/abrufen",
+      "target": "OCA\\ERechnung\\Controller\\PostfachController::abrufen",
+      "openapi": [],
+      "source": "lib/Controller/PostfachController.php:144",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/erneut",
+      "target": "OCA\\ERechnung\\Controller\\PostfachController::erneut",
+      "openapi": [],
+      "source": "lib/Controller/PostfachController.php:162",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/postfaecher/{id}/testen",
+      "target": "OCA\\ERechnung\\Controller\\PostfachController::testen",
+      "openapi": [],
+      "source": "lib/Controller/PostfachController.php:117",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/pruefdienst/an",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::pruefdienstAn",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:227",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/pruefdienst/aus",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::pruefdienstAus",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:244",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/admin/pruefdienst/stand",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::pruefdienstStand",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:263",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/scan",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::scan",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:273",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/admin/sperren",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::sperren",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:283",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/admin/sperren/{id}/aufheben",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::aufheben",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:294",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/admin/sperren/protokoll",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::protokoll",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:316",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/admin/stand",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::stand",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:98",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/admin/suche",
+      "target": "OCA\\ERechnung\\Controller\\AdminController::suche",
+      "openapi": [],
+      "source": "lib/Controller/AdminController.php:212",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/belege",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::liste",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:117",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/belege/{id}",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::zeige",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:142",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/belege/{id}/anhang/{nr}",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::anhang",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:199",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/belege/{id}/datei",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::datei",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:213",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/belege/{id}/doppel",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::doppel",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:279",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/belege/{id}/felder",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::felder",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:312",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/belege/{id}/pruefen",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::pruefen",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:355",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/belege/{id}/rechnung",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::rechnung",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:185",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/belege/{id}/status",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::status",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:267",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/belege/hochladen",
+      "target": "OCA\\ERechnung\\Controller\\BelegController::hochladen",
+      "openapi": [],
+      "source": "lib/Controller/BelegController.php:233",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/export",
+      "target": "OCA\\ERechnung\\Controller\\ExportController::export",
+      "openapi": [],
+      "source": "lib/Controller/ExportController.php:54",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/export/paket",
+      "target": "OCA\\ERechnung\\Controller\\ExportController::paket",
+      "openapi": [],
+      "source": "lib/Controller/ExportController.php:67",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/rechnung/{fileId}",
+      "target": "OCA\\ERechnung\\Controller\\RechnungController::zeige",
+      "openapi": [],
+      "source": "lib/Controller/RechnungController.php:79",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/api/v1/rechnung/{fileId}/anhang/{nr}",
+      "target": "OCA\\ERechnung\\Controller\\RechnungController::anhang",
+      "openapi": [],
+      "source": "lib/Controller/RechnungController.php:114",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/api/v1/rechnung/{fileId}/pruefen",
+      "target": "OCA\\ERechnung\\Controller\\RechnungController::pruefen",
+      "openapi": [],
+      "source": "lib/Controller/RechnungController.php:127",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/diagnose/bericht",
+      "target": "OCA\\ERechnung\\Controller\\DiagnoseController::bericht",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:40",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/diagnose/statistik",
+      "target": "OCA\\ERechnung\\Controller\\DiagnoseController::statistik",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:47",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/diagnose/statistik/an",
+      "target": "OCA\\ERechnung\\Controller\\DiagnoseController::einschalten",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/diagnose/statistik/aus",
+      "target": "OCA\\ERechnung\\Controller\\DiagnoseController::ausschalten",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/diagnose/statistik/beispiel",
+      "target": "OCA\\ERechnung\\Controller\\DiagnoseController::beispiel",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:54",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/diagnose/statistik/kennung",
+      "target": "OCA\\ERechnung\\Controller\\DiagnoseController::neueKennung",
+      "openapi": [],
+      "source": "lib/Controller/DiagnoseController.php:77",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/erechnung/lizenz",
+      "target": "OCA\\ERechnung\\Controller\\LizenzController::stand",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:53",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/lizenz/pruefen",
+      "target": "OCA\\ERechnung\\Controller\\LizenzController::pruefen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:81",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/erechnung/lizenz/schluessel",
+      "target": "OCA\\ERechnung\\Controller\\LizenzController::entfernen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:100",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/lizenz/schluessel",
+      "target": "OCA\\ERechnung\\Controller\\LizenzController::schluesselSetzen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/lizenz/test",
+      "target": "OCA\\ERechnung\\Controller\\LizenzController::testStarten",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:71",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/erechnung/lizenz/umzug",
+      "target": "OCA\\ERechnung\\Controller\\LizenzController::umziehen",
+      "openapi": [],
+      "source": "lib/Controller/LizenzController.php:90",
+      "kind": "route"
+    }
+  ]
+}

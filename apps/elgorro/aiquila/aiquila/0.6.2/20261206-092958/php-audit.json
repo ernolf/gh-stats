@@ -1,0 +1,1562 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\AIquila\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "vendor-shadows-server",
+      "level": "warn",
+      "places": [
+        "psr/container 2.0.2, in 3rdparty/ of Nextcloud 33 to 36",
+        "psr/http-client 1.0.3, in 3rdparty/ of Nextcloud 33 to 36",
+        "psr/http-factory 1.1.0, in 3rdparty/ of Nextcloud 33 to 36",
+        "psr/http-message 2.0, in 3rdparty/ of Nextcloud 33 to 36",
+        "psr/log 3.0.2, in 3rdparty/ of Nextcloud 33 to 36",
+        "symfony/deprecation-contracts v3.8.1, in 3rdparty/ of Nextcloud 33 to 36",
+        "symfony/service-contracts v3.8.1, in 3rdparty/ of Nextcloud 33 to 36"
+      ],
+      "lines": [
+        "vendor/ ships 7 packages that the server ships itself in a major of Nextcloud 33 to 36. Both copies define the same classes, and the autoloader that is asked first decides which version runs.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  psr/container 2.0.2, in 3rdparty/ of Nextcloud 33 to 36",
+        "  psr/http-client 1.0.3, in 3rdparty/ of Nextcloud 33 to 36",
+        "  psr/http-factory 1.1.0, in 3rdparty/ of Nextcloud 33 to 36",
+        "  psr/http-message 2.0, in 3rdparty/ of Nextcloud 33 to 36",
+        "  psr/log 3.0.2, in 3rdparty/ of Nextcloud 33 to 36",
+        "  symfony/deprecation-contracts v3.8.1, in 3rdparty/ of Nextcloud 33 to 36",
+        "  symfony/service-contracts v3.8.1, in 3rdparty/ of Nextcloud 33 to 36"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Command/BenchmarkBatchCommand.php:29 OC\\Core\\Command\\Base",
+        "lib/Command/BenchmarkTierCommand.php:26 OC\\Core\\Command\\Base",
+        "lib/Command/ConfigureCommand.php:20 OC\\Core\\Command\\Base",
+        "lib/Command/DoctorCommand.php:17 OC\\Core\\Command\\Base",
+        "lib/Command/McpAddCommand.php:15 OC\\Core\\Command\\Base",
+        "lib/Command/MetadataSaltCommand.php:20 OC\\Core\\Command\\Base",
+        "lib/Command/TestSDKCommand.php:16 OC\\Core\\Command\\Base",
+        "lib/Controller/OccController.php:107 OC",
+        "lib/Template/ViteAssets.php:68 OC\\Security\\CSP\\ContentSecurityPolicyNonceManager"
+      ],
+      "lines": [
+        "9 uses of the private API of the server in 9 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Command/BenchmarkBatchCommand.php:29 OC\\Core\\Command\\Base",
+        "  lib/Command/BenchmarkTierCommand.php:26 OC\\Core\\Command\\Base",
+        "  lib/Command/ConfigureCommand.php:20 OC\\Core\\Command\\Base",
+        "  lib/Command/DoctorCommand.php:17 OC\\Core\\Command\\Base",
+        "  lib/Command/McpAddCommand.php:15 OC\\Core\\Command\\Base",
+        "  lib/Command/MetadataSaltCommand.php:20 OC\\Core\\Command\\Base",
+        "  lib/Command/TestSDKCommand.php:16 OC\\Core\\Command\\Base",
+        "  lib/Controller/OccController.php:107 OC",
+        "  lib/Template/ViteAssets.php:68 OC\\Security\\CSP\\ContentSecurityPolicyNonceManager"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "ocp-since-above-min",
+      "level": "warn",
+      "places": [
+        "lib/Service/TeamService.php:35 OCP\\Teams\\ITeamManager::hasTeamSupport(): there since Nextcloud 34, the app declares from 33",
+        "lib/Service/TeamService.php:59 OCP\\Teams\\ITeamManager::getTeamFolderProvider(): there since Nextcloud 35, the app declares from 33"
+      ],
+      "lines": [
+        "2 uses in 1 file of the public API that the oldest majors of Nextcloud 33 to 36 do not have yet. Either min-version in appinfo/info.xml goes up, or the app does without it there.",
+        "ncmake's lint-ocp workflow fails on this.",
+        "  lib/Service/TeamService.php:35 OCP\\Teams\\ITeamManager::hasTeamSupport(): there since Nextcloud 34, the app declares from 33",
+        "  lib/Service/TeamService.php:59 OCP\\Teams\\ITeamManager::getTeamFolderProvider(): there since Nextcloud 35, the app declares from 33"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/aiquila/oauth/mcp-client  aiquila.mcp_server.clientmetadata  appinfo/routes.php:117 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 route outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 45 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/aiquila/oauth/mcp-client  aiquila.mcp_server.clientmetadata  appinfo/routes.php:117 routes"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "vimeo/psalm, phpunit/phpunit are in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Batch/BatchDocumentRunner.php:288 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "lib/Batch/BatchDocumentRunner.php:301 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "lib/Flow/AIquilaOperation.php:123 OCP\\EventDispatcher\\GenericEvent: deprecated since Nextcloud 22; use \\OCP\\EventDispatcher\\Event",
+        "lib/Migration/RepairHetznerModels.php:41 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/AppSettings.php:53 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/TaskProcessing/FormalizationProvider.php:31 OCP\\TaskProcessing\\TaskTypes\\TextToTextFormalization: deprecated since Nextcloud 35",
+        "lib/TaskProcessing/ReformulationProvider.php:31 OCP\\TaskProcessing\\TaskTypes\\TextToTextReformulation: deprecated since Nextcloud 35",
+        "lib/TaskProcessing/SimplificationProvider.php:31 OCP\\TaskProcessing\\TaskTypes\\TextToTextSimplification: deprecated since Nextcloud 35"
+      ],
+      "lines": [
+        "8 uses in 7 files of the public API that is deprecated in Nextcloud 33 to 36. The text of the tag names the replacement where it has one.",
+        "  lib/Batch/BatchDocumentRunner.php:288 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "  lib/Batch/BatchDocumentRunner.php:301 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "  lib/Flow/AIquilaOperation.php:123 OCP\\EventDispatcher\\GenericEvent: deprecated since Nextcloud 22; use \\OCP\\EventDispatcher\\Event",
+        "  lib/Migration/RepairHetznerModels.php:41 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/AppSettings.php:53 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/TaskProcessing/FormalizationProvider.php:31 OCP\\TaskProcessing\\TaskTypes\\TextToTextFormalization: deprecated since Nextcloud 35",
+        "  lib/TaskProcessing/ReformulationProvider.php:31 OCP\\TaskProcessing\\TaskTypes\\TextToTextReformulation: deprecated since Nextcloud 35",
+        "  lib/TaskProcessing/SimplificationProvider.php:31 OCP\\TaskProcessing\\TaskTypes\\TextToTextSimplification: deprecated since Nextcloud 35"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version0018Date20261102000000.php:52"
+      ],
+      "lines": [
+        "1 transaction is opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Migration/Version0018Date20261102000000.php:52"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/CleanupAnthropicFilesJob.php OCA\\AIquila\\BackgroundJob\\CleanupAnthropicFilesJob",
+        "lib/BackgroundJob/CoworkerBatchPollJob.php OCA\\AIquila\\BackgroundJob\\CoworkerBatchPollJob",
+        "lib/BackgroundJob/CoworkerRunJob.php OCA\\AIquila\\BackgroundJob\\CoworkerRunJob"
+      ],
+      "lines": [
+        "3 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/CleanupAnthropicFilesJob.php OCA\\AIquila\\BackgroundJob\\CleanupAnthropicFilesJob",
+        "  lib/BackgroundJob/CoworkerBatchPollJob.php OCA\\AIquila\\BackgroundJob\\CoworkerBatchPollJob",
+        "  lib/BackgroundJob/CoworkerRunJob.php OCA\\AIquila\\BackgroundJob\\CoworkerRunJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Batch/BatchDocumentRunner.php:835 time()",
+        "lib/Batch/BatchDocumentRunner.php:873 time()",
+        "lib/Batch/BatchDocumentRunner.php:1368 time()",
+        "lib/Command/McpAddCommand.php:53 time()",
+        "lib/Controller/ConversationController.php:214 time()",
+        "lib/Controller/ConversationController.php:307 time()",
+        "lib/Controller/ConversationController.php:556 time()",
+        "lib/Controller/ConversationController.php:636 time()",
+        "lib/Controller/ConversationController.php:708 time()",
+        "lib/Controller/ConversationController.php:711 time()",
+        "lib/Controller/ConversationController.php:738 time()",
+        "lib/Controller/ConversationController.php:741 time()",
+        "lib/Controller/ConversationController.php:805 time()",
+        "lib/Controller/ConversationController.php:1003 time()",
+        "lib/Controller/ConversationController.php:1006 time()",
+        "lib/Controller/ConversationController.php:1040 time()",
+        "lib/Controller/ConversationController.php:1470 time()",
+        "lib/Controller/McpServerController.php:94 time()",
+        "lib/Controller/McpServerController.php:219 time()",
+        "lib/Controller/OccController.php:135 time()",
+        "lib/Controller/OccController.php:146 time()",
+        "lib/Controller/ProjectController.php:106 time()",
+        "lib/Controller/ProjectController.php:202 time()",
+        "lib/Controller/ProjectController.php:277 time()",
+        "lib/Controller/ProjectTemplateController.php:178 time()",
+        "lib/Controller/ProjectTemplateController.php:333 time()",
+        "lib/Controller/ProjectTemplateController.php:375 time()",
+        "lib/Controller/PromptController.php:210 time()",
+        "lib/Controller/PromptController.php:245 time()",
+        "lib/Db/CoworkerRun.php:159 time()",
+        "lib/Listener/TaskFailedListener.php:73 new DateTime()",
+        "lib/Listener/TaskSuccessfulListener.php:70 new DateTime()",
+        "lib/Migration/RepairEncryptMcpTokens.php:67 time()",
+        "lib/Service/AIquilaService.php:261 new DateTime()",
+        "lib/Service/BatchRunNotifications.php:70 time()",
+        "lib/Service/ContextChatService.php:126 new DateTime()",
+        "lib/Service/FilesService.php:60 time()",
+        "lib/Service/LibraryTransfer.php:135 time()",
+        "lib/Service/McpClientService.php:628 time()",
+        "lib/Service/McpClientService.php:630 time()",
+        "lib/Service/McpClientService.php:732 time()",
+        "lib/Service/McpClientService.php:1089 time()",
+        "lib/Service/McpClientService.php:1236 time()",
+        "lib/Service/McpClientService.php:1336 time()",
+        "lib/Service/McpClientService.php:1416 time()",
+        "lib/Service/McpClientService.php:1419 time()",
+        "lib/Service/McpClientService.php:1467 time()",
+        "lib/Service/McpClientService.php:1606 time()",
+        "lib/Service/McpClientService.php:1607 time()",
+        "lib/Service/McpClientService.php:1617 time()",
+        "lib/Service/McpClientService.php:1689 time()",
+        "lib/Service/Provider/Cloud/AbstractBedrockClaudeProvider.php:60 new DateTimeImmutable()",
+        "lib/Service/Provider/HetznerProvider.php:477 time()",
+        "lib/Service/Provider/MistralProvider.php:261 new DateTimeImmutable()",
+        "lib/Service/SequenceService.php:45 time()",
+        "lib/Service/SequenceService.php:77 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 56 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Batch/BatchDocumentRunner.php:835 time()",
+        "  lib/Batch/BatchDocumentRunner.php:873 time()",
+        "  lib/Batch/BatchDocumentRunner.php:1368 time()",
+        "  lib/Command/McpAddCommand.php:53 time()",
+        "  lib/Controller/ConversationController.php:214 time()",
+        "  lib/Controller/ConversationController.php:307 time()",
+        "  lib/Controller/ConversationController.php:556 time()",
+        "  lib/Controller/ConversationController.php:636 time()",
+        "  lib/Controller/ConversationController.php:708 time()",
+        "  lib/Controller/ConversationController.php:711 time()",
+        "  lib/Controller/ConversationController.php:738 time()",
+        "  lib/Controller/ConversationController.php:741 time()",
+        "  lib/Controller/ConversationController.php:805 time()",
+        "  lib/Controller/ConversationController.php:1003 time()",
+        "  lib/Controller/ConversationController.php:1006 time()",
+        "  lib/Controller/ConversationController.php:1040 time()",
+        "  lib/Controller/ConversationController.php:1470 time()",
+        "  lib/Controller/McpServerController.php:94 time()",
+        "  lib/Controller/McpServerController.php:219 time()",
+        "  lib/Controller/OccController.php:135 time()",
+        "  lib/Controller/OccController.php:146 time()",
+        "  lib/Controller/ProjectController.php:106 time()",
+        "  lib/Controller/ProjectController.php:202 time()",
+        "  lib/Controller/ProjectController.php:277 time()",
+        "  lib/Controller/ProjectTemplateController.php:178 time()",
+        "  lib/Controller/ProjectTemplateController.php:333 time()",
+        "  lib/Controller/ProjectTemplateController.php:375 time()",
+        "  lib/Controller/PromptController.php:210 time()",
+        "  lib/Controller/PromptController.php:245 time()",
+        "  lib/Db/CoworkerRun.php:159 time()",
+        "  lib/Listener/TaskFailedListener.php:73 new DateTime()",
+        "  lib/Listener/TaskSuccessfulListener.php:70 new DateTime()",
+        "  lib/Migration/RepairEncryptMcpTokens.php:67 time()",
+        "  lib/Service/AIquilaService.php:261 new DateTime()",
+        "  lib/Service/BatchRunNotifications.php:70 time()",
+        "  lib/Service/ContextChatService.php:126 new DateTime()",
+        "  lib/Service/FilesService.php:60 time()",
+        "  lib/Service/LibraryTransfer.php:135 time()",
+        "  lib/Service/McpClientService.php:628 time()",
+        "  lib/Service/McpClientService.php:630 time()",
+        "  lib/Service/McpClientService.php:732 time()",
+        "  lib/Service/McpClientService.php:1089 time()",
+        "  lib/Service/McpClientService.php:1236 time()",
+        "  lib/Service/McpClientService.php:1336 time()",
+        "  lib/Service/McpClientService.php:1416 time()",
+        "  lib/Service/McpClientService.php:1419 time()",
+        "  lib/Service/McpClientService.php:1467 time()",
+        "  lib/Service/McpClientService.php:1606 time()",
+        "  lib/Service/McpClientService.php:1607 time()",
+        "  lib/Service/McpClientService.php:1617 time()",
+        "  lib/Service/McpClientService.php:1689 time()",
+        "  lib/Service/Provider/Cloud/AbstractBedrockClaudeProvider.php:60 new DateTimeImmutable()",
+        "  lib/Service/Provider/HetznerProvider.php:477 time()",
+        "  lib/Service/Provider/MistralProvider.php:261 new DateTimeImmutable()",
+        "  lib/Service/SequenceService.php:45 time()",
+        "  lib/Service/SequenceService.php:77 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 53
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Migration/RepairHetznerModels.php:38 hasKey()",
+        "lib/Migration/RepairHetznerModels.php:39 getValueString()",
+        "lib/Migration/RepairMovePlaintextApiKeys.php:40 hasKey()",
+        "lib/Service/AppSettings.php:40 getValueString()",
+        "lib/Service/AppSettings.php:49 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 5 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Migration/RepairHetznerModels.php:38 hasKey()",
+        "  lib/Migration/RepairHetznerModels.php:39 getValueString()",
+        "  lib/Migration/RepairMovePlaintextApiKeys.php:40 hasKey()",
+        "  lib/Service/AppSettings.php:40 getValueString()",
+        "  lib/Service/AppSettings.php:49 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version0022Date20261106000000.php:31 hasColumn() on a table whose name is no constant",
+        "lib/Migration/Version0022Date20261106000000.php:34 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version0022Date20261106000000.php:38 addIndex() on a table whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version0022Date20261106000000.php:31 hasColumn() on a table whose name is no constant",
+        "  lib/Migration/Version0022Date20261106000000.php:34 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version0022Date20261106000000.php:38 addIndex() on a table whose name is no constant"
+      ]
+    }
+  ],
+  "endpoints": 123,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/",
+      "target": "OCA\\AIquila\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:5 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/coworker-templates",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::adminTemplates",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:149 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/coworker-templates",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::publishTemplate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:150 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/admin/coworker-templates/{templateId}",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::deleteTemplate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:151 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/coworker-triggers",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::adminTriggerPolicy",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:147 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/admin/coworker-triggers",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::setAdminTriggerPolicy",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:148 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/instructions",
+      "target": "OCA\\AIquila\\Controller\\InstructionsController::get",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:69 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/admin/instructions",
+      "target": "OCA\\AIquila\\Controller\\InstructionsController::update",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:70 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::index",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:105 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::create",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:106 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers/{id}",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::destroy",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:108 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers/{id}",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::update",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:107 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers/{id}/oauth/authorize",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::authorize",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:111 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers/{id}/oauth/callback",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::oauthCallback",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "appinfo/routes.php:112 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers/{id}/test",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::test",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:109 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers/{id}/tools",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::tools",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:110 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/mcp-servers/oauth/callback",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::oauthCallbackShared",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "appinfo/routes.php:116 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/native-mcp/status",
+      "target": "OCA\\AIquila\\Controller\\SettingsController::nativeMcpStatus",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:79 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/principals",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::principals",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:97 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/project-templates",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::adminIndex",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/project-templates",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::adminCreate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/admin/project-templates/{id}",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::adminDestroy",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/admin/project-templates/{id}",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::adminUpdate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/prompts",
+      "target": "OCA\\AIquila\\Controller\\PromptController::adminIndex",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/prompts",
+      "target": "OCA\\AIquila\\Controller\\PromptController::adminCreate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/admin/prompts/{id}",
+      "target": "OCA\\AIquila\\Controller\\PromptController::adminDestroy",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/admin/prompts/{id}",
+      "target": "OCA\\AIquila\\Controller\\PromptController::adminUpdate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/providers",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::adminIndex",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:86 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/providers/{providerId}",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::adminUpdate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:87 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/providers/{providerId}/action/{actionId}",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::adminAction",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:90 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/providers/{providerId}/status",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::adminStatus",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:95 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/providers/{providerId}/test",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::test",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:88 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/admin/sequence-policy",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::adminPolicy",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:66 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/sequences",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::adminIndex",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:62 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/sequences",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::adminCreate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:63 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/admin/sequences/{id}",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::adminDestroy",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:65 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/admin/sequences/{id}",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::adminUpdate",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/admin/settings",
+      "target": "OCA\\AIquila\\Controller\\SettingsController::saveAdmin",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:78 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/admin/usage/export",
+      "target": "OCA\\AIquila\\Controller\\UsageExportController::adminExport",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:102 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/analyze-file",
+      "target": "OCA\\AIquila\\Controller\\ChatController::analyzeFile",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:75 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/ask",
+      "target": "OCA\\AIquila\\Controller\\ChatController::ask",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:72 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/batch-runs",
+      "target": "OCA\\AIquila\\Controller\\BatchRunController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:122 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/batch-runs",
+      "target": "OCA\\AIquila\\Controller\\BatchRunController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:123 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/batch-runs/{id}",
+      "target": "OCA\\AIquila\\Controller\\BatchRunController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:124 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/batch-runs/{id}/cancel",
+      "target": "OCA\\AIquila\\Controller\\BatchRunController::cancel",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:125 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/batch-runs/operations",
+      "target": "OCA\\AIquila\\Controller\\BatchRunController::operations",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:121 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/chat",
+      "target": "OCA\\AIquila\\Controller\\ChatController::chat",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:73 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/conversations",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:7 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/conversations",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:8 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/conversations/{id}",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/conversations/{id}",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/conversations/{id}",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/conversations/{id}/duplicate",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::duplicate",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/conversations/{id}/messages",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::message",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/conversations/{id}/messages/stream",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::messageStream",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/conversations/{id}/model",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::setModel",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/conversations/{id}/thinking",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::thinking",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/conversations/search",
+      "target": "OCA\\AIquila\\Controller\\ConversationController::search",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/coworkers",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:127 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:128 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:135 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:133 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:134 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/disable",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::disable",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:139 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/enable",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::enable",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:138 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/pause",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::pause",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:136 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/resume",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::resume",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:137 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/run",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::run",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:140 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/runs",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::runs",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:141 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/runs/{runId}",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::runDetail",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:142 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/stop",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::stop",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:143 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/trigger",
+      "target": "OCA\\AIquila\\Controller\\CoworkerTriggerController::trigger",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:146 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/trigger-url",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::deleteTriggerUrl",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:145 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/{id}/trigger-url",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::createTriggerUrl",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:144 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/coworkers/templates",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::templates",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:129 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/coworkers/templates",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::createFromTemplate",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:130 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/coworkers/tools",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::tools",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:131 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/coworkers/trigger-policy",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::triggerPolicy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:132 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/dashboard/coworker-output",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::getDashboardCoworker",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:152 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/dashboard/coworker-output",
+      "target": "OCA\\AIquila\\Controller\\CoworkerController::setDashboardCoworker",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:153 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/files/content",
+      "target": "OCA\\AIquila\\Controller\\FileController::content",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:158 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/files/download",
+      "target": "OCA\\AIquila\\Controller\\FileController::download",
+      "openapi": [],
+      "source": "appinfo/routes.php:159 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/files/info",
+      "target": "OCA\\AIquila\\Controller\\FileController::info",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:156 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/files/list",
+      "target": "OCA\\AIquila\\Controller\\FileController::listDir",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:157 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/files/preview",
+      "target": "OCA\\AIquila\\Controller\\FileController::preview",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:161 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/files/search",
+      "target": "OCA\\AIquila\\Controller\\FileController::search",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:160 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/files/unzip",
+      "target": "OCA\\AIquila\\Controller\\FileController::extract",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:163 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/files/zip",
+      "target": "OCA\\AIquila\\Controller\\FileController::compress",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:162 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/files/zip/list",
+      "target": "OCA\\AIquila\\Controller\\FileController::listArchive",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:164 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/occ",
+      "target": "OCA\\AIquila\\Controller\\OccController::execute",
+      "openapi": [
+        "administration"
+      ],
+      "source": "appinfo/routes.php:98 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/project-templates",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/project-templates",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/project-templates/{id}",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/project-templates/{id}",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/project-templates/{id}/project",
+      "target": "OCA\\AIquila\\Controller\\ProjectTemplateController::createProject",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/projects",
+      "target": "OCA\\AIquila\\Controller\\ProjectController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/projects",
+      "target": "OCA\\AIquila\\Controller\\ProjectController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/projects/{id}",
+      "target": "OCA\\AIquila\\Controller\\ProjectController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/projects/{id}",
+      "target": "OCA\\AIquila\\Controller\\ProjectController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/projects/{id}",
+      "target": "OCA\\AIquila\\Controller\\ProjectController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/projects/{id}/paths",
+      "target": "OCA\\AIquila\\Controller\\ProjectController::addPath",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/projects/{id}/paths/{pathId}",
+      "target": "OCA\\AIquila\\Controller\\ProjectController::removePath",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/prompts",
+      "target": "OCA\\AIquila\\Controller\\PromptController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/prompts",
+      "target": "OCA\\AIquila\\Controller\\PromptController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/prompts/{id}",
+      "target": "OCA\\AIquila\\Controller\\PromptController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/prompts/{id}",
+      "target": "OCA\\AIquila\\Controller\\PromptController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:45 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/providers",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:84 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/providers/{providerId}",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:85 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/providers/{providerId}/status",
+      "target": "OCA\\AIquila\\Controller\\ProviderSettingsController::status",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:94 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/sequences",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/sequences",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/aiquila/api/sequences/{id}",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:61 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/sequences/{id}",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:60 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/aiquila/api/sequences/builtins/{slug}",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::setBuiltin",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:59 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/sequences/catalog",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::catalog",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/sequences/effective",
+      "target": "OCA\\AIquila\\Controller\\SequenceController::effective",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/settings",
+      "target": "OCA\\AIquila\\Controller\\SettingsController::get",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:77 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/settings",
+      "target": "OCA\\AIquila\\Controller\\SettingsController::save",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:76 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/stream-probe",
+      "target": "OCA\\AIquila\\Controller\\StreamProbeController::probe",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/aiquila/api/summarize",
+      "target": "OCA\\AIquila\\Controller\\ChatController::summarize",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:74 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/api/usage/export",
+      "target": "OCA\\AIquila\\Controller\\UsageExportController::export",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:101 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/aiquila/oauth/mcp-client",
+      "target": "OCA\\AIquila\\Controller\\McpServerController::clientMetadata",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:117 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\AIquila\\Capabilities\\AIquilaCapability",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:50",
+      "kind": "capability"
+    }
+  ]
+}

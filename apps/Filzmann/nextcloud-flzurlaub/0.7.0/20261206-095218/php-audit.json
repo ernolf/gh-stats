@@ -1,0 +1,186 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\FlzUrlaub\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/flzurlaub/api/week  flzurlaub.api.week  appinfo/routes.php:5 routes",
+        "GET /index.php/apps/flzurlaub/api/teams  flzurlaub.api.teams  appinfo/routes.php:6 routes",
+        "GET /index.php/apps/flzurlaub/api/teams/{teamId}/years/{year}  flzurlaub.api.year  appinfo/routes.php:7 routes",
+        "POST /index.php/apps/flzurlaub/api/teams/{teamId}/years/{year}/status  flzurlaub.api.setdaystatus  appinfo/routes.php:8 routes",
+        "POST /index.php/apps/flzurlaub/api/vacations  flzurlaub.api.create  appinfo/routes.php:9 routes",
+        "PUT /index.php/apps/flzurlaub/api/vacations/{id}  flzurlaub.api.update  appinfo/routes.php:10 routes",
+        "DELETE /index.php/apps/flzurlaub/api/vacations/{id}  flzurlaub.api.delete  appinfo/routes.php:11 routes",
+        "POST /index.php/apps/flzurlaub/api/admin/demo-pack/install  flzurlaub.demo_admin.install  appinfo/routes.php:12 routes",
+        "GET /index.php/apps/flzurlaub/api/admin/full-access  flzurlaub.temporary_admin_access.status  appinfo/routes.php:13 routes",
+        "POST /index.php/apps/flzurlaub/api/admin/full-access  flzurlaub.temporary_admin_access.activate  appinfo/routes.php:14 routes",
+        "DELETE /index.php/apps/flzurlaub/api/admin/full-access/{targetUid}  flzurlaub.temporary_admin_access.revoke  appinfo/routes.php:15 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 11 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 11 files of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/flzurlaub/api/week  flzurlaub.api.week  appinfo/routes.php:5 routes",
+        "  GET /index.php/apps/flzurlaub/api/teams  flzurlaub.api.teams  appinfo/routes.php:6 routes",
+        "  GET /index.php/apps/flzurlaub/api/teams/{teamId}/years/{year}  flzurlaub.api.year  appinfo/routes.php:7 routes",
+        "  POST /index.php/apps/flzurlaub/api/teams/{teamId}/years/{year}/status  flzurlaub.api.setdaystatus  appinfo/routes.php:8 routes",
+        "  POST /index.php/apps/flzurlaub/api/vacations  flzurlaub.api.create  appinfo/routes.php:9 routes",
+        "  PUT /index.php/apps/flzurlaub/api/vacations/{id}  flzurlaub.api.update  appinfo/routes.php:10 routes",
+        "  DELETE /index.php/apps/flzurlaub/api/vacations/{id}  flzurlaub.api.delete  appinfo/routes.php:11 routes",
+        "  POST /index.php/apps/flzurlaub/api/admin/demo-pack/install  flzurlaub.demo_admin.install  appinfo/routes.php:12 routes",
+        "  GET /index.php/apps/flzurlaub/api/admin/full-access  flzurlaub.temporary_admin_access.status  appinfo/routes.php:13 routes",
+        "  POST /index.php/apps/flzurlaub/api/admin/full-access  flzurlaub.temporary_admin_access.activate  appinfo/routes.php:14 routes",
+        "  DELETE /index.php/apps/flzurlaub/api/admin/full-access/{targetUid}  flzurlaub.temporary_admin_access.revoke  appinfo/routes.php:15 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Repository/TemporaryAdminAccessRepository.php:19"
+      ],
+      "lines": [
+        "1 transaction is opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Repository/TemporaryAdminAccessRepository.php:19"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Repository/VacationRepository.php:140 new DateTimeImmutable()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 1 place. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Repository/VacationRepository.php:140 new DateTimeImmutable()"
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/VacationRetentionPolicyService.php:16 getValueString()",
+        "lib/Service/VacationRetentionPolicyService.php:22 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 2 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/VacationRetentionPolicyService.php:16 getValueString()",
+        "  lib/Service/VacationRetentionPolicyService.php:22 setValueString()"
+      ]
+    }
+  ],
+  "endpoints": 12,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzurlaub/",
+      "target": "OCA\\FlzUrlaub\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:4 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzurlaub/api/admin/demo-pack/install",
+      "target": "OCA\\FlzUrlaub\\Controller\\DemoAdminController::install",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzurlaub/api/admin/full-access",
+      "target": "OCA\\FlzUrlaub\\Controller\\TemporaryAdminAccessController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzurlaub/api/admin/full-access",
+      "target": "OCA\\FlzUrlaub\\Controller\\TemporaryAdminAccessController::activate",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzurlaub/api/admin/full-access/{targetUid}",
+      "target": "OCA\\FlzUrlaub\\Controller\\TemporaryAdminAccessController::revoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzurlaub/api/teams",
+      "target": "OCA\\FlzUrlaub\\Controller\\ApiController::teams",
+      "openapi": [],
+      "source": "appinfo/routes.php:6 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzurlaub/api/teams/{teamId}/years/{year}",
+      "target": "OCA\\FlzUrlaub\\Controller\\ApiController::year",
+      "openapi": [],
+      "source": "appinfo/routes.php:7 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzurlaub/api/teams/{teamId}/years/{year}/status",
+      "target": "OCA\\FlzUrlaub\\Controller\\ApiController::setDayStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:8 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzurlaub/api/vacations",
+      "target": "OCA\\FlzUrlaub\\Controller\\ApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzurlaub/api/vacations/{id}",
+      "target": "OCA\\FlzUrlaub\\Controller\\ApiController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzurlaub/api/vacations/{id}",
+      "target": "OCA\\FlzUrlaub\\Controller\\ApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzurlaub/api/week",
+      "target": "OCA\\FlzUrlaub\\Controller\\ApiController::week",
+      "openapi": [],
+      "source": "appinfo/routes.php:5 routes",
+      "kind": "route"
+    }
+  ]
+}
