@@ -313,6 +313,15 @@ function exappMark(u) {
 	return u.exapp ? [el('span', { class: 'exapp', title: EXAPP_TEXT }, 'ExApp')] : []
 }
 
+const PLACEHOLDER_TEXT = 'its id is a placeholder that a generator fills in, so its info.xml is that of a template, not of an app, and it is not measured'
+
+// gh-stats-measure-lines leaves out an app whose id has a character other than
+// a letter, a digit, - and _, as the braces of {{app_id}}; the runs it got
+// before stay in the data, so they are not shown.
+function placeholderId(u) {
+	return /[^A-Za-z0-9_-]/.test(u.id)
+}
+
 function tagSources() {
 	return Map.groupBy(query('SELECT id, version, host, repo, tag FROM sources'), (r) => r.id)
 }
@@ -2416,11 +2425,13 @@ function catalogueRow(a) {
 // stable branch gh-nc-unlisted read. Nobody downloads it from a release gh-stats
 // samples, so its download columns stay empty and say why. A template or
 // developer tool goes to their tab, an ExApp among them marked as such, any
-// other ExApp to the ExApps; no ExApp is measured.
+// other ExApp to the ExApps; no ExApp is measured, and no app whose id is a
+// placeholder.
 function unlistedRow(u) {
 	const version = unlistedVersion(u)
-	const empty = { class: 'num na', title: u.exapp ? 'no release of its repository carries a tarball' : UNLISTED_TEXT }
-	const branches = u.exapp ? [] : JSON.parse(u.branches)
+	const placeholder = placeholderId(u)
+	const empty = { class: 'num na', title: u.exapp || placeholder ? 'no release of its repository carries a tarball' : UNLISTED_TEXT }
+	const branches = u.exapp || placeholder ? [] : JSON.parse(u.branches)
 	const byBranch = branches.length ? measurementsByVersion(u.id) : null
 	const line = (b) => {
 		const runs = byBranch.get(`branch-${b.branch}`)
@@ -2446,7 +2457,7 @@ function unlistedRow(u) {
 		total: null, d1: null, d7: null, d30: null, stars: null, lines: branches.map(line),
 		search: `${u.name} ${u.id} ${u.repo}`.toLowerCase(), categories: new Set(),
 	}
-	const runs = version === null || u.exapp ? undefined : measurementsByVersion(u.id).get(version)
+	const runs = version === null || u.exapp || placeholder ? undefined : measurementsByVersion(u.id).get(version)
 	p.warn = warnings(runs)
 	p.sec = securityWarnings(runs)
 	p.abandoned = abandoned(runs)
@@ -2455,9 +2466,11 @@ function unlistedRow(u) {
 	if (!runs) {
 		const [why, title] = u.exapp
 			? ['ExApp', EXAPP_TEXT]
-			: version === null
-				? ['no versioned tag', 'no tag of its repository names a version, so the app is not measured']
-				: ['not measured yet', `${UNLISTED_TEXT}; that build has no result yet`]
+			: placeholder
+				? ['placeholder id', PLACEHOLDER_TEXT]
+				: version === null
+					? ['no versioned tag', 'no tag of its repository names a version, so the app is not measured']
+					: ['not measured yet', `${UNLISTED_TEXT}; that build has no result yet`]
 		checks.title = title
 		checks.append(el('span', { class: 'check-why' }, why))
 	}
@@ -3519,11 +3532,14 @@ function unlistedRequestCell(id, version, runs, newest) {
 
 // The tags gh-nc-unlisted keeps, newest first, or the default branch of a
 // repository without tags and the stable branches of a tool, which only the
-// daily run measures. An ExApp is not measured, so it has no requests.
+// daily run measures. An ExApp is not measured, so it has no requests, and
+// neither is an app whose id is a placeholder, whose runs from before are
+// not shown either.
 function appTags(u) {
-	const runs = measurementsByVersion(u.id)
+	const placeholder = placeholderId(u)
+	const runs = placeholder ? new Map() : measurementsByVersion(u.id)
 	const tags = JSON.parse(u.tags)
-	const asks = Boolean(issues) && tags.length > 0 && !u.exapp
+	const asks = Boolean(issues) && tags.length > 0 && !u.exapp && !placeholder
 	const newest = tags.map(tagVersion).find(Boolean)
 	const rows = tags.length ? tags.map((t) => [t, tagVersion(t), tagVersion(t)])
 		: [['default branch', u.version ?? '', u.version ?? ''],
@@ -3557,7 +3573,9 @@ function unlistedPage(u) {
 		]),
 		el('p', { class: 'hint' }, u.exapp
 			? 'The App Store catalogue has no app of this id, and the server ships none. It is an ExApp, which ncmake does not build, so it is not measured.'
-			: 'The App Store catalogue has no app of this id, and the server ships none. No release of its repository carries a tarball, so ncmake builds the app from the tag gh-stats measures, or from the default branch where the repository has no tag, and a tool without a tag also from the head of each stable branch of a major the server still ships, and checks that build: the tarball measured is a build of ncmake, not one of the maintainer.'),
+			: placeholderId(u)
+				? 'The App Store catalogue has no app of this id, and the server ships none. Its id is a placeholder that a generator fills in, so its info.xml is that of a template, not of an app, and it is not measured.'
+				: 'The App Store catalogue has no app of this id, and the server ships none. No release of its repository carries a tarball, so ncmake builds the app from the tag gh-stats measures, or from the default branch where the repository has no tag, and a tool without a tag also from the head of each stable branch of a major the server still ships, and checks that build: the tarball measured is a build of ncmake, not one of the maintainer.'),
 		el('h3', {}, 'Tags'),
 		el('div', { class: 'scroll' }, appTags(u)))]
 }

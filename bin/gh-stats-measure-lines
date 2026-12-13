@@ -33,11 +33,16 @@ Writes one line per app version, as gh-nc-appsdiag is asked for it:
     newest of its major, and of master, as that release ships it, and the
     server repository once per such release
   - with --unlisted, every app of <file> whose repository publishes no release
-    tarball and that is no ExApp, with the version of its newest tag, read from
-    the first digit on; an app whose repository has no tag comes without a
-    version, so gh-nc-appsdiag builds its default branch, and once more for
-    every branch <file> lists of it, as -b <branch>, so gh-nc-appsdiag builds
-    the head of that branch; one whose tags carry no digit is left out
+    tarball, that is no ExApp and whose id is no placeholder, with the version
+    of its newest tag, read from the first digit on; an app whose repository
+    has no tag comes without a version, so gh-nc-appsdiag builds its default
+    branch, and once more for every branch <file> lists of it, as -b <branch>,
+    so gh-nc-appsdiag builds the head of that branch; one whose tags carry no
+    digit is left out
+
+An id with a character other than a letter, a digit, - and _, as the braces
+of {{app_id}}, is a placeholder: the info.xml of a template, which a generator
+fills in, not that of an app.
 
 With --keys, the line of a default branch comes as "<key>\t<line>", the key
 naming the version its info.xml declares, which is the version its run is
@@ -74,7 +79,8 @@ done
 [ -z "$shipped" ] || jq -r --arg server "$SERVER_REPO" '.releases[] | select(.latest) | .ref as $ref
 	| "-s \($ref) \($server)",
 	  (.apps[] | "-s \($ref) \(.repo)" + (if (.path // "") != "" then ":" + .path else "" end))' "$shipped"
-[ -z "$unlisted" ] || jq -r --argjson keys "$keys" '.apps[] | select(.tarball == false and .exapp != true)
+# site/app.js tells a placeholder by the same characters and shows no run of it.
+[ -z "$unlisted" ] || jq -r --argjson keys "$keys" '.apps[] | select(.tarball == false and .exapp != true and (.id | test("[^A-Za-z0-9_-]") | not))
 	| ((if .host == "github.com" then "" else .host + "/" end) + .repo
 	   + (if .path != "" then ":" + .path else "" end)) as $app
 	| if (.tags // []) == [] then (if $keys == 1 then "\($app) \(.version // "")\t" else "" end) + $app,
