@@ -75,7 +75,6 @@ jobs:
     outputs:
       unreadable: ${{ steps.db.outputs.unreadable }}
       size: ${{ steps.size.outputs.bytes }}
-      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -233,20 +232,15 @@ jobs:
           echo "bytes=$bytes" >> "$GITHUB_OUTPUT"
 
       - name: Upload the site
-        id: upload
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ env.SITE }}
 
-  # Pages keeps a deployment under the build version it is given. The build
-  # version is unique for each try, since Pages took a new deployment under the
-  # name of an earlier one as done without serving it, and every build of one
-  # commit would share the commit as name.
-  # Pages sometimes keeps a deployment in syncing_files for long, while the same
-  # artifact goes through on a later try within minutes. Each try therefore
-  # waits 4 minutes at most, cancels the deployment when the time runs out, and
-  # the next starts afresh after a pause. The job fails only when the third try
-  # fails.
+  # Pages sometimes keeps a deployment in syncing_files until deploy-pages gives
+  # up, while the same artifact goes through on a later try within minutes.
+  # deploy-pages waits 10 minutes at most and cancels the deployment when the
+  # time runs out, so each try gets 4 minutes and the next starts afresh after a
+  # pause. The job fails only when the third try fails.
   deploy:
     name: deploy
     needs: build
@@ -259,96 +253,44 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.try1.outputs.page_url || steps.try2.outputs.page_url || steps.try3.outputs.page_url }}
     outputs:
-      page_url: ${{ steps.deploy.outputs.page_url }}
-      version: ${{ steps.deploy.outputs.version }}
+      page_url: ${{ steps.try1.outputs.page_url || steps.try2.outputs.page_url || steps.try3.outputs.page_url }}
     steps:
-      # A failed status request counts as an error, and the try ends after 10;
-      # a status that ends the deployment ends the try at once.
       - name: Deploy to GitHub Pages
-        id: deploy
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
-          TRY_SECONDS: 240
-          ERROR_LIMIT: 10
-        run: |
-          id=""
-          page_url=""
-          cancel() {
-            [ -z "$id" ] || gh api -X POST "repos/$GH_REPO/pages/deployments/$id/cancel" --silent || :
-            id=""
-          }
-          trap 'cancel; exit 1' TERM INT
+        id: try1
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 240000
 
-          # Deploys under the build version $1 and waits until Pages reports it
-          # as done; fails when it does not.
-          deploy() {
-            local response="" oidc="" status="" errors=0 deadline=$((SECONDS + TRY_SECONDS))
-            response="$(curl -fsS --max-time 60 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL")" || return 1
-            oidc="$(jq -r '.value // empty' <<<"$response")"
-            if [ -z "$oidc" ]; then
-              echo "::warning::Actions issues no OIDC token"
-              return 1
-            fi
-            echo "::add-mask::$oidc"
-            if ! response="$(gh api -X POST "repos/$GH_REPO/pages/deployments" -F "artifact_id=$ARTIFACT_ID" \
-              -f "pages_build_version=$1" -f "oidc_token=$oidc")"; then
-              echo "::warning::Pages does not take the deployment $1"
-              return 1
-            fi
-            id="$(jq -r --arg v "$1" '[.id, (.status_url // "" | split("/") | last), $v]
-              | map(select(. != null and . != "")) | first | tostring' <<<"$response")"
-            page_url="$(jq -r '.page_url // empty' <<<"$response")"
-            echo "Pages created the deployment $id for $1"
-            while :; do
-              sleep 10
-              if status="$(gh api "repos/$GH_REPO/pages/deployments/$id" --jq .status)"; then
-                echo "Pages status: $status"
-                case "$status" in
-                  succeed)
-                    id=""
-                    return 0
-                    ;;
-                  deployment_failed | deployment_content_failed | deployment_cancelled | deployment_lost)
-                    echo "::warning::Pages ends the deployment $1 with $status"
-                    id=""
-                    return 1
-                    ;;
-                esac
-              else
-                errors=$((errors + 1))
-                if [ "$errors" -ge "$ERROR_LIMIT" ]; then
-                  echo "::warning::Pages does not answer for the deployment $1 $errors times; cancelling it"
-                  cancel
-                  return 1
-                fi
-              fi
-              if [ "$SECONDS" -ge "$deadline" ]; then
-                echo "::warning::The deployment $1 is still at ${status:-no status} after $TRY_SECONDS seconds; cancelling it"
-                cancel
-                return 1
-              fi
-            done
-          }
+      - name: Wait before the second try
+        if: steps.try1.outcome == 'failure'
+        run: sleep 30
 
-          for try in 1 2 3; do
-            [ "$try" -eq 1 ] || sleep 30
-            version="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$try"
-            if deploy "$version"; then
-              echo "version=$version" >> "$GITHUB_OUTPUT"
-              echo "page_url=$page_url" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "::warning::Try $try of 3 to deploy the site failed"
-          done
-          echo "::error::Pages did not deploy the site in 3 tries"
-          exit 1
+      - name: Deploy to GitHub Pages, second try
+        id: try2
+        if: steps.try1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 240000
 
-  # Pages has reported a deployment as done that it never served. This job asks
-  # the site itself until its config.json names the database of this run.
+      - name: Wait before the third try
+        if: steps.try2.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages, third try
+        id: try3
+        if: steps.try2.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 240000
+
+  # deploy-pages names a deployment after its commit and asks Pages for the
+  # status of that name. Every build of one commit shares it, so a deployment
+  # Pages never serves still reports the success of an earlier one. This job
+  # asks the site itself until its config.json names the database of this run.
   # Each try logs what the site and its cache answer, and the job summary keeps
   # them as a table, so a deployment that never arrives shows where it stops.
   verify:
@@ -364,7 +306,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       PAGE_URL: ${{ needs.deploy.outputs.page_url }}
-      VERSION: ${{ needs.deploy.outputs.version }}
     steps:
       # Pages lets its cache keep config.json for 10 minutes, so a try within
       # that time can still see the deployment before. The database is asked
@@ -375,8 +316,8 @@ jobs:
           db="db/$GITHUB_RUN_ID/gh-stats.sqlite"
           hdr() { tr -d '\r' < "$1" | sed -n "s/^$2: //Ip" | tail -n 1; }
 
-          echo "::group::What GitHub reports for the deployment $VERSION"
-          gh api "repos/$GH_REPO/pages/deployments/$VERSION" --jq '"Pages status: \(.status)"' || :
+          echo "::group::What GitHub reports for the deployment of $GITHUB_SHA"
+          gh api "repos/$GH_REPO/pages/deployments/$GITHUB_SHA" --jq '"Pages status: \(.status)"' || :
           id="$(gh api "repos/$GH_REPO/deployments?environment=github-pages&sha=$GITHUB_SHA&per_page=1" --jq '.[0].id // empty' || :)"
           if [ -n "$id" ]; then
             gh api "repos/$GH_REPO/deployments/$id/statuses" \
