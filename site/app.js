@@ -2595,7 +2595,9 @@ function initOverview() {
 			r.name = p.name
 		}
 		projectLines.set(project, lines)
-		p.search = `${p.name} ${members.map(slugOf).join(' ')}`.toLowerCase()
+		// The id is searched as on the rows of the catalogue: an app's name
+		// and repository need not contain it.
+		p.search = `${p.name} ${[...own, ...tooled].map((a) => a.id).join(' ')} ${members.map(slugOf).join(' ')}`.toLowerCase()
 		p.categories = new Set(own.flatMap((a) => JSON.parse(a.categories)))
 
 		// Each app links its page, one per line; a project that is no App Store
