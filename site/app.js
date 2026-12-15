@@ -1913,6 +1913,10 @@ const DETAIL_TABS = [
 		head: (m, d) => licenceText(d.fields),
 	},
 	{
+		id: 'agents', label: 'Agents', rank: 5,
+		takes: (f) => baseTool(f.tool) === 'lint-agents',
+	},
+	{
 		id: 'checks', label: 'Checks', rank: 9,
 		takes: () => true,
 		tables: { 'runtime-audit': runtimeAuditTables, 'install-test': installTestTables, 'install-test-tarball': installTestTables },
