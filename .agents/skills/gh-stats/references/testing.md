@@ -17,7 +17,8 @@ The repository carries the ncmake stub, so the lint targets run locally exactly 
 | `make lint-shell` | shellcheck over `bin/` with `.shellcheckrc` |
 | `make lint-actions` | actionlint over the workflows |
 | `make lint-actions-security` | the security lint over the workflows |
-| `make lint-markdown` | Markdown files, including this skill |
+| `make lint-markdown` | Markdown files, without the files for coding agents |
+| `make lint-agents` | the files for coding agents: this skill and its stub |
 | `make lint-yaml` | YAML files |
 | `make reuse` | an SPDX header or a `REUSE.toml` entry for every file |
 
