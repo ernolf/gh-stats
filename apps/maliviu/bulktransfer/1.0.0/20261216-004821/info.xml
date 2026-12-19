@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 maliviu
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>bulktransfer</id>
+	<name>Bulk Transfer</name>
+	<summary>Copy, move or re-index large folders in the background with a speed limit, progress, pause and resume</summary>
+	<description><![CDATA[Bulk Transfer copies or moves large amounts of files between any two locations a user can access
+(their own files, group folders, shares, external storage) as a background job instead of inside a web request.
+
+* **Runs in the background**: closing the browser does not stop the transfer.
+* **Speed limit** per transfer, adjustable while it runs, plus an optional global cap set by the admin.
+* **Progress**: files, bytes, current file, speed and time remaining.
+* **Pause, resume and cancel** at any time.
+* **Survives interruptions**: after a crash, reboot or maintenance window the transfer continues where it stopped.
+* **Safe moves**: every file is copied and checked (size, and optionally a content checksum) before the original is deleted.
+* **Conflict handling**: skip identical files and replace different ones, keep both, or never touch existing files.
+* **Re-index** folders so files added outside Nextcloud (FTP, directly on the server) show up.
+* Uses Nextcloud's own file layer, so permissions, quotas, encryption and access control rules apply.
+
+Transfers are processed by Nextcloud's background jobs, which must run via system cron. For faster processing an optional
+dedicated worker (`occ bulktransfer:worker`) can be run as a service. See the [README](https://github.com/maliviu/bulktransfer#readme) for details.]]></description>
+	<version>1.0.0</version>
+	<licence>agpl</licence>
+	<author homepage="https://github.com/maliviu">maliviu</author>
+	<namespace>BulkTransfer</namespace>
+	<category>files</category>
+	<category>tools</category>
+	<website>https://github.com/maliviu/bulktransfer</website>
+	<bugs>https://github.com/maliviu/bulktransfer/issues</bugs>
+	<repository type="git">https://github.com/maliviu/bulktransfer.git</repository>
+	<screenshot>https://raw.githubusercontent.com/maliviu/bulktransfer/main/screenshots/transfers.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/maliviu/bulktransfer/main/screenshots/dialog.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/maliviu/bulktransfer/main/screenshots/files-menu.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/maliviu/bulktransfer/main/screenshots/admin.png</screenshot>
+	<dependencies>
+		<php min-version="8.2"/>
+		<nextcloud min-version="33" max-version="35"/>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\BulkTransfer\BackgroundJob\Ticker</job>
+	</background-jobs>
+	<repair-steps>
+		<uninstall>
+			<step>OCA\BulkTransfer\Migration\UninstallCleanup</step>
+		</uninstall>
+	</repair-steps>
+	<commands>
+		<command>OCA\BulkTransfer\Command\Worker</command>
+		<command>OCA\BulkTransfer\Command\CreateJob</command>
+		<command>OCA\BulkTransfer\Command\ListJobs</command>
+		<command>OCA\BulkTransfer\Command\JobAction</command>
+		<command>OCA\BulkTransfer\Command\Reindex</command>
+	</commands>
+	<settings>
+		<admin>OCA\BulkTransfer\Settings\Admin</admin>
+		<admin-section>OCA\BulkTransfer\Settings\AdminSection</admin-section>
+	</settings>
+</info>

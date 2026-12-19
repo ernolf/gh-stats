@@ -1,0 +1,759 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Athenaeum\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Controller/UserInfoApiController.php:35 OC::$server"
+      ],
+      "lines": [
+        "1 use of the private API of the server in 1 file. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Controller/UserInfoApiController.php:35 OC::$server"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/athenaeum/item/attachFile  athenaeum.item.attachfile  appinfo/routes.php:57 routes",
+        "GET /index.php/apps/athenaeum/res/folders/{id}  athenaeum.folder.show  appinfo/routes.php:21 resources",
+        "PUT /index.php/apps/athenaeum/res/folders/{id}  athenaeum.folder.update  appinfo/routes.php:21 resources",
+        "DELETE /index.php/apps/athenaeum/res/folders/{id}  athenaeum.folder.destroy  appinfo/routes.php:21 resources"
+      ],
+      "lines": [
+        "Nothing in the app calls 4 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 23 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/athenaeum/item/attachFile  athenaeum.item.attachfile  appinfo/routes.php:57 routes",
+        "  GET /index.php/apps/athenaeum/res/folders/{id}  athenaeum.folder.show  appinfo/routes.php:21 resources",
+        "  PUT /index.php/apps/athenaeum/res/folders/{id}  athenaeum.folder.update  appinfo/routes.php:21 resources",
+        "  DELETE /index.php/apps/athenaeum/res/folders/{id}  athenaeum.folder.destroy  appinfo/routes.php:21 resources"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "psalm/phar, phpunit/phpunit are in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-removed-soon",
+      "level": "info",
+      "uses": [
+        {
+          "place": "lib/AppInfo/Application.php:31",
+          "symbol": "OCP\\IServerContainer",
+          "majors": [
+            13,
+            35
+          ],
+          "missing": [
+            36
+          ]
+        }
+      ],
+      "places": [
+        "lib/AppInfo/Application.php:31 OCP\\IServerContainer: deprecated since Nextcloud 25, Nextcloud 35 is the last major to have it"
+      ],
+      "lines": [
+        "1 use in 1 file of the public API that is deprecated and that Nextcloud 36 no longer has: the app fails on the first major without it, once it declares that one.",
+        "  lib/AppInfo/Application.php:31 OCP\\IServerContainer: deprecated since Nextcloud 25, Nextcloud 35 is the last major to have it"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Controller/InboxItemController.php:304 new DateTime()",
+        "lib/Controller/ItemApiController.php:76 new DateTime()",
+        "lib/Controller/ItemApiController.php:87 new DateTime()",
+        "lib/Controller/ItemController.php:132 new DateTime()",
+        "lib/Controller/ItemController.php:141 new DateTime()",
+        "lib/Controller/ItemFieldValueApiController.php:77 new DateTime()",
+        "lib/Db/ContributorMapper.php:197 new DateTime()",
+        "lib/Db/ItemMapper.php:461 new DateTime()",
+        "lib/Db/ItemMapper.php:528 new DateTime()",
+        "lib/Db/ItemMapper.php:703 new DateTime()",
+        "lib/Db/SourceMapper.php:89 new DateTime()",
+        "lib/Db/SourceMapper.php:154 new DateTime()",
+        "lib/Service/ContributorService.php:83 new DateTime()",
+        "lib/Service/ContributorService.php:99 new DateTime()",
+        "lib/Service/InboxItemService.php:131 new DateTime()",
+        "lib/Service/ItemService.php:104 new DateTime()",
+        "lib/Service/ItemService.php:134 new DateTime()",
+        "lib/Service/ItemService.php:155 new DateTime()",
+        "lib/Service/ItemService.php:170 new DateTime()",
+        "lib/Service/SourceService.php:62 new DateTime()",
+        "lib/Service/SourceService.php:78 new DateTime()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 21 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Controller/InboxItemController.php:304 new DateTime()",
+        "  lib/Controller/ItemApiController.php:76 new DateTime()",
+        "  lib/Controller/ItemApiController.php:87 new DateTime()",
+        "  lib/Controller/ItemController.php:132 new DateTime()",
+        "  lib/Controller/ItemController.php:141 new DateTime()",
+        "  lib/Controller/ItemFieldValueApiController.php:77 new DateTime()",
+        "  lib/Db/ContributorMapper.php:197 new DateTime()",
+        "  lib/Db/ItemMapper.php:461 new DateTime()",
+        "  lib/Db/ItemMapper.php:528 new DateTime()",
+        "  lib/Db/ItemMapper.php:703 new DateTime()",
+        "  lib/Db/SourceMapper.php:89 new DateTime()",
+        "  lib/Db/SourceMapper.php:154 new DateTime()",
+        "  lib/Service/ContributorService.php:83 new DateTime()",
+        "  lib/Service/ContributorService.php:99 new DateTime()",
+        "  lib/Service/InboxItemService.php:131 new DateTime()",
+        "  lib/Service/ItemService.php:104 new DateTime()",
+        "  lib/Service/ItemService.php:134 new DateTime()",
+        "  lib/Service/ItemService.php:155 new DateTime()",
+        "  lib/Service/ItemService.php:170 new DateTime()",
+        "  lib/Service/SourceService.php:62 new DateTime()",
+        "  lib/Service/SourceService.php:78 new DateTime()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 18
+        }
+      ]
+    },
+    {
+      "id": "cors-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/athenaeum/api/0.1/items/url/{url}  athenaeum.item_api.findbyurl  appinfo/routes.php:26 routes",
+        "POST /index.php/apps/athenaeum/api/0.1/items/createWithUrl  athenaeum.item_api.createwithurl  appinfo/routes.php:29 routes",
+        "GET /index.php/apps/athenaeum/api/0.1/items/{itemId}/setField/{fieldName}/{fieldValue}  athenaeum.item_api.setitemfieldvalue  appinfo/routes.php:32 routes",
+        "GET /index.php/apps/athenaeum/api/0.1/sources/uid/{uid}  athenaeum.source_api.findbyuid  appinfo/routes.php:37 routes",
+        "GET /index.php/apps/athenaeum/api/0.1/contributors/firstName/{firstName}  athenaeum.contributor_api.findbyfullfirstname  appinfo/routes.php:64 routes",
+        "GET /index.php/apps/athenaeum/api/0.1/contributors/firstName/{firstName}/lastName/{lastName}  athenaeum.contributor_api.findbyfirstlastname  appinfo/routes.php:67 routes",
+        "GET /index.php/apps/athenaeum/api/0.1/contributions/itemId/{itemId}/contributorId/{contributorId}  athenaeum.contribution_api.findbyitemcontributor  appinfo/routes.php:71 routes",
+        "GET /index.php/apps/athenaeum/api/0.1/items  athenaeum.item_api.index  appinfo/routes.php:18 resources",
+        "GET /index.php/apps/athenaeum/api/0.1/items/{id}  athenaeum.item_api.show  appinfo/routes.php:18 resources",
+        "POST /index.php/apps/athenaeum/api/0.1/items  athenaeum.item_api.create  appinfo/routes.php:18 resources",
+        "PUT /index.php/apps/athenaeum/api/0.1/items/{id}  athenaeum.item_api.update  appinfo/routes.php:18 resources",
+        "DELETE /index.php/apps/athenaeum/api/0.1/items/{id}  athenaeum.item_api.destroy  appinfo/routes.php:18 resources",
+        "GET /index.php/apps/athenaeum/api/0.1/sources  athenaeum.source_api.index  appinfo/routes.php:20 resources",
+        "GET /index.php/apps/athenaeum/api/0.1/sources/{id}  athenaeum.source_api.show  appinfo/routes.php:20 resources",
+        "POST /index.php/apps/athenaeum/api/0.1/sources  athenaeum.source_api.create  appinfo/routes.php:20 resources",
+        "PUT /index.php/apps/athenaeum/api/0.1/sources/{id}  athenaeum.source_api.update  appinfo/routes.php:20 resources",
+        "DELETE /index.php/apps/athenaeum/api/0.1/sources/{id}  athenaeum.source_api.destroy  appinfo/routes.php:20 resources",
+        "GET /index.php/apps/athenaeum/api/0.1/contributors  athenaeum.contributor_api.index  appinfo/routes.php:22 resources",
+        "GET /index.php/apps/athenaeum/api/0.1/contributors/{id}  athenaeum.contributor_api.show  appinfo/routes.php:22 resources",
+        "POST /index.php/apps/athenaeum/api/0.1/contributors  athenaeum.contributor_api.create  appinfo/routes.php:22 resources",
+        "PUT /index.php/apps/athenaeum/api/0.1/contributors/{id}  athenaeum.contributor_api.update  appinfo/routes.php:22 resources",
+        "DELETE /index.php/apps/athenaeum/api/0.1/contributors/{id}  athenaeum.contributor_api.destroy  appinfo/routes.php:22 resources",
+        "GET /index.php/apps/athenaeum/api/0.1/contributions  athenaeum.contribution_api.index  appinfo/routes.php:23 resources",
+        "GET /index.php/apps/athenaeum/api/0.1/contributions/{id}  athenaeum.contribution_api.show  appinfo/routes.php:23 resources",
+        "POST /index.php/apps/athenaeum/api/0.1/contributions  athenaeum.contribution_api.create  appinfo/routes.php:23 resources",
+        "PUT /index.php/apps/athenaeum/api/0.1/contributions/{id}  athenaeum.contribution_api.update  appinfo/routes.php:23 resources",
+        "DELETE /index.php/apps/athenaeum/api/0.1/contributions/{id}  athenaeum.contribution_api.destroy  appinfo/routes.php:23 resources"
+      ],
+      "lines": [
+        "Nothing in the app calls 27 routes outside OCS whose method allows requests from other origins (CORS), or that answer the preflight of such a request (OPTIONS). They are there for clients outside the app, so this is no defect in itself.",
+        "  GET /index.php/apps/athenaeum/api/0.1/items/url/{url}  athenaeum.item_api.findbyurl  appinfo/routes.php:26 routes",
+        "  POST /index.php/apps/athenaeum/api/0.1/items/createWithUrl  athenaeum.item_api.createwithurl  appinfo/routes.php:29 routes",
+        "  GET /index.php/apps/athenaeum/api/0.1/items/{itemId}/setField/{fieldName}/{fieldValue}  athenaeum.item_api.setitemfieldvalue  appinfo/routes.php:32 routes",
+        "  GET /index.php/apps/athenaeum/api/0.1/sources/uid/{uid}  athenaeum.source_api.findbyuid  appinfo/routes.php:37 routes",
+        "  GET /index.php/apps/athenaeum/api/0.1/contributors/firstName/{firstName}  athenaeum.contributor_api.findbyfullfirstname  appinfo/routes.php:64 routes",
+        "  GET /index.php/apps/athenaeum/api/0.1/contributors/firstName/{firstName}/lastName/{lastName}  athenaeum.contributor_api.findbyfirstlastname  appinfo/routes.php:67 routes",
+        "  GET /index.php/apps/athenaeum/api/0.1/contributions/itemId/{itemId}/contributorId/{contributorId}  athenaeum.contribution_api.findbyitemcontributor  appinfo/routes.php:71 routes",
+        "  GET /index.php/apps/athenaeum/api/0.1/items  athenaeum.item_api.index  appinfo/routes.php:18 resources",
+        "  GET /index.php/apps/athenaeum/api/0.1/items/{id}  athenaeum.item_api.show  appinfo/routes.php:18 resources",
+        "  POST /index.php/apps/athenaeum/api/0.1/items  athenaeum.item_api.create  appinfo/routes.php:18 resources",
+        "  PUT /index.php/apps/athenaeum/api/0.1/items/{id}  athenaeum.item_api.update  appinfo/routes.php:18 resources",
+        "  DELETE /index.php/apps/athenaeum/api/0.1/items/{id}  athenaeum.item_api.destroy  appinfo/routes.php:18 resources",
+        "  GET /index.php/apps/athenaeum/api/0.1/sources  athenaeum.source_api.index  appinfo/routes.php:20 resources",
+        "  GET /index.php/apps/athenaeum/api/0.1/sources/{id}  athenaeum.source_api.show  appinfo/routes.php:20 resources",
+        "  POST /index.php/apps/athenaeum/api/0.1/sources  athenaeum.source_api.create  appinfo/routes.php:20 resources",
+        "  PUT /index.php/apps/athenaeum/api/0.1/sources/{id}  athenaeum.source_api.update  appinfo/routes.php:20 resources",
+        "  DELETE /index.php/apps/athenaeum/api/0.1/sources/{id}  athenaeum.source_api.destroy  appinfo/routes.php:20 resources",
+        "  GET /index.php/apps/athenaeum/api/0.1/contributors  athenaeum.contributor_api.index  appinfo/routes.php:22 resources",
+        "  GET /index.php/apps/athenaeum/api/0.1/contributors/{id}  athenaeum.contributor_api.show  appinfo/routes.php:22 resources",
+        "  POST /index.php/apps/athenaeum/api/0.1/contributors  athenaeum.contributor_api.create  appinfo/routes.php:22 resources",
+        "  PUT /index.php/apps/athenaeum/api/0.1/contributors/{id}  athenaeum.contributor_api.update  appinfo/routes.php:22 resources",
+        "  DELETE /index.php/apps/athenaeum/api/0.1/contributors/{id}  athenaeum.contributor_api.destroy  appinfo/routes.php:22 resources",
+        "  GET /index.php/apps/athenaeum/api/0.1/contributions  athenaeum.contribution_api.index  appinfo/routes.php:23 resources",
+        "  GET /index.php/apps/athenaeum/api/0.1/contributions/{id}  athenaeum.contribution_api.show  appinfo/routes.php:23 resources",
+        "  POST /index.php/apps/athenaeum/api/0.1/contributions  athenaeum.contribution_api.create  appinfo/routes.php:23 resources",
+        "  PUT /index.php/apps/athenaeum/api/0.1/contributions/{id}  athenaeum.contribution_api.update  appinfo/routes.php:23 resources",
+        "  DELETE /index.php/apps/athenaeum/api/0.1/contributions/{id}  athenaeum.contribution_api.destroy  appinfo/routes.php:23 resources"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 24
+        }
+      ]
+    },
+    {
+      "id": "controller-method-unrouted",
+      "level": "info",
+      "places": [
+        "lib/Controller/ContributorController.php:32 OCA\\Athenaeum\\Controller\\ContributorController::index()",
+        "lib/Controller/ContributorController.php:39 OCA\\Athenaeum\\Controller\\ContributorController::show()",
+        "lib/Controller/ContributorController.php:66 OCA\\Athenaeum\\Controller\\ContributorController::create()",
+        "lib/Controller/ContributorController.php:74 OCA\\Athenaeum\\Controller\\ContributorController::update()",
+        "lib/Controller/ContributorController.php:84 OCA\\Athenaeum\\Controller\\ContributorController::destroy()",
+        "lib/Controller/InboxItemApiController.php:34 OCA\\Athenaeum\\Controller\\InboxItemApiController::index()",
+        "lib/Controller/InboxItemApiController.php:50 OCA\\Athenaeum\\Controller\\InboxItemApiController::findByUrl()",
+        "lib/Controller/InboxItemApiController.php:63 OCA\\Athenaeum\\Controller\\InboxItemApiController::show()",
+        "lib/Controller/InboxItemApiController.php:74 OCA\\Athenaeum\\Controller\\InboxItemApiController::create()",
+        "lib/Controller/InboxItemApiController.php:88 OCA\\Athenaeum\\Controller\\InboxItemApiController::update()",
+        "lib/Controller/InboxItemApiController.php:106 OCA\\Athenaeum\\Controller\\InboxItemApiController::destroy()",
+        "lib/Controller/InboxItemController.php:34 OCA\\Athenaeum\\Controller\\InboxItemController::index()",
+        "lib/Controller/InboxItemController.php:49 OCA\\Athenaeum\\Controller\\InboxItemController::show()",
+        "lib/Controller/InboxItemController.php:58 OCA\\Athenaeum\\Controller\\InboxItemController::getWithDetails()",
+        "lib/Controller/InboxItemController.php:67 OCA\\Athenaeum\\Controller\\InboxItemController::decideLater()",
+        "lib/Controller/InboxItemController.php:74 OCA\\Athenaeum\\Controller\\InboxItemController::hasEllipsis()",
+        "lib/Controller/InboxItemController.php:78 OCA\\Athenaeum\\Controller\\InboxItemController::cleanSafeLinks()",
+        "lib/Controller/InboxItemController.php:86 OCA\\Athenaeum\\Controller\\InboxItemController::getAlertData()",
+        "lib/Controller/InboxItemController.php:159 OCA\\Athenaeum\\Controller\\InboxItemController::getItems()",
+        "lib/Controller/InboxItemController.php:316 OCA\\Athenaeum\\Controller\\InboxItemController::create()",
+        "lib/Controller/InboxItemController.php:331 OCA\\Athenaeum\\Controller\\InboxItemController::update()",
+        "lib/Controller/InboxItemController.php:347 OCA\\Athenaeum\\Controller\\InboxItemController::destroy()",
+        "lib/Controller/ItemController.php:140 OCA\\Athenaeum\\Controller\\ItemController::createDetailed()",
+        "lib/Controller/ItemFieldValueApiController.php:34 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::index()",
+        "lib/Controller/ItemFieldValueApiController.php:43 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::findByFieldId()",
+        "lib/Controller/ItemFieldValueApiController.php:54 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::findByFieldName()",
+        "lib/Controller/ItemFieldValueApiController.php:65 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::show()",
+        "lib/Controller/ItemFieldValueApiController.php:76 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::create()",
+        "lib/Controller/ItemFieldValueApiController.php:87 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::update()",
+        "lib/Controller/ItemFieldValueApiController.php:101 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::setItemFieldValueFieldValue()",
+        "lib/Controller/ItemFieldValueApiController.php:114 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::destroy()"
+      ],
+      "lines": [
+        "31 public methods of controllers are reached by no route.",
+        "  lib/Controller/ContributorController.php:32 OCA\\Athenaeum\\Controller\\ContributorController::index()",
+        "  lib/Controller/ContributorController.php:39 OCA\\Athenaeum\\Controller\\ContributorController::show()",
+        "  lib/Controller/ContributorController.php:66 OCA\\Athenaeum\\Controller\\ContributorController::create()",
+        "  lib/Controller/ContributorController.php:74 OCA\\Athenaeum\\Controller\\ContributorController::update()",
+        "  lib/Controller/ContributorController.php:84 OCA\\Athenaeum\\Controller\\ContributorController::destroy()",
+        "  lib/Controller/InboxItemApiController.php:34 OCA\\Athenaeum\\Controller\\InboxItemApiController::index()",
+        "  lib/Controller/InboxItemApiController.php:50 OCA\\Athenaeum\\Controller\\InboxItemApiController::findByUrl()",
+        "  lib/Controller/InboxItemApiController.php:63 OCA\\Athenaeum\\Controller\\InboxItemApiController::show()",
+        "  lib/Controller/InboxItemApiController.php:74 OCA\\Athenaeum\\Controller\\InboxItemApiController::create()",
+        "  lib/Controller/InboxItemApiController.php:88 OCA\\Athenaeum\\Controller\\InboxItemApiController::update()",
+        "  lib/Controller/InboxItemApiController.php:106 OCA\\Athenaeum\\Controller\\InboxItemApiController::destroy()",
+        "  lib/Controller/InboxItemController.php:34 OCA\\Athenaeum\\Controller\\InboxItemController::index()",
+        "  lib/Controller/InboxItemController.php:49 OCA\\Athenaeum\\Controller\\InboxItemController::show()",
+        "  lib/Controller/InboxItemController.php:58 OCA\\Athenaeum\\Controller\\InboxItemController::getWithDetails()",
+        "  lib/Controller/InboxItemController.php:67 OCA\\Athenaeum\\Controller\\InboxItemController::decideLater()",
+        "  lib/Controller/InboxItemController.php:74 OCA\\Athenaeum\\Controller\\InboxItemController::hasEllipsis()",
+        "  lib/Controller/InboxItemController.php:78 OCA\\Athenaeum\\Controller\\InboxItemController::cleanSafeLinks()",
+        "  lib/Controller/InboxItemController.php:86 OCA\\Athenaeum\\Controller\\InboxItemController::getAlertData()",
+        "  lib/Controller/InboxItemController.php:159 OCA\\Athenaeum\\Controller\\InboxItemController::getItems()",
+        "  lib/Controller/InboxItemController.php:316 OCA\\Athenaeum\\Controller\\InboxItemController::create()",
+        "  lib/Controller/InboxItemController.php:331 OCA\\Athenaeum\\Controller\\InboxItemController::update()",
+        "  lib/Controller/InboxItemController.php:347 OCA\\Athenaeum\\Controller\\InboxItemController::destroy()",
+        "  lib/Controller/ItemController.php:140 OCA\\Athenaeum\\Controller\\ItemController::createDetailed()",
+        "  lib/Controller/ItemFieldValueApiController.php:34 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::index()",
+        "  lib/Controller/ItemFieldValueApiController.php:43 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::findByFieldId()",
+        "  lib/Controller/ItemFieldValueApiController.php:54 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::findByFieldName()",
+        "  lib/Controller/ItemFieldValueApiController.php:65 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::show()",
+        "  lib/Controller/ItemFieldValueApiController.php:76 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::create()",
+        "  lib/Controller/ItemFieldValueApiController.php:87 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::update()",
+        "  lib/Controller/ItemFieldValueApiController.php:101 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::setItemFieldValueFieldValue()",
+        "  lib/Controller/ItemFieldValueApiController.php:114 OCA\\Athenaeum\\Controller\\ItemFieldValueApiController::destroy()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 28
+        }
+      ]
+    }
+  ],
+  "endpoints": 59,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/",
+      "target": "OCA\\Athenaeum\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:85 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "OPTIONS",
+      "path": "/index.php/apps/athenaeum/api/0.1/{path}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::preflightedCors",
+      "openapi": [],
+      "source": "appinfo/routes.php:75 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/app_info/max_file_uploads",
+      "target": "OCA\\Athenaeum\\Controller\\AppInfoApiController::maxFileUploads",
+      "openapi": [],
+      "source": "appinfo/routes.php:93 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/app_info/user_init",
+      "target": "OCA\\Athenaeum\\Controller\\UserInfoApiController::userInit",
+      "openapi": [],
+      "source": "appinfo/routes.php:94 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributions",
+      "target": "OCA\\Athenaeum\\Controller\\ContributionApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributions",
+      "target": "OCA\\Athenaeum\\Controller\\ContributionApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributions/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributionApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributions/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributionApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributions/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributionApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributions/itemId/{itemId}/contributorId/{contributorId}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributionApiController::findByItemContributor",
+      "openapi": [],
+      "source": "appinfo/routes.php:71 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributors",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributors",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributors/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributors/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributors/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributors/firstName/{firstName}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorApiController::findByFullFirstName",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/contributors/firstName/{firstName}/lastName/{lastName}",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorApiController::findByFirstLastName",
+      "openapi": [],
+      "source": "appinfo/routes.php:67 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/items",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/api/0.1/items",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/athenaeum/api/0.1/items/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/items/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/athenaeum/api/0.1/items/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/items/{itemId}/setField/{fieldName}/{fieldValue}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::setItemFieldValue",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/api/0.1/items/createWithUrl",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::createWithUrl",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/items/url/{url}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemApiController::findByUrl",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/sources",
+      "target": "OCA\\Athenaeum\\Controller\\SourceApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/api/0.1/sources",
+      "target": "OCA\\Athenaeum\\Controller\\SourceApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/athenaeum/api/0.1/sources/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\SourceApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/sources/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\SourceApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/athenaeum/api/0.1/sources/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\SourceApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/api/0.1/sources/uid/{uid}",
+      "target": "OCA\\Athenaeum\\Controller\\SourceApiController::findByUid",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/contributors/search",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorController::freeSearch",
+      "openapi": [],
+      "source": "appinfo/routes.php:81 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/contributors/similar",
+      "target": "OCA\\Athenaeum\\Controller\\ContributorController::findSimilar",
+      "openapi": [],
+      "source": "appinfo/routes.php:78 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/inbox_items/extractFromEML",
+      "target": "OCA\\Athenaeum\\Controller\\InboxItemController::extractFromEML",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/inbox_items/toLibrary",
+      "target": "OCA\\Athenaeum\\Controller\\InboxItemController::toLibrary",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/item/attachFile",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::attachFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/item/attachFiles",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::attachFiles",
+      "openapi": [],
+      "source": "appinfo/routes.php:60 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/item/summary/{itemId}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::getSummary",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/items/{folder}",
+      "target": "OCA\\Athenaeum\\Controller\\PageController::items",
+      "openapi": [],
+      "source": "appinfo/routes.php:87 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/items/{folder}/{itemId}",
+      "target": "OCA\\Athenaeum\\Controller\\PageController::itemsDetails",
+      "openapi": [],
+      "source": "appinfo/routes.php:88 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/items/details/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::getWithDetails",
+      "openapi": [],
+      "source": "appinfo/routes.php:54 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/mod/items/folder",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::changeFolder",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/res/folders",
+      "target": "OCA\\Athenaeum\\Controller\\FolderController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/res/folders",
+      "target": "OCA\\Athenaeum\\Controller\\FolderController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/athenaeum/res/folders/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\FolderController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/res/folders/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\FolderController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/athenaeum/res/folders/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\FolderController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/res/items",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/res/items",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/athenaeum/res/items/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/res/items/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/athenaeum/res/items/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\ItemController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/res/sources",
+      "target": "OCA\\Athenaeum\\Controller\\SourceController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/athenaeum/res/sources",
+      "target": "OCA\\Athenaeum\\Controller\\SourceController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/athenaeum/res/sources/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\SourceController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/res/sources/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\SourceController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/athenaeum/res/sources/{id}",
+      "target": "OCA\\Athenaeum\\Controller\\SourceController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 resources",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/sources",
+      "target": "OCA\\Athenaeum\\Controller\\PageController::sources",
+      "openapi": [],
+      "source": "appinfo/routes.php:90 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/athenaeum/sources/{sourceId}",
+      "target": "OCA\\Athenaeum\\Controller\\PageController::sourcesDetails",
+      "openapi": [],
+      "source": "appinfo/routes.php:91 routes",
+      "kind": "route"
+    }
+  ]
+}

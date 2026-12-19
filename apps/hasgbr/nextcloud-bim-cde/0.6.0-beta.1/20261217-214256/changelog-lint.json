@@ -1,0 +1,47 @@
+{
+  "root": ".",
+  "app": {
+    "id": "bimcde",
+    "version": "0.6.0-beta.1"
+  },
+  "version": "0.6.0-beta.1",
+  "nightly": false,
+  "prerelease": true,
+  "section": "Unreleased",
+  "store": {
+    "languages": 97,
+    "asOf": "data/appstore.json of ncmake, read 2026-11-25"
+  },
+  "files": [
+    {
+      "name": "CHANGELOG.md",
+      "read": "en",
+      "utf8": true,
+      "bom": false,
+      "headed": true,
+      "body": "### Added\n- Matriz de permissões editável nas obras ISO ([ADR-011](docs/adr/ADR-011-permissoes-editaveis.md)): o administrador da obra muda, na aba **Permissões**, o nível de cada papel (sem acesso, leitura, leitura e escrita) em Gestão, Compartilhado, Publicado, Arquivado, Referência e no WIP das outras equipes. Fora de Gestão e Referência, um alerta exige confirmação expressa, também cobrada pelo servidor (`PUT /projects/{id}/permissions` com `confirmed=true`). Auditoria `project.permissions_changed`. Limites fixos: o administrador sempre escreve em Gestão e Referência, a equipe sempre escreve no próprio WIP e quem não é leitor sempre lê as áreas da obra.\n\n### Changed\n- A escrita de Gestão e Referência passou do grupo `bimcde-<id>-gestao` para grupos por papel (`bimcde-<id>-papel-admin`, `-papel-lead`…). O `repair` (e a reconciliação que roda ao atualizar o app) migra as obras existentes sem mudar o acesso de ninguém e remove o grupo antigo.\n\n- Plano B para a conta de serviço ocupada (pendência P.2, adendo ao ADR-009): na primeira ativação, se a conta `cde` já existe e é de outra pessoa (e o administrador não escolheu outro uid), o app cria, protege e passa a usar `cde-bim` (ou `cde-bim-2`…), sem tocar na existente, e avisa no terminal. A tela Administração › CDE BIM mostra a troca e permite **Usar \"cde\" no lugar**; para instalações anteriores, o botão **Criar outra conta de serviço**. Mesmo caminho no `occ bimcde:setup --alternative-account` / `--use-existing-account` e nas rotas `POST /setup/service-account/alternative` e `/existing`. Nenhuma troca depois que uma obra guarda arquivos na conta. Auditoria `setup.account_fallback` e `setup.account_reverted`.\n- Reconciliação ao reabilitar ou atualizar o app (pendência P.1, [ADR-010](docs/adr/ADR-010-reconciliacao.md)): novo passo `post-migration` registra a janela em que o app ficou desativado (`app.reenabled`; início pelo `disabled_at` gravado ao desativar ou pelo novo `HeartbeatJob`) e agenda `ReconcileJob`, que corrige as obras ISO como o `repair`, roda a verificação de integridade e, nas obras legadas, lista os arquivos alterados na janela (marcando os de fora das pastas das equipes; nada é desfeito). Resultado em `app.reconciled`, notificação aos administradores do Nextcloud e setup check até `occ bimcde:reconcile --ack`. Novo comando `occ bimcde:reconcile [obra] [--since] [--ack] [--json]`.\n\n### Fixed\n- Correções da revisão do roteiro de QA (`docs/qa-manual.md`, C5c, C5g, C7b, F13, P2b):\n  - o gestor consegue se adicionar como membro pela interface: botão **Adicionar a mim mesmo** e a própria conta no topo da busca (o autocompletar do núcleo do Nextcloud sempre a omite);\n  - trava do **último administrador**: encerrar a última participação `admin` ativa da obra é recusado na interface (botão desabilitado), na API (409) e no `occ bimcde:member:remove`; contas desativadas ou excluídas e grupos sem contas ativas não contam. O encerramento automático por conta ou grupo excluídos no Nextcloud continua passando;\n  - o **motivo** do encerramento de participação passou a ser obrigatório também na API (400 sem motivo) e no `occ bimcde:member:remove` (`--reason`).\n\n### Security\n- Ao ser desativado, o app grava `app.disabled` na auditoria global e uma mensagem crítica no log, porque com ele desligado a trava contra a exclusão da conta de serviço deixa de valer (não há como o app impedir; ver o guia do administrador, conta dona, e o runbook).\n\n### Documentation\n- `docs/api.md`: nova seção \"Autenticação\" explica que as rotas fora do OCS também aceitam senha de aplicativo com `OCS-APIRequest: true` (comportamento do núcleo, coerente com `docs/security.md`); `DELETE …/members/{memberId}` documenta motivo obrigatório e a trava do último administrador.\n- Guia do administrador (conta dona) e runbook: aviso em destaque de que, com o app desativado, a conta de serviço pode ser excluída e os arquivos das obras se perdem.\n\n### Security\n- Etapa 7.2 (`docs/security.md`, `docs/test-reports/7.2.md`, revisão N3 em `docs/research/review-7.2.md`): sem falhas altas ou médias. Corrigidos: a importação `.bcfzip` checava o arquivo antes do acesso (agora 403 primeiro); a leitura de XLSX recusa UTF-16/32 e codificações desconhecidas (a barreira de DOCTYPE não cobria UTF-16); arquivar um contêiner não registra mais a revisão errada se uma aprovação ocorre durante a cópia; as rotas de configuração inicial pedem a confirmação da senha do administrador; todas as rotas que alteram dados têm limite de taxa.\n- Novos testes automáticos: `RouteSecurityTest` (nenhuma rota pública, CORS ou sem CSRF fora da lista revisada; limites de taxa) e `CrossProjectAccessTest` (IDOR entre obras em todas as rotas, sem revelar se uma obra existe).\n\n### Added\n- Preparação para a App Store (etapa 7.5, [`docs/appstore.md`](docs/appstore.md)): `appinfo/info.xml` validado no esquema oficial e completado (`website`, `documentation`, três `screenshot`, descrição de status atualizada para beta); `SECURITY.md` (contato para falhas, exigido pela loja); `dev/tools/sign-package.sh` (assina o pacote com `occ integrity:sign-app`, valida o CN do certificado e a correspondência da chave; deve rodar na máquina de quem publica); guia de publicação com os passos de chave, certificado, registro e envio; o guia do administrador descreve o que sobra no servidor ao remover o app (nenhum dado é apagado, de propósito).\n\n### Documentation\n- Etapa 7.4 (`docs/test-reports/7.4.md`): `docs/api.md` ganhou as rotas de `/setup`; `docs/architecture.md` ganhou a instalação assistida e a fase 7; o `README` (pt e en) reflete o estado atual e aponta para guias, segurança, compatibilidade e runbook; capturas de tela das telas de revisão, histórico, checklist e arquivo nos guias do usuário (pt e en).\n\n### Added\n- Atualização e compatibilidade (etapa 7.3, `docs/compatibility.md`, `docs/test-reports/7.3.md`): `dev/tools/test-upgrade.sh` instala o pacote **publicado** de uma versão antiga, cria dados, troca pelo código atual, roda `occ upgrade` e confere obras, migrations, auditoria, integridade, API e apontamentos; o workflow **Upgrade** roda a matriz v0.2–v0.5 na `main`, em tags e sob demanda. `dev/setup-nextcloud.sh` e os workflows Integration e Upgrade aceitam `nc_version` (inclusive pré-lançamentos como `35.0.4rc2`). Plano para o Nextcloud 36 no mesmo documento.\n- Desempenho (etapa 7.1, `docs/test-reports/7.1.md`): `dev/tools/load-synthetic.sh` gera uma massa sintética reversível (50 obras, 5.000 contêineres, 10.000 apontamentos) para medir; `PerformanceTest` exige que as listas fiquem a menos de 500 ms acima do custo fixo da requisição. Medidos: listas em ~50 ms, sem regressão no PROPFIND, IFC de 194 MB reabre do cache em 5,1 s. Nenhum índice novo foi necessário.\n- Instalação assistida ([ADR-009](docs/adr/ADR-009-instalacao-assistida.md)): ao ativar o app, a conta de serviço `cde` é **criada e protegida automaticamente** se não existir (senha aleatória descartada, login bloqueado); uma conta que já existe nunca é alterada sozinha. Nova tela **Administração › CDE BIM** (conta de serviço, quem pode criar obras, retenção da lixeira e das versões), `occ bimcde:setup [--creators] [--retention] [--adopt-account]` e a configuração `auto_provision` para desligar a criação automática. Rotas `/api/v1/setup*` só para administradores do Nextcloud.\n- Aviso de configuração inicial: faixa amarela na página **CDE BIM** (só para administradores do Nextcloud, enquanto a conta de serviço ou a retenção precisam de atenção) com o link para Administração › CDE BIM, e os setup checks passam a apontar para essa tela.\n- `docs/qa-manual.md`: lista de QA manual detalhada (blocos A–N, 165 testes) para conferir o app instalado: instalação e atualização, conta dona, obras e permissões, revisão, pacotes, arquivo, entregas, auditoria e integridade, apontamentos e visualizador, notificações, idiomas e acessibilidade.",
+      "own": {
+        "headed": false,
+        "body": ""
+      }
+    }
+  ],
+  "findings": [
+    {
+      "level": "warn",
+      "id": "changelog-section",
+      "lines": [
+        "CHANGELOG.md has no section for 0.6.0-beta.1.",
+        "  A tagged pre-release is a release of its own: make changelog writes its section and make tag asks for it. The App Store shows it with the stable 0.6.0."
+      ]
+    },
+    {
+      "level": "info",
+      "id": "changelog-prerelease",
+      "lines": [
+        "The App Store shows no changelog on the page of 0.6.0-beta.1.",
+        "  For a version with a '-' it reads the Unreleased section, which holds 38 lines in CHANGELOG.md. The section of 0.6.0-beta.1 appears with the stable 0.6.0, below that release's own section."
+      ]
+    }
+  ]
+}

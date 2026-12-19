@@ -1,0 +1,174 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\LdapWriteSupport\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/LDAPUserManager.php:425 iconv() (iconv)"
+      ],
+      "lines": [
+        "The code uses a PHP extension that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether it is loaded, and appinfo/info.xml does not list it as <lib>: iconv.",
+        "  The server checks <lib> before it enables the app. Without <lib>iconv</lib> in <dependencies> the app is enabled anyway, and the first call into the extension fails at runtime.",
+        "  Where the app runs without it, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/LDAPUserManager.php:425 iconv() (iconv)"
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Command/GroupAdminsToLdap.php:34 OC\\SubAdmin",
+        "lib/LDAPConnect.php:64 OC\\ServerNotAvailableException",
+        "lib/LDAPUserManager.php:55 OC\\User\\Backend"
+      ],
+      "lines": [
+        "3 uses of the private API of the server in 3 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Command/GroupAdminsToLdap.php:34 OC\\SubAdmin",
+        "  lib/LDAPConnect.php:64 OC\\ServerNotAvailableException",
+        "  lib/LDAPUserManager.php:55 OC\\User\\Backend"
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/Command/GroupAdminsToLdap.php:148 ldap_mod_add() (ldap)",
+        "lib/Command/GroupAdminsToLdap.php:167 ldap_mod_del() (ldap)",
+        "lib/LDAPConnect.php:56 ldap_connect() (ldap)",
+        "lib/LDAPConnect.php:67 ldap_set_option() (ldap)",
+        "lib/LDAPConnect.php:85 ldap_bind() (ldap)",
+        "lib/LDAPConnect.php:152 ldap_read() (ldap)",
+        "lib/LDAPConnect.php:162 ldap_first_entry() (ldap)",
+        "lib/LDAPConnect.php:172 ldap_get_values() (ldap)",
+        "lib/LDAPGroupManager.php:63 ldap_add() (ldap)",
+        "lib/LDAPGroupManager.php:82 ldap_delete() (ldap)",
+        "lib/LDAPGroupManager.php:121 ldap_mod_add() (ldap)",
+        "lib/LDAPGroupManager.php:160 ldap_mod_del() (ldap)",
+        "lib/LDAPUserManager.php:89 ldap_mod_replace() (ldap)",
+        "lib/LDAPUserManager.php:130 ldap_mod_replace() (ldap)",
+        "lib/LDAPUserManager.php:149 ldap_mod_replace() (ldap)",
+        "lib/LDAPUserManager.php:197 ldap_add() (ldap)",
+        "lib/LDAPUserManager.php:212 ldap_error() (ldap)",
+        "lib/LDAPUserManager.php:212 ldap_errno() (ldap)",
+        "lib/LDAPUserManager.php:273 ldap_delete() (ldap)",
+        "lib/LDAPUserManager.php:288 ldap_errno() (ldap)",
+        "lib/LDAPUserManager.php:297 ldap_close() (ldap)",
+        "lib/LDAPUserManager.php:410 ldap_exop_passwd() (ldap)",
+        "lib/LDAPUserManager.php:417 ldap_error() (ldap)",
+        "lib/LDAPUserManager.php:425 iconv() (iconv)",
+        "lib/LDAPUserManager.php:430 ldap_mod_replace() (ldap)",
+        "lib/LDAPUserManager.php:436 ldap_error() (ldap)"
+      ],
+      "lines": [
+        "composer.json does not require 2 PHP extensions the code uses without asking first: ext-iconv, ext-ldap.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/Command/GroupAdminsToLdap.php:148 ldap_mod_add() (ldap)",
+        "  lib/Command/GroupAdminsToLdap.php:167 ldap_mod_del() (ldap)",
+        "  lib/LDAPConnect.php:56 ldap_connect() (ldap)",
+        "  lib/LDAPConnect.php:67 ldap_set_option() (ldap)",
+        "  lib/LDAPConnect.php:85 ldap_bind() (ldap)",
+        "  lib/LDAPConnect.php:152 ldap_read() (ldap)",
+        "  lib/LDAPConnect.php:162 ldap_first_entry() (ldap)",
+        "  lib/LDAPConnect.php:172 ldap_get_values() (ldap)",
+        "  lib/LDAPGroupManager.php:63 ldap_add() (ldap)",
+        "  lib/LDAPGroupManager.php:82 ldap_delete() (ldap)",
+        "  lib/LDAPGroupManager.php:121 ldap_mod_add() (ldap)",
+        "  lib/LDAPGroupManager.php:160 ldap_mod_del() (ldap)",
+        "  lib/LDAPUserManager.php:89 ldap_mod_replace() (ldap)",
+        "  lib/LDAPUserManager.php:130 ldap_mod_replace() (ldap)",
+        "  lib/LDAPUserManager.php:149 ldap_mod_replace() (ldap)",
+        "  lib/LDAPUserManager.php:197 ldap_add() (ldap)",
+        "  lib/LDAPUserManager.php:212 ldap_error() (ldap)",
+        "  lib/LDAPUserManager.php:212 ldap_errno() (ldap)",
+        "  lib/LDAPUserManager.php:273 ldap_delete() (ldap)",
+        "  lib/LDAPUserManager.php:288 ldap_errno() (ldap)",
+        "  lib/LDAPUserManager.php:297 ldap_close() (ldap)",
+        "  lib/LDAPUserManager.php:410 ldap_exop_passwd() (ldap)",
+        "  lib/LDAPUserManager.php:417 ldap_error() (ldap)",
+        "  lib/LDAPUserManager.php:425 iconv() (iconv)",
+        "  lib/LDAPUserManager.php:430 ldap_mod_replace() (ldap)",
+        "  lib/LDAPUserManager.php:436 ldap_error() (ldap)"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 23
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Service/Configuration.php:22 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Configuration.php:26 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Configuration.php:30 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Configuration.php:34 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Configuration.php:38 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Configuration.php:42 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Configuration.php:61 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/Configuration.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly"
+      ],
+      "lines": [
+        "8 uses in 1 file of the public API that is deprecated in Nextcloud 35. The text of the tag names the replacement where it has one.",
+        "  lib/Service/Configuration.php:22 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Configuration.php:26 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Configuration.php:30 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Configuration.php:34 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Configuration.php:38 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Configuration.php:42 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Configuration.php:61 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/Configuration.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/Configuration.php:22 getAppValue()",
+        "lib/Service/Configuration.php:26 getAppValue()",
+        "lib/Service/Configuration.php:30 getAppValue()",
+        "lib/Service/Configuration.php:34 getAppValue()",
+        "lib/Service/Configuration.php:38 getAppValue()",
+        "lib/Service/Configuration.php:42 getAppValue()",
+        "lib/Service/Configuration.php:61 getAppValue()",
+        "lib/Service/Configuration.php:66 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 8 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/Configuration.php:22 getAppValue()",
+        "  lib/Service/Configuration.php:26 getAppValue()",
+        "  lib/Service/Configuration.php:30 getAppValue()",
+        "  lib/Service/Configuration.php:34 getAppValue()",
+        "  lib/Service/Configuration.php:38 getAppValue()",
+        "  lib/Service/Configuration.php:42 getAppValue()",
+        "  lib/Service/Configuration.php:61 getAppValue()",
+        "  lib/Service/Configuration.php:66 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "endpoints": 0,
+  "endpointList": []
+}

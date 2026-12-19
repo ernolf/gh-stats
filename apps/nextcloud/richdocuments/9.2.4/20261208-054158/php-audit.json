@@ -1,0 +1,1025 @@
+{
+  "findings": [
+    {
+      "id": "vendor-shadows-server",
+      "level": "warn",
+      "places": [
+        "paragonie/constant_time_encoding v3.0.0, in 3rdparty/ of Nextcloud 32",
+        "phpseclib/phpseclib 3.0.46, in 3rdparty/ of Nextcloud 32",
+        "psr/event-dispatcher 1.0.0, in 3rdparty/ of Nextcloud 32",
+        "symfony/deprecation-contracts v3.6.0, in 3rdparty/ of Nextcloud 32"
+      ],
+      "lines": [
+        "vendor/ ships 4 packages that the server ships itself in a major of Nextcloud 32. Both copies define the same classes, and the autoloader that is asked first decides which version runs.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  paragonie/constant_time_encoding v3.0.0, in 3rdparty/ of Nextcloud 32",
+        "  phpseclib/phpseclib 3.0.46, in 3rdparty/ of Nextcloud 32",
+        "  psr/event-dispatcher 1.0.0, in 3rdparty/ of Nextcloud 32",
+        "  symfony/deprecation-contracts v3.6.0, in 3rdparty/ of Nextcloud 32"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:131 OC\\Files\\Filesystem",
+        "lib/AppInfo/Application.php:141 OC",
+        "lib/Command/ConvertToBigInt.php:22 OC\\DB\\Connection",
+        "lib/Command/ConvertToBigInt.php:42 OC\\DB\\SchemaWrapper",
+        "lib/Controller/DocumentController.php:354 OC\\User\\NoUserException",
+        "lib/Controller/TargetController.php:74 OC\\User\\NoUserException",
+        "lib/Controller/TemplatesController.php:115 OC\\Files\\Filesystem",
+        "lib/Controller/WopiController.php:420 OC_User",
+        "lib/Notification/Notifier.php:65 OC\\User\\NoUserException",
+        "lib/PermissionManager.php:42 OC_User",
+        "lib/Service/UserScopeService.php:49 OC_Util",
+        "lib/Storage/SecureViewWrapper.php:22 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ],
+      "lines": [
+        "12 uses of the private API of the server in 10 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/AppInfo/Application.php:131 OC\\Files\\Filesystem",
+        "  lib/AppInfo/Application.php:141 OC",
+        "  lib/Command/ConvertToBigInt.php:22 OC\\DB\\Connection",
+        "  lib/Command/ConvertToBigInt.php:42 OC\\DB\\SchemaWrapper",
+        "  lib/Controller/DocumentController.php:354 OC\\User\\NoUserException",
+        "  lib/Controller/TargetController.php:74 OC\\User\\NoUserException",
+        "  lib/Controller/TemplatesController.php:115 OC\\Files\\Filesystem",
+        "  lib/Controller/WopiController.php:420 OC_User",
+        "  lib/Notification/Notifier.php:65 OC\\User\\NoUserException",
+        "  lib/PermissionManager.php:42 OC_User",
+        "  lib/Service/UserScopeService.php:49 OC_Util",
+        "  lib/Storage/SecureViewWrapper.php:22 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "legacy-hook",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:77 OC_Filesystem::preSetup: the manual names no replacement event"
+      ],
+      "lines": [
+        "1 connection to a legacy hook of the server. A hook the server removed is never emitted, and the listener never runs; the typed events of OCP\\EventDispatcher replace the hooks.",
+        "OCP\\Util::connectHook() is deprecated since Nextcloud 21: use \\OCP\\EventDispatcher\\IEventDispatcher::addListener. ocp-deprecated leaves these calls to this finding.",
+        "  lib/AppInfo/Application.php:77 OC_Filesystem::preSetup: the manual names no replacement event"
+      ]
+    },
+    {
+      "id": "dav-without-preload",
+      "level": "warn",
+      "places": [
+        "lib/DAV/SecureViewPlugin.php:38 OCA\\Richdocuments\\DAV\\SecureViewPlugin"
+      ],
+      "lines": [
+        "1 DAV plugin listens to propFind and not to preloadCollection, which the server emits from Nextcloud 32 on before it reads the children of a collection. Without that listener a PROPFIND with Depth above 0 runs the queries of the plugin once per child.",
+        "  lib/DAV/SecureViewPlugin.php:38 OCA\\Richdocuments\\DAV\\SecureViewPlugin"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/richdocuments/remote  richdocuments.document.remote  appinfo/routes.php:13 routes",
+        "POST /index.php/apps/richdocuments/remote  richdocuments.document.remotepost  appinfo/routes.php:14 routes",
+        "POST /index.php/apps/richdocuments/ajax/extapp/data/{fileId}  richdocuments.document.extappgetdata  appinfo/routes.php:24 routes",
+        "POST /index.php/apps/richdocuments/ajax/personal.php  richdocuments.settings.setpersonalsettings  appinfo/routes.php:27 routes",
+        "POST /index.php/apps/richdocuments/ajax/admin.php  richdocuments.settings.setsettings  appinfo/routes.php:28 routes",
+        "GET /index.php/apps/richdocuments/ajax/settings.php  richdocuments.settings.getsettings  appinfo/routes.php:29 routes",
+        "POST /index.php/apps/richdocuments/wopi/settings/upload  richdocuments.wopi.uploadsettingsfile  lib/Controller/WopiController.php:512",
+        "GET /index.php/apps/richdocuments/wopi/template/{fileId}  richdocuments.wopi.gettemplate  lib/Controller/WopiController.php:1084"
+      ],
+      "lines": [
+        "Nothing in the app calls 8 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 56 files of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/richdocuments/remote  richdocuments.document.remote  appinfo/routes.php:13 routes",
+        "  POST /index.php/apps/richdocuments/remote  richdocuments.document.remotepost  appinfo/routes.php:14 routes",
+        "  POST /index.php/apps/richdocuments/ajax/extapp/data/{fileId}  richdocuments.document.extappgetdata  appinfo/routes.php:24 routes",
+        "  POST /index.php/apps/richdocuments/ajax/personal.php  richdocuments.settings.setpersonalsettings  appinfo/routes.php:27 routes",
+        "  POST /index.php/apps/richdocuments/ajax/admin.php  richdocuments.settings.setsettings  appinfo/routes.php:28 routes",
+        "  GET /index.php/apps/richdocuments/ajax/settings.php  richdocuments.settings.getsettings  appinfo/routes.php:29 routes",
+        "  POST /index.php/apps/richdocuments/wopi/settings/upload  richdocuments.wopi.uploadsettingsfile  lib/Controller/WopiController.php:512",
+        "  GET /index.php/apps/richdocuments/wopi/template/{fileId}  richdocuments.wopi.gettemplate  lib/Controller/WopiController.php:1084"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "psalm/phar, friendsofphp/php-cs-fixer, phpunit/phpunit are in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/AppConfig.php:88 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:96 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:110 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:119 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:126 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:152 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:156 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:160 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:164 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:168 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:172 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:181 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:190 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:201 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppConfig.php:210 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/DocumentAPIController.php:77 OCP\\Constants::PERMISSION_CREATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_CREATE instead",
+        "lib/Controller/DocumentController.php:252 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Controller/DocumentController.php:273 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Controller/DocumentController.php:471 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Controller/FederationController.php:47 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/OCSController.php:158 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Controller/OCSController.php:209 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Controller/TemplateFieldController.php:75 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Controller/WopiController.php:232 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/WopiController.php:237 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/WopiController.php:246 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/WopiController.php:247 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/WopiController.php:248 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/WopiController.php:1012 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Controller/WopiController.php:1118 OCP\\AppFramework\\QueryException: deprecated since Nextcloud 20; catch \\Psr\\Container\\ContainerExceptionInterface",
+        "lib/Listener/RegisterTemplateFileCreatorListener.php:48 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Middleware/WOPIMiddleware.php:167 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Middleware/WOPIMiddleware.php:188 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Migration/InstallDefaultFonts.php:25 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:175 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:187 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/PermissionManager.php:188 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/PermissionManager.php:195 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:198 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:201 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:205 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:217 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:226 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:230 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:234 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:240 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/PermissionManager.php:248 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/CapabilitiesService.php:103 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/CapabilitiesService.php:125 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DiscoveryService.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/FontService.php:107 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/InitialStateService.php:87 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/InitialStateService.php:107 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/InitialStateService.php:109 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/InitialStateService.php:122 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SlideDeckService.php:79 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:45 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:46 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:47 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:48 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:49 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:50 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:51 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:58 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:59 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/Admin.php:60 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/TemplateManager.php:126 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/TemplateManager.php:217 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/TemplateManager.php:420 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/TemplateManager.php:449 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/TokenManager.php:58 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/TokenManager.php:63 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/TokenManager.php:187 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead"
+      ],
+      "lines": [
+        "73 uses in 19 files of the public API that is deprecated in Nextcloud 32. The text of the tag names the replacement where it has one.",
+        "  lib/AppConfig.php:88 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:96 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:110 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:119 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:126 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:152 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:156 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:160 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:164 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:168 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:172 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:181 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:190 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:201 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppConfig.php:210 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/DocumentAPIController.php:77 OCP\\Constants::PERMISSION_CREATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_CREATE instead",
+        "  lib/Controller/DocumentController.php:252 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Controller/DocumentController.php:273 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Controller/DocumentController.php:471 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Controller/FederationController.php:47 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/OCSController.php:158 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Controller/OCSController.php:209 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Controller/TemplateFieldController.php:75 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Controller/WopiController.php:232 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/WopiController.php:237 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/WopiController.php:246 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/WopiController.php:247 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/WopiController.php:248 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/WopiController.php:1012 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Controller/WopiController.php:1118 OCP\\AppFramework\\QueryException: deprecated since Nextcloud 20; catch \\Psr\\Container\\ContainerExceptionInterface",
+        "  lib/Listener/RegisterTemplateFileCreatorListener.php:48 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Middleware/WOPIMiddleware.php:167 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Middleware/WOPIMiddleware.php:188 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Migration/InstallDefaultFonts.php:25 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:175 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:187 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/PermissionManager.php:188 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/PermissionManager.php:195 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:198 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:201 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:205 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:217 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:226 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:230 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:234 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:240 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/PermissionManager.php:248 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/CapabilitiesService.php:103 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/CapabilitiesService.php:125 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DiscoveryService.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/FontService.php:107 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/InitialStateService.php:87 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/InitialStateService.php:107 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/InitialStateService.php:109 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/InitialStateService.php:122 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SlideDeckService.php:79 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:45 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:46 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:47 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:48 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:49 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:50 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:51 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:58 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:59 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/Admin.php:60 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/TemplateManager.php:126 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/TemplateManager.php:217 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/TemplateManager.php:420 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/TemplateManager.php:449 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/TokenManager.php:58 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/TokenManager.php:63 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/TokenManager.php:187 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 70
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/Backgroundjobs/Cleanup.php OCA\\Richdocuments\\Backgroundjobs\\Cleanup",
+        "lib/Backgroundjobs/ObtainCapabilities.php OCA\\Richdocuments\\Backgroundjobs\\ObtainCapabilities"
+      ],
+      "lines": [
+        "2 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/Backgroundjobs/Cleanup.php OCA\\Richdocuments\\Backgroundjobs\\Cleanup",
+        "  lib/Backgroundjobs/ObtainCapabilities.php OCA\\Richdocuments\\Backgroundjobs\\ObtainCapabilities"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Backgroundjobs/Cleanup.php:30 time()",
+        "lib/Backgroundjobs/Cleanup.php:40 time()",
+        "lib/Controller/WopiController.php:280 new DateTime()",
+        "lib/Db/WopiMapper.php:181 time()",
+        "lib/Service/ProofKeyService.php:61 new DateTime()",
+        "lib/Service/ProofKeyService.php:64 new DateTimeImmutable()",
+        "lib/TemplateManager.php:525 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 7 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Backgroundjobs/Cleanup.php:30 time()",
+        "  lib/Backgroundjobs/Cleanup.php:40 time()",
+        "  lib/Controller/WopiController.php:280 new DateTime()",
+        "  lib/Db/WopiMapper.php:181 time()",
+        "  lib/Service/ProofKeyService.php:61 new DateTime()",
+        "  lib/Service/ProofKeyService.php:64 new DateTimeImmutable()",
+        "  lib/TemplateManager.php:525 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/AppConfig.php:88 getAppValue()",
+        "lib/AppConfig.php:96 getAppValue()",
+        "lib/AppConfig.php:110 setAppValue()",
+        "lib/AppConfig.php:152 getAppValue()",
+        "lib/AppConfig.php:156 getAppValue()",
+        "lib/AppConfig.php:160 getAppValue()",
+        "lib/AppConfig.php:164 getAppValue()",
+        "lib/AppConfig.php:168 getAppValue()",
+        "lib/AppConfig.php:172 getAppValue()",
+        "lib/AppConfig.php:181 getAppValue()",
+        "lib/AppConfig.php:190 getAppValue()",
+        "lib/AppConfig.php:201 getAppValue()",
+        "lib/AppConfig.php:210 getAppValue()",
+        "lib/AppConfig.php:252 getAppValueBool()",
+        "lib/AppInfo/Application.php:127 getValueString()",
+        "lib/Controller/FederationController.php:47 getAppValue()",
+        "lib/Controller/WopiController.php:232 getAppValue()",
+        "lib/Controller/WopiController.php:237 getAppValue()",
+        "lib/Controller/WopiController.php:246 getAppValue()",
+        "lib/Controller/WopiController.php:247 getAppValue()",
+        "lib/Controller/WopiController.php:248 getAppValue()",
+        "lib/Listener/RegisterTemplateFileCreatorListener.php:48 getAppValue()",
+        "lib/Middleware/WOPIMiddleware.php:167 getAppValue()",
+        "lib/Middleware/WOPIMiddleware.php:188 getAppValue()",
+        "lib/Migration/InstallDefaultFonts.php:25 getAppValue()",
+        "lib/PermissionManager.php:175 getAppValue()",
+        "lib/PermissionManager.php:195 getAppValue()",
+        "lib/PermissionManager.php:198 getAppValue()",
+        "lib/PermissionManager.php:201 getAppValue()",
+        "lib/PermissionManager.php:205 getAppValue()",
+        "lib/PermissionManager.php:217 getAppValue()",
+        "lib/PermissionManager.php:226 getAppValue()",
+        "lib/PermissionManager.php:230 getAppValue()",
+        "lib/PermissionManager.php:234 getAppValue()",
+        "lib/PermissionManager.php:240 getAppValue()",
+        "lib/PermissionManager.php:248 getAppValue()",
+        "lib/Service/CachedRequestService.php:95 getValueString()",
+        "lib/Service/CachedRequestService.php:120 getValueString()",
+        "lib/Service/CachedRequestService.php:134 getValueString()",
+        "lib/Service/CapabilitiesService.php:103 getAppValue()",
+        "lib/Service/CapabilitiesService.php:125 getAppValue()",
+        "lib/Service/DiscoveryService.php:66 getAppValue()",
+        "lib/Service/FontService.php:107 getAppValue()",
+        "lib/Service/InitialStateService.php:87 getAppValue()",
+        "lib/Service/InitialStateService.php:107 getAppValue()",
+        "lib/Service/InitialStateService.php:109 getAppValue()",
+        "lib/Service/InitialStateService.php:122 getAppValue()",
+        "lib/Service/RemoteOptionsService.php:24 getValueString()",
+        "lib/Service/SecureViewService.php:27 getValueString()",
+        "lib/Service/SlideDeckService.php:79 getAppValue()",
+        "lib/Settings/Admin.php:45 getAppValue()",
+        "lib/Settings/Admin.php:46 getAppValue()",
+        "lib/Settings/Admin.php:47 getAppValue()",
+        "lib/Settings/Admin.php:48 getAppValue()",
+        "lib/Settings/Admin.php:49 getAppValue()",
+        "lib/Settings/Admin.php:50 getAppValue()",
+        "lib/Settings/Admin.php:51 getAppValue()",
+        "lib/Settings/Admin.php:58 getAppValue()",
+        "lib/Settings/Admin.php:59 getAppValue()",
+        "lib/Settings/Admin.php:60 getAppValue()",
+        "lib/TemplateManager.php:126 getAppValue()",
+        "lib/TemplateManager.php:217 getAppValue()",
+        "lib/TemplateManager.php:420 getAppValue()",
+        "lib/TemplateManager.php:449 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 64 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/AppConfig.php:88 getAppValue()",
+        "  lib/AppConfig.php:96 getAppValue()",
+        "  lib/AppConfig.php:110 setAppValue()",
+        "  lib/AppConfig.php:152 getAppValue()",
+        "  lib/AppConfig.php:156 getAppValue()",
+        "  lib/AppConfig.php:160 getAppValue()",
+        "  lib/AppConfig.php:164 getAppValue()",
+        "  lib/AppConfig.php:168 getAppValue()",
+        "  lib/AppConfig.php:172 getAppValue()",
+        "  lib/AppConfig.php:181 getAppValue()",
+        "  lib/AppConfig.php:190 getAppValue()",
+        "  lib/AppConfig.php:201 getAppValue()",
+        "  lib/AppConfig.php:210 getAppValue()",
+        "  lib/AppConfig.php:252 getAppValueBool()",
+        "  lib/AppInfo/Application.php:127 getValueString()",
+        "  lib/Controller/FederationController.php:47 getAppValue()",
+        "  lib/Controller/WopiController.php:232 getAppValue()",
+        "  lib/Controller/WopiController.php:237 getAppValue()",
+        "  lib/Controller/WopiController.php:246 getAppValue()",
+        "  lib/Controller/WopiController.php:247 getAppValue()",
+        "  lib/Controller/WopiController.php:248 getAppValue()",
+        "  lib/Listener/RegisterTemplateFileCreatorListener.php:48 getAppValue()",
+        "  lib/Middleware/WOPIMiddleware.php:167 getAppValue()",
+        "  lib/Middleware/WOPIMiddleware.php:188 getAppValue()",
+        "  lib/Migration/InstallDefaultFonts.php:25 getAppValue()",
+        "  lib/PermissionManager.php:175 getAppValue()",
+        "  lib/PermissionManager.php:195 getAppValue()",
+        "  lib/PermissionManager.php:198 getAppValue()",
+        "  lib/PermissionManager.php:201 getAppValue()",
+        "  lib/PermissionManager.php:205 getAppValue()",
+        "  lib/PermissionManager.php:217 getAppValue()",
+        "  lib/PermissionManager.php:226 getAppValue()",
+        "  lib/PermissionManager.php:230 getAppValue()",
+        "  lib/PermissionManager.php:234 getAppValue()",
+        "  lib/PermissionManager.php:240 getAppValue()",
+        "  lib/PermissionManager.php:248 getAppValue()",
+        "  lib/Service/CachedRequestService.php:95 getValueString()",
+        "  lib/Service/CachedRequestService.php:120 getValueString()",
+        "  lib/Service/CachedRequestService.php:134 getValueString()",
+        "  lib/Service/CapabilitiesService.php:103 getAppValue()",
+        "  lib/Service/CapabilitiesService.php:125 getAppValue()",
+        "  lib/Service/DiscoveryService.php:66 getAppValue()",
+        "  lib/Service/FontService.php:107 getAppValue()",
+        "  lib/Service/InitialStateService.php:87 getAppValue()",
+        "  lib/Service/InitialStateService.php:107 getAppValue()",
+        "  lib/Service/InitialStateService.php:109 getAppValue()",
+        "  lib/Service/InitialStateService.php:122 getAppValue()",
+        "  lib/Service/RemoteOptionsService.php:24 getValueString()",
+        "  lib/Service/SecureViewService.php:27 getValueString()",
+        "  lib/Service/SlideDeckService.php:79 getAppValue()",
+        "  lib/Settings/Admin.php:45 getAppValue()",
+        "  lib/Settings/Admin.php:46 getAppValue()",
+        "  lib/Settings/Admin.php:47 getAppValue()",
+        "  lib/Settings/Admin.php:48 getAppValue()",
+        "  lib/Settings/Admin.php:49 getAppValue()",
+        "  lib/Settings/Admin.php:50 getAppValue()",
+        "  lib/Settings/Admin.php:51 getAppValue()",
+        "  lib/Settings/Admin.php:58 getAppValue()",
+        "  lib/Settings/Admin.php:59 getAppValue()",
+        "  lib/Settings/Admin.php:60 getAppValue()",
+        "  lib/TemplateManager.php:126 getAppValue()",
+        "  lib/TemplateManager.php:217 getAppValue()",
+        "  lib/TemplateManager.php:420 getAppValue()",
+        "  lib/TemplateManager.php:449 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 61
+        }
+      ]
+    },
+    {
+      "id": "ocs-unreferenced",
+      "level": "info",
+      "places": [
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/file  ocs.richdocuments.documentapi.create  appinfo/routes.php:66 ocs",
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/document  ocs.richdocuments.ocs.createdirect  appinfo/routes.php:70 ocs",
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/share  ocs.richdocuments.ocs.createpublic  appinfo/routes.php:71 ocs",
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/direct/share/initiator  ocs.richdocuments.ocs.createpublicfrominitiator  appinfo/routes.php:72 ocs",
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/templates/new  ocs.richdocuments.ocs.createfromtemplate  appinfo/routes.php:73 ocs",
+        "GET /ocs/v2.php/apps/richdocuments/api/v1/templates/{type}  ocs.richdocuments.ocs.gettemplates  appinfo/routes.php:74 ocs",
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/wopi/guestname  ocs.richdocuments.ocs.updateguestname  appinfo/routes.php:76 ocs",
+        "GET /ocs/v2.php/apps/richdocuments/api/v1/federation  ocs.richdocuments.federation.index  appinfo/routes.php:78 ocs",
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/federation  ocs.richdocuments.federation.remotewopitoken  appinfo/routes.php:79 ocs",
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/federation/user  ocs.richdocuments.federation.initiatoruser  appinfo/routes.php:80 ocs",
+        "GET /ocs/v2.php/apps/richdocuments/api/v1/template/fields/extract/{fileId}  ocs.richdocuments.templatefield.extractfields  appinfo/routes.php:85 ocs",
+        "POST /ocs/v2.php/apps/richdocuments/api/v1/template/fields/fill/{fileId}  ocs.richdocuments.templatefield.fillfields  appinfo/routes.php:86 ocs"
+      ],
+      "lines": [
+        "Nothing in the app calls 12 OCS routes. OCS is there for clients outside the app, so this is no defect in itself.",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/file  ocs.richdocuments.documentapi.create  appinfo/routes.php:66 ocs",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/document  ocs.richdocuments.ocs.createdirect  appinfo/routes.php:70 ocs",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/share  ocs.richdocuments.ocs.createpublic  appinfo/routes.php:71 ocs",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/direct/share/initiator  ocs.richdocuments.ocs.createpublicfrominitiator  appinfo/routes.php:72 ocs",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/templates/new  ocs.richdocuments.ocs.createfromtemplate  appinfo/routes.php:73 ocs",
+        "  GET /ocs/v2.php/apps/richdocuments/api/v1/templates/{type}  ocs.richdocuments.ocs.gettemplates  appinfo/routes.php:74 ocs",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/wopi/guestname  ocs.richdocuments.ocs.updateguestname  appinfo/routes.php:76 ocs",
+        "  GET /ocs/v2.php/apps/richdocuments/api/v1/federation  ocs.richdocuments.federation.index  appinfo/routes.php:78 ocs",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/federation  ocs.richdocuments.federation.remotewopitoken  appinfo/routes.php:79 ocs",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/federation/user  ocs.richdocuments.federation.initiatoruser  appinfo/routes.php:80 ocs",
+        "  GET /ocs/v2.php/apps/richdocuments/api/v1/template/fields/extract/{fileId}  ocs.richdocuments.templatefield.extractfields  appinfo/routes.php:85 ocs",
+        "  POST /ocs/v2.php/apps/richdocuments/api/v1/template/fields/fill/{fileId}  ocs.richdocuments.templatefield.fillfields  appinfo/routes.php:86 ocs"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "controller-method-unrouted",
+      "level": "info",
+      "places": [
+        "lib/Controller/DirectViewController.php:136 OCA\\Richdocuments\\Controller\\DirectViewController::showPublicShare()"
+      ],
+      "lines": [
+        "1 public method of a controller is reached by no route.",
+        "  lib/Controller/DirectViewController.php:136 OCA\\Richdocuments\\Controller\\DirectViewController::showPublicShare()"
+      ]
+    },
+    {
+      "id": "openapi-missing",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "The app has 16 OCS routes and no openapi.json. Clients of OCS are generated from such a specification, and nothing else tells them what these routes take and return."
+      ]
+    }
+  ],
+  "endpoints": 57,
+  "endpointList": [
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/ajax/admin.php",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::setSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/ajax/extapp/data/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::extAppGetData",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/ajax/personal.php",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::setPersonalSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/ajax/settings.php",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::getSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/assets",
+      "target": "OCA\\Richdocuments\\Controller\\AssetsController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/assets/{token}",
+      "target": "OCA\\Richdocuments\\Controller\\AssetsController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/assets/tasks",
+      "target": "OCA\\Richdocuments\\Controller\\AssetsController::createFromTask",
+      "openapi": [],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/autosetup",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::setupCode",
+      "openapi": [],
+      "source": "lib/Controller/SettingsController.php:564",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/direct/{token}",
+      "target": "OCA\\Richdocuments\\Controller\\DirectViewController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/editonline",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::editOnline",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/editonline/{fileId}/{target}",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::editOnlineTarget",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/heartbeat",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::heartbeat",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/index",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/indexTemplate",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::createFromTemplate",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/public",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::publicPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/remote",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::remote",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/remote",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::remotePost",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/settings/{type}/{token}/{category}/{name}",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::getSettingsFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/settings/check",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::checkSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/settings/demo",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::demoServers",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/settings/fonts",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::getFontNames",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/settings/fonts",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::uploadFontFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/settings/fonts.json",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::getJsonFontList",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/richdocuments/settings/fonts/{name}",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::deleteFontFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/settings/fonts/{name}",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::getFontFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/settings/fonts/{name}/overview",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::getFontFileOverview",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/settings/generateToken/{type}",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::generateIframeToken",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/settings/watermark",
+      "target": "OCA\\Richdocuments\\Controller\\SettingsController::updateWatermarkSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/template",
+      "target": "OCA\\Richdocuments\\Controller\\TemplatesController::add",
+      "openapi": [],
+      "source": "appinfo/routes.php:61 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/richdocuments/template/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\TemplatesController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:62 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/template/preview/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\TemplatesController::getPreview",
+      "openapi": [],
+      "source": "appinfo/routes.php:60 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/token",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentController::token",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/wopi/files/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\WopiController::checkFileInfo",
+      "openapi": [],
+      "source": "lib/Controller/WopiController.php:121",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/wopi/files/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\WopiController::postFile",
+      "openapi": [],
+      "source": "lib/Controller/WopiController.php:723",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/wopi/files/{fileId}/contents",
+      "target": "OCA\\Richdocuments\\Controller\\WopiController::getFile",
+      "openapi": [],
+      "source": "lib/Controller/WopiController.php:379",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/wopi/files/{fileId}/contents",
+      "target": "OCA\\Richdocuments\\Controller\\WopiController::putFile",
+      "openapi": [],
+      "source": "lib/Controller/WopiController.php:594",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/richdocuments/wopi/settings",
+      "target": "OCA\\Richdocuments\\Controller\\WopiController::deleteSettingsFile",
+      "openapi": [],
+      "source": "lib/Controller/WopiController.php:553",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/wopi/settings",
+      "target": "OCA\\Richdocuments\\Controller\\WopiController::getSettings",
+      "openapi": [],
+      "source": "lib/Controller/WopiController.php:487",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/richdocuments/wopi/settings/upload",
+      "target": "OCA\\Richdocuments\\Controller\\WopiController::uploadSettingsFile",
+      "openapi": [],
+      "source": "lib/Controller/WopiController.php:512",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/richdocuments/wopi/template/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\WopiController::getTemplate",
+      "openapi": [],
+      "source": "lib/Controller/WopiController.php:1084",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/direct/share/initiator",
+      "target": "OCA\\Richdocuments\\Controller\\OCSController::createPublicFromInitiator",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:72 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/document",
+      "target": "OCA\\Richdocuments\\Controller\\OCSController::createDirect",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:70 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/federation",
+      "target": "OCA\\Richdocuments\\Controller\\FederationController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:78 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/federation",
+      "target": "OCA\\Richdocuments\\Controller\\FederationController::remoteWopiToken",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:79 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/federation/user",
+      "target": "OCA\\Richdocuments\\Controller\\FederationController::initiatorUser",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:80 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/file",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentAPIController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:66 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/local",
+      "target": "OCA\\Richdocuments\\Controller\\DocumentAPIController::openLocal",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:67 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/mention/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\MentionController::mention",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:88 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/share",
+      "target": "OCA\\Richdocuments\\Controller\\OCSController::createPublic",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:71 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/targets",
+      "target": "OCA\\Richdocuments\\Controller\\TargetController::getTargets",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:82 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/targets/preview",
+      "target": "OCA\\Richdocuments\\Controller\\TargetController::getPreview",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:83 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/template/fields/extract/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\TemplateFieldController::extractFields",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:85 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/template/fields/fill/{fileId}",
+      "target": "OCA\\Richdocuments\\Controller\\TemplateFieldController::fillFields",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:86 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/templates/{type}",
+      "target": "OCA\\Richdocuments\\Controller\\OCSController::getTemplates",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:74 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/templates/new",
+      "target": "OCA\\Richdocuments\\Controller\\OCSController::createFromTemplate",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:73 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/richdocuments/api/v1/wopi/guestname",
+      "target": "OCA\\Richdocuments\\Controller\\OCSController::updateGuestName",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:76 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\Richdocuments\\Capabilities",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:80",
+      "kind": "capability"
+    }
+  ]
+}
