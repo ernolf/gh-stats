@@ -68,7 +68,7 @@ The copy of external sources every workflow but the sampler reads, so the App St
 | Asset | Written by | Content |
 |---|---|---|
 | `apps.json`, `appapi_apps.json`, `categories.json`, each with `.etag` | sampler | App Store catalogue as fetched |
-| `platforms.json` | sampler (`gh-nc-platforms`) | ETags of the platform lists, majors per release |
+| `platforms.json` | sampler (`gh-nc-platforms`) | ETag or sha256 of each platform list, majors per release |
 | `shipped.json` | catalogue (`gh-nc-shipped`) | apps per server release, with `build` = server commit |
 | `sources.json` | catalogue (`gh-nc-sources`) | repository and tag of non-asset releases, development repositories, forge types |
 | `unlisted.json` | unlisted (`gh-nc-unlisted`) | apps outside App Store and server |

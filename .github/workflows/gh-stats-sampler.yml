@@ -12,9 +12,9 @@
 #               categories.json, the names of the App Store categories, which
 #               only the site reads; gh-stats-catalogue.yml keeps sources.json
 #               there, from which the repositories the apps are developed in
-#               are sampled as well, and shipped.json, the server releases;
-#               platforms.json, what gh-nc-platforms read from the platform
-#               lists
+#               are sampled as well, and shipped.json, the server releases,
+#               from which gh-nc-platforms takes versions whose platform lists
+#               it reads; platforms.json, what it read from those lists
 #   sampler-db  downloads.sqlite.zst, the sampler database, and tools.json,
 #               the versions of the tools the last run sampled with, which
 #               the site lists under "Built with"
@@ -32,13 +32,15 @@
 # range, PHP range and stability, only the highest version. After the fetch
 # gh-nc-platforms adds the others from the platform lists of the App Store, each
 # marked with "platformOnly", so the asset apps.json holds them as well, while
-# apps.json.etag stays the ETag of the answer of the App Store. The catalogue and
-# the lists come from the mirror of the App Store API the Actions variable
-# APPSTORE_API_URL names, a list only when the manifest of the mirror gives it
-# another sha256. Without the variable the catalogue comes from
-# apps.nextcloud.com, and no list is read. A file is kept again only when its
-# content changed, since GitHub Pages answers with another ETag on each of its
-# hosts.
+# apps.json.etag stays the ETag of the answer of APPSTORE_API_URL. The catalogue
+# and the lists come from the App Store API the Actions variable
+# APPSTORE_API_URL names, apps.nextcloud.com without it, or a mirror of it. The
+# Actions variable CONDITIONAL_REQUEST_CHECK names how a changed list
+# is told: header asks for each list with If-None-Match, of apps.nextcloud.com
+# PLATFORM_APPSTORE_READS lists per run, in turn; manifest reads a list only
+# when the manifest of the mirror gives it another sha256. A file is kept again
+# only when its content changed, since GitHub Pages answers with another ETag on
+# each of its hosts.
 #
 # The sampler runs with SAMPLER_TOKEN, a personal access token without scopes:
 # GITHUB_TOKEN is limited to 1,000 requests per hour and repository, which does
@@ -92,6 +94,14 @@ env:
   # categories.json and platform/<version>/apps.json lie, with its manifest.json
   # above appstore/api/v1; without it https://apps.nextcloud.com/api/v1.
   APPSTORE_API_URL: ${{ vars.APPSTORE_API_URL }}
+  # How gh-nc-platforms tells a changed platform list: header, with
+  # If-None-Match, which every App Store API answers, or manifest, with the
+  # sha256 in the manifest.json of a mirror; without it header.
+  CONDITIONAL_REQUEST_CHECK: ${{ vars.CONDITIONAL_REQUEST_CHECK }}
+  # For header: the lists a run asks apps.nextcloud.com for, without it 1, and
+  # the seconds between two runs, by which they take turns, without it 1800.
+  PLATFORM_APPSTORE_READS: ${{ vars.PLATFORM_APPSTORE_READS }}
+  PLATFORM_RUN_INTERVAL: ${{ vars.PLATFORM_RUN_INTERVAL }}
 
 jobs:
   sample:
@@ -138,6 +148,11 @@ jobs:
           # What the run before read from the platform lists.
           gh release download "$CATALOGUE_TAG" -p platforms.json -D "$STATE/catalogue" \
             || echo "::warning::No platform lists read yet, reading every list in full"
+          # The server releases, from which header takes the versions whose
+          # lists it reads beside those the App Store knows.
+          [ "$CONDITIONAL_REQUEST_CHECK" = manifest ] \
+            || gh release download "$CATALOGUE_TAG" -p shipped.json -D "$STATE/catalogue" \
+            || echo "::warning::No server releases, only the versions the App Store knows are read"
           # The catalogue as the run before left it: gh-nc-platforms takes the
           # releases it added from this copy, since a changed apps.json replaces
           # the file.
