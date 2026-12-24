@@ -12,7 +12,7 @@ Every tool is a Bash script, installed by `make install` into `/usr/local/bin/` 
 | Tool | Does | Reads | Writes | Run by |
 |---|---|---|---|---|
 | `gh-nc-appstore-targets` | fetches the App Store catalogue from `APPSTORE_API_URL` (the only network reader of it) and builds the target list of the sampler | `apps.json`, `appapi_apps.json` (`APPSTORE_SOURCE` = `download`, `appdata` or `ebtb`), `sources.json` | a `targets.d/*.json` drop-in, the cached catalogue with `.etag` | sampler fetches; catalogue, measure, request evaluate the cached copy |
-| `gh-nc-platforms` | adds the releases only the platform lists name, marked `"platformOnly": true` | the catalogue, the platform lists and `manifest.json` of the mirror `APPSTORE_API_URL` names | the catalogue file, `platforms.json` | sampler |
+| `gh-nc-platforms` | adds the releases only the platform lists name, marked `"platformOnly": true` | the catalogue, the platform lists of `APPSTORE_API_URL`, changed ones told by `CONDITIONAL_REQUEST_CHECK`: `header` (If-None-Match; versions from `platforms.json` and `shipped.json`) or `manifest` (sha256 in `manifest.json` of a mirror) | the catalogue file, `platforms.json` | sampler |
 | `gh-release-sampler` | samples download counters, stars, forks and watchers | targets, the database | the database (change-only) | sampler |
 | `gh-stats-db` | restores and stores the sampler database as a release asset | releases `sampler-db`, `sampler-db-backup` | the same, with verification | sampler, site, request |
 | `gh-stats-prune` | thins the database to one value per series and hour, day or week | the database | a pruned copy or the database in place | by hand, under the lock of the sampler |
