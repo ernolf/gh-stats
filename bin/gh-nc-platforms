@@ -11,18 +11,16 @@
 # catalogue file, marked with "platformOnly": true, so every reader of the
 # catalogue finds it where it finds the others.
 #
-# The lists of the end-of-life majors come from a mirror, when one is set: the
-# one tools/update_appstore_platforms of ebtb keeps, one list per major at its
-# last release, as LATEST_EOL in modules/nc/versions of ebtb names them. A
-# mirror answers a conditional request without a limit, so every run asks it
-# for each of its lists and reads only the changed ones. The lists of the other
-# majors, the newest release of each major shipped.json holds above them and
-# master, come from the App Store, which limits these requests: a run asks for
-# PLATFORM_APPSTORE_READS of them, in turn by the time of the run, so no state
-# decides which. Without a mirror the end-of-life majors take their turn there
-# as well.
+# The lists come from a mirror of the App Store API, which APPSTORE_API_URL
+# names, and which answers without the limit of apps.nextcloud.com. Its
+# manifest.json names for each major the version whose list it holds and for
+# each file its sha256, so a run reads only the lists whose sha256 differs from
+# that of the list it read before. GitHub Pages answers with another ETag on
+# each of its hosts, so a conditional request would read unchanged lists again.
+# Without a manifest no list is read, and the catalogue keeps the releases the
+# lists named before.
 #
-# A list is not kept. platforms.json keeps, beside the catalogue, the ETag of
+# A list is not kept. platforms.json keeps, beside the catalogue, the sha256 of
 # each list and for every release the majors whose lists name it. The release
 # itself is kept in the catalogue file, and in the copy of that file the run
 # before left, since gh-nc-appstore-targets replaces the catalogue file with
@@ -51,22 +49,19 @@ APPSTORE_CACHE="${APPSTORE_CACHE:-/var/lib/gh-stats/apps.json}"
 PLATFORMS_FILE="${PLATFORMS_FILE:-$(dirname "$APPSTORE_CACHE")/platforms.json}"
 # The catalogue file as the run before left it.
 PLATFORMS_PREVIOUS="${PLATFORMS_PREVIOUS:-${APPSTORE_CACHE}.before}"
-SHIPPED_FILE="${SHIPPED_FILE:-$(dirname "$APPSTORE_CACHE")/shipped.json}"
 
-APPSTORE_URL="${APPSTORE_URL:-https://apps.nextcloud.com/api/v1/apps.json}"
+# The App Store API, or a mirror of it, under which apps.json lies.
+APPSTORE_API_URL="${APPSTORE_API_URL:-https://apps.nextcloud.com/api/v1}"
+APPSTORE_API_URL="${APPSTORE_API_URL%/}"
+APPSTORE_URL="${APPSTORE_URL:-${APPSTORE_API_URL}/apps.json}"
 # <PLATFORM_URL>/<version>/apps.json is the list of one server version.
 PLATFORM_URL="${PLATFORM_URL:-${APPSTORE_URL%/*}/platform}"
-# The base URL of a mirror that serves the lists of the end-of-life majors
-# under the same path; empty for none.
-PLATFORM_MIRROR="${PLATFORM_MIRROR:-}"
-# The file whose LATEST_EOL array names the versions the mirror holds.
-GITHUB_RAW_URL="${GITHUB_RAW_URL:-https://raw.githubusercontent.com}"
-PLATFORM_VERSIONS_URL="${PLATFORM_VERSIONS_URL:-${GITHUB_RAW_URL}/ernolf/ebtb/main/modules/nc/versions}"
-# How many lists a run asks the App Store for, which allows 10 such requests
-# in 10 minutes and blocks the address for an hour beyond them.
-PLATFORM_APPSTORE_READS="${PLATFORM_APPSTORE_READS:-1}"
-# The seconds between two runs, by which the lists of the App Store take turns.
-PLATFORM_RUN_INTERVAL="${PLATFORM_RUN_INTERVAL:-1800}"
+# The manifest of the mirror, which keeps it at its root, above
+# appstore/api/v1, and names each file by its path from there.
+case "$APPSTORE_API_URL" in
+	*/appstore/api/v1) APPSTORE_MANIFEST_URL="${APPSTORE_MANIFEST_URL:-${APPSTORE_API_URL%/appstore/api/v1}/manifest.json}" ;;
+	*) APPSTORE_MANIFEST_URL="${APPSTORE_MANIFEST_URL:-}" ;;
+esac
 # How often a request that fails transiently is repeated, and the seconds one
 # may take.
 RETRIES=3
@@ -89,14 +84,14 @@ catalogue file APPSTORE_CACHE, each marked with "platformOnly": true, and
 keeps PLATFORMS_FILE beside it:
 
   {
-    "eol": ["11.0.8", ..., "32.0.15"],
-    "lists": {"32": {"version": "32.0.15", "source": "mirror", "etag": "..."}, ...},
+    "lists": {"32": {"version": "32.0.15", "sha256": "..."}, ...},
     "releases": {"<app id> <version> <nightly>": ["31", "32"], ...}
   }
 
-eol are the versions the mirror holds, kept for a run that cannot read them,
-lists the list read for each major with the ETag of its answer, and releases
-the majors whose lists name each release.
+lists holds the list read for each major with the sha256 of what was read,
+and releases the majors whose lists name each release. The majors and their
+versions come from the manifest of the mirror, and a list is read only when
+the manifest gives it another sha256.
 
 Run it after gh-nc-appstore-targets fetched the catalogue, and derive the
 targets from the result with APPSTORE_SOURCE=appdata. PLATFORMS_PREVIOUS is the
@@ -105,19 +100,15 @@ result, so a host keeps it by itself, and a runner that keeps nothing copies
 the restored catalogue file there before the fetch.
 
 Settings, from the environment or gh-stats.env:
-  APPSTORE_CACHE           the catalogue file (default: /var/lib/gh-stats/apps.json)
-  PLATFORMS_FILE           (default: platforms.json beside the catalogue file)
-  PLATFORMS_PREVIOUS       (default: <APPSTORE_CACHE>.before)
-  SHIPPED_FILE             the shipped.json of gh-nc-shipped, for the majors
-                           that are not end of life (default: beside the
-                           catalogue file)
-  PLATFORM_MIRROR          base URL of a mirror of the lists of the end-of-life
-                           majors, <base>/<version>/apps.json (default: none)
-  PLATFORM_VERSIONS_URL    the file whose LATEST_EOL names the versions of the
-                           mirror (default: modules/nc/versions of ernolf/ebtb)
-  PLATFORM_URL             (default: https://apps.nextcloud.com/api/v1/platform)
-  PLATFORM_APPSTORE_READS  lists a run asks the App Store for (default: 1)
-  PLATFORM_RUN_INTERVAL    seconds between two runs (default: 1800)
+  APPSTORE_CACHE         the catalogue file (default: /var/lib/gh-stats/apps.json)
+  PLATFORMS_FILE         (default: platforms.json beside the catalogue file)
+  PLATFORMS_PREVIOUS     (default: <APPSTORE_CACHE>.before)
+  APPSTORE_API_URL       the mirror of the App Store API
+                         (default: https://apps.nextcloud.com/api/v1, which
+                         has no manifest, so no list is read)
+  PLATFORM_URL           (default: <APPSTORE_API_URL>/platform)
+  APPSTORE_MANIFEST_URL  (default: manifest.json above appstore/api/v1 when
+                         APPSTORE_API_URL ends with it, else none)
 EOF
 }
 
@@ -127,22 +118,22 @@ case "${1:-}" in
 	*) usage >&2; exit 2 ;;
 esac
 
-[[ "$PLATFORM_APPSTORE_READS" =~ ^[0-9]+$ ]] || die "PLATFORM_APPSTORE_READS is $PLATFORM_APPSTORE_READS, it takes a number"
-[[ "$PLATFORM_RUN_INTERVAL" =~ ^[1-9][0-9]*$ ]] || die "PLATFORM_RUN_INTERVAL is $PLATFORM_RUN_INTERVAL, it takes a number of seconds"
 [ -r "$APPSTORE_CACHE" ] || die "no catalogue at $APPSTORE_CACHE"
-PLATFORM_MIRROR="${PLATFORM_MIRROR%/}"
+PLATFORM_URL="${PLATFORM_URL%/}"
+# The host of the lists, in the messages.
+from="${PLATFORM_URL#*://}"
+from="${from%%/*}"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# One request, conditional with an ETag, repeated while the connection fails
-# or the server answers with an error of its own. Prints the HTTP code.
+# One request, repeated while the connection fails or the server answers with
+# an error of its own. Prints the HTTP code.
 request() {
-	local url="$1" etag="$2" body="$3" headers="$4" i="" code="" args=()
+	local url="$1" body="$2" i="" code=""
 	for ((i = 1; ; i++)); do
-		args=(-sSL --compressed --max-time "$REQUEST_TIMEOUT" -A "gh-nc-platforms" -D "$headers" -o "$body")
-		[ -z "$etag" ] || args+=(-H "If-None-Match: $etag")
-		if code="$(curl "${args[@]}" -w '%{http_code}' "$url")" && [[ "$code" != 5?? ]]; then
+		if code="$(curl -sSL --compressed --max-time "$REQUEST_TIMEOUT" -A "gh-nc-platforms" -o "$body" -w '%{http_code}' "$url")" \
+			&& [[ "$code" != 5?? ]]; then
 			printf '%s\n' "$code"
 			return 0
 		fi
@@ -159,102 +150,81 @@ else
 	echo '{}' > "$state"
 fi
 
-# The versions of the mirror, from the run before when the file cannot be read.
-eol=()
-if request "$PLATFORM_VERSIONS_URL" "" "$work/versions" "$work/headers" > "$work/code" && [ "$(<"$work/code")" = 200 ]; then
-	read -r -a eol <<< "$(sed -n 's/^LATEST_EOL=(\(.*\))[[:space:]]*$/\1/p' "$work/versions" | head -n 1)"
-fi
-for v in "${eol[@]}"; do
-	[[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { eol=(); break; }
-done
-if [ ${#eol[@]} -eq 0 ]; then
-	mapfile -t eol < <("$JQ" -r '.eol[]?' "$state")
-	warn "the versions of the end-of-life majors cannot be read, using the ${#eol[@]} of the run before"
-fi
-
-# "<major> <version> <source>", one line per list.
-eol_source=appstore
-[ -z "$PLATFORM_MIRROR" ] || eol_source=mirror
-top=0
-: > "$work/lists"
-for v in "${eol[@]}"; do
-	printf '%s %s %s\n' "${v%%.*}" "$v" "$eol_source" >> "$work/lists"
-	[ "${v%%.*}" -le "$top" ] || top="${v%%.*}"
-done
-# Of each major above them the newest release, for a major without a release
-# and for master its first.
-if [ -s "$SHIPPED_FILE" ]; then
-	"$JQ" -r --argjson top "$top" '
-		[.releases[]? | select(.major > $top)] | group_by(.major)[]
-		| max_by([.latest == true] + (.version | [scan("[0-9]+") | tonumber][0:3]))
-		| "\(.major) \(if .version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$") then .version else "\(.major).0.0" end) appstore"' \
-		"$SHIPPED_FILE" >> "$work/lists" || warn "$SHIPPED_FILE cannot be read, the majors that are not end of life have no list"
-else
-	warn "no $SHIPPED_FILE, the majors that are not end of life have no list"
-fi
-
-# The ETag of a list holds only for the version and the source it was read at.
+# The sha256 of each list as the run before read it, for the version it read.
 declare -A known=()
-while IFS=$'\t' read -r major version source etag; do
-	known["$major $version $source"]="$etag"
-done < <("$JQ" -r '.lists // {} | to_entries[] | [.key, .value.version, .value.source, .value.etag // ""] | @tsv' "$state")
+while IFS=$'\t' read -r major version sum; do
+	known["$major $version"]="$sum"
+done < <("$JQ" -r '.lists // {} | to_entries[] | [.key, .value.version, .value.sha256 // ""] | @tsv' "$state")
+
+# "<major> <version> <sha256>", one line per list, from the manifest. Without
+# one, the lists of the run before, of which none is read.
+manifest=""
+if [ -z "$APPSTORE_MANIFEST_URL" ]; then
+	warn "$from keeps no manifest, no platform list is read; set APPSTORE_API_URL to a mirror of the App Store"
+elif ! code="$(request "$APPSTORE_MANIFEST_URL" "$work/manifest.json")" || [ "$code" != 200 ]; then
+	warn "the manifest cannot be read from $APPSTORE_MANIFEST_URL, no platform list is read"
+elif ! "$JQ" -e '(.majors | type == "object") and (.files | type == "object")' "$work/manifest.json" >/dev/null 2>&1; then
+	warn "the manifest from $APPSTORE_MANIFEST_URL names no majors or files, no platform list is read"
+else
+	manifest="$work/manifest.json"
+fi
+if [ -n "$manifest" ]; then
+	"$JQ" -r --arg path "${PLATFORM_URL#"${APPSTORE_MANIFEST_URL%/*}/"}" '
+		.files as $files | .majors | to_entries[]
+		| select((.key | test("^[0-9]+$")) and (.value | type == "string" and test("^[0-9]+\\.[0-9]+\\.[0-9]+$")))
+		| "\(.key) \(.value) \($files["\($path)/\(.value)/apps.json"].sha256 // "-")"' "$manifest" \
+		| sort -n > "$work/lists"
+else
+	"$JQ" -r '.lists // {} | to_entries[] | "\(.key) \(.value.version) -"' "$state" | sort -n > "$work/lists"
+fi
 
 # The key of a release, in the lists and in the catalogue.
 key='def key($id): "\($id) \(.version) \(.isNightly == true)";'
 
 # Reads one list. A changed one goes to $work/new as one line per release,
 # "<key> <major> <release>", and every list to $work/result as
-# "<major> <version> <source> <read> <etag>", both separated by tabs.
+# "<major> <version> <read> <sha256>", both separated by tabs.
 read_list() {
-	local major="$1" version="$2" source="$3" base="$PLATFORM_URL" from="App Store" etag="" code="" new=""
-	[ "$source" != mirror ] || { base="$PLATFORM_MIRROR"; from=mirror; }
-	etag="${known["$major $version $source"]:-}"
-	if ! code="$(request "$base/$version/apps.json" "$etag" "$work/body" "$work/headers")"; then
-		warn "the list of $version cannot be read from the $from"
+	local major="$1" version="$2" code="" sum=""
+	if ! code="$(request "$PLATFORM_URL/$version/apps.json" "$work/body")"; then
+		warn "the list of $version cannot be read from $from"
 		code=0
 	fi
 	case "$code" in
 		200)
-			new="$(sed -n 's/^[Ee][Tt][Aa][Gg]: *//p' "$work/headers" | tr -d '\r' | tail -n 1)"
+			sum="$(sha256sum < "$work/body" | cut -d ' ' -f 1)"
 			if "$JQ" -r --arg m "$major" "$key"'
 				if type != "array" then error("no list") else . end
 				| .[] | select(.id | type == "string" and test("^[!-~]+$")) | .id as $id
 				| .releases[]? | select(.version | type == "string" and test("^[!-~]+$"))
 				| "\(key($id))\t\($m)\t\(tojson)"' \
-				"$work/body" > "$work/lines" 2>/dev/null && [ -s "$work/lines" ] && [ -n "$new" ]; then
+				"$work/body" > "$work/lines" 2>/dev/null && [ -s "$work/lines" ]; then
 				cat "$work/lines" >> "$work/new"
-				note "$version from the $from: $(wc -l < "$work/lines") releases"
-				printf '%s\t%s\t%s\ttrue\t%s\n' "$major" "$version" "$source" "$new" >> "$work/result"
+				note "$version from $from: $(wc -l < "$work/lines") releases"
+				printf '%s\t%s\ttrue\t%s\n' "$major" "$version" "$sum" >> "$work/result"
 				return 0
 			fi
-			warn "the list of $version from the $from does not parse, names no release or has no ETag, skipped" ;;
-		304) ;;
-		404) warn "the $from holds no list of $version" ;;
-		429) warn "the $from limits the requests, the list of $version waits" ;;
+			warn "the list of $version from $from does not parse or names no release, skipped" ;;
+		404) warn "$from holds no list of $version" ;;
+		429) warn "$from limits the requests, the list of $version waits" ;;
 		0) ;;
-		*) warn "the $from answers $code for the list of $version" ;;
+		*) warn "$from answers $code for the list of $version" ;;
 	esac
-	printf '%s\t%s\t%s\tfalse\t%s\n' "$major" "$version" "$source" "$etag" >> "$work/result"
+	printf '%s\t%s\tfalse\t%s\n' "$major" "$version" "${known["$major $version"]:-}" >> "$work/result"
 }
 
+# A list is read when the manifest gives it another sha256 than the list had
+# as it was read; when the manifest and the list come from different
+# deployments, the next run reads the list again.
 : > "$work/new"
 : > "$work/result"
-while read -r major version source; do
-	[ "$source" = mirror ] || continue
-	read_list "$major" "$version" "$source"
-done < "$work/lists"
-
-# The lists of the App Store take turns by the time of the run.
-mapfile -t store < <(awk '$3 == "appstore"' "$work/lists" | sort -n)
-turn=$(($(date +%s) / PLATFORM_RUN_INTERVAL))
-for ((i = 0; i < ${#store[@]}; i++)); do
-	read -r major version source <<< "${store[i]}"
-	if [ $(((i - turn % ${#store[@]} + ${#store[@]}) % ${#store[@]})) -lt "$PLATFORM_APPSTORE_READS" ]; then
-		read_list "$major" "$version" "$source"
+while read -r major version sum; do
+	if [ -n "$manifest" ] && [ "$sum" != "${known["$major $version"]:-}" ]; then
+		read_list "$major" "$version"
 	else
-		printf '%s\t%s\t%s\tfalse\t%s\n' "$major" "$version" "$source" "${known["$major $version $source"]:-}" >> "$work/result"
+		printf '%s\t%s\tfalse\t%s\n' "$major" "$version" "${known["$major $version"]:-}" >> "$work/result"
 	fi
-done
+done < "$work/lists"
 
 # == The catalogue ==
 previous="$work/previous.json"
@@ -264,16 +234,14 @@ else
 	echo '[]' > "$previous"
 fi
 
-lists="$("$JQ" -R -n -c '[inputs | split("\t") | {major: .[0], version: .[1], source: .[2], read: (.[3] == "true"), etag: (.[4] // "")}]' "$work/result")"
-eol_json="$(printf '%s\n' "${eol[@]}" | "$JQ" -R . | "$JQ" -s -c 'map(select(length > 0))')"
+lists="$("$JQ" -R -n -c '[inputs | split("\t") | {major: .[0], version: .[1], read: (.[2] == "true"), sha256: (.[3] // "")}]' "$work/result")"
 
 # Nothing to do when no list changed, the catalogue file is the one the run
 # before left and the lists are those it knew.
 if [ ! -s "$work/new" ] && cmp -s "$APPSTORE_CACHE" "$PLATFORMS_PREVIOUS" \
-	&& "$JQ" -e --argjson lists "$lists" --argjson eol "$eol_json" '
-		.eol == $eol
-		and (.lists // {} | to_entries | map([.key, .value.version, .value.source]) | sort)
-		    == ($lists | map(select(.etag != "") | [.major, .version, .source]) | sort)' "$state" >/dev/null; then
+	&& "$JQ" -e --argjson lists "$lists" '
+		(.lists // {} | to_entries | map([.key, .value.version, .value.sha256]) | sort)
+		    == ($lists | map(select(.sha256 != "") | [.major, .version, .sha256]) | sort)' "$state" >/dev/null; then
 	note "no list changed"
 	exit 0
 fi
@@ -290,7 +258,7 @@ fi
 # what the run before knew, of the others what they name now.
 {
 	"$JQ" -r '.releases // {} | to_entries[] | .key as $k | .value[] | "\($k)\t\(.)"' "$state" \
-		| awk -F '\t' 'FILENAME == ARGV[1] { if ($4 == "false") keep[$1]; next } $2 in keep' "$work/result" -
+		| awk -F '\t' 'FILENAME == ARGV[1] { if ($3 == "false") keep[$1]; next } $2 in keep' "$work/result" -
 	cut -f 1,2 "$work/new"
 } | LC_ALL=C sort -u > "$work/names"
 
@@ -305,16 +273,15 @@ cut -f 1 "$work/names" | LC_ALL=C sort -u | LC_ALL=C comm -23 - "$work/listed" \
 } | awk -F '\t' 'FILENAME == ARGV[1] { want[$0]; next } ($1 in want) && !seen[$1]++' "$work/gap" - > "$work/objects"
 
 # A release a list names that is neither listed nor kept anywhere: the lists
-# that name it lose their ETag, so the next run reads them in full.
+# that name it lose their sha256, so the next run reads them in full.
 cut -f 1 "$work/objects" | LC_ALL=C sort | LC_ALL=C comm -13 - "$work/gap" > "$work/missing"
 again="$(awk -F '\t' 'FILENAME == ARGV[1] { missing[$0]; next } $1 in missing { print $2 }' "$work/missing" "$work/names" | sort -u | tr '\n' ' ')"
 [ ! -s "$work/missing" ] || warn "$(wc -l < "$work/missing") releases are named by a list and kept nowhere, the next run reads their lists in full"
 
-"$JQ" -R -n -c --argjson lists "$lists" --argjson eol "$eol_json" --arg again "$again" '
+"$JQ" -R -n -c --argjson lists "$lists" --arg again "$again" '
 	($again | split(" ")) as $again
-	| {eol: $eol,
-	   lists: ($lists | map(select(.etag != "") | {key: .major, value: ({version, source}
-	           + (if .major | IN($again[]) then {} else {etag} end))}) | from_entries),
+	| {lists: ($lists | map(select(.sha256 != "") | {key: .major, value: ({version}
+	           + (if .major | IN($again[]) then {} else {sha256} end))}) | from_entries),
 	   releases: (reduce ([inputs | split("\t")] | group_by(.[0])[]) as $g ({}; .[$g[0][0]] = ($g | map(.[1]))))}' \
 	"$work/names" > "$work/platforms.json"
 
