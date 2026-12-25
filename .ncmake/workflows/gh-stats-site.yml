@@ -66,6 +66,11 @@ env:
   DATA_BRANCH: data
   ISSUE_TITLE: Measurement results the site leaves out
   ISSUE_LABEL: appsdiag
+  # The libraries of the site are fetched with curl's own retry: RETRY_MAX tries
+  # within RETRY_MAX_TIME seconds, the pause doubling from one second, whatever
+  # failed. Each can be set as an Actions variable.
+  RETRY_MAX: ${{ vars.RETRY_MAX || 30 }}
+  RETRY_MAX_TIME: ${{ vars.RETRY_MAX_TIME || 600 }}
 
 jobs:
   build:
@@ -166,7 +171,7 @@ jobs:
       - name: Add sql.js
         run: |
           tgz="$RUNNER_TEMP/sql.js.tgz"
-          curl -fsSL -o "$tgz" "https://registry.npmjs.org/sql.js/-/sql.js-$SQLJS_VERSION.tgz"
+          curl -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors -o "$tgz" "https://registry.npmjs.org/sql.js/-/sql.js-$SQLJS_VERSION.tgz"
           got="sha512-$(openssl dgst -sha512 -binary "$tgz" | base64 -w0)"
           if [ "$got" != "$SQLJS_INTEGRITY" ]; then
             echo "::error::sql.js $SQLJS_VERSION does not match its integrity: $got"
@@ -181,7 +186,7 @@ jobs:
       - name: Add uPlot
         run: |
           tgz="$RUNNER_TEMP/uplot.tgz"
-          curl -fsSL -o "$tgz" "https://registry.npmjs.org/uplot/-/uplot-$UPLOT_VERSION.tgz"
+          curl -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors -o "$tgz" "https://registry.npmjs.org/uplot/-/uplot-$UPLOT_VERSION.tgz"
           got="sha512-$(openssl dgst -sha512 -binary "$tgz" | base64 -w0)"
           if [ "$got" != "$UPLOT_INTEGRITY" ]; then
             echo "::error::uPlot $UPLOT_VERSION does not match its integrity: $got"
@@ -196,7 +201,7 @@ jobs:
       - name: Add marked
         run: |
           tgz="$RUNNER_TEMP/marked.tgz"
-          curl -fsSL -o "$tgz" "https://registry.npmjs.org/marked/-/marked-$MARKED_VERSION.tgz"
+          curl -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors -o "$tgz" "https://registry.npmjs.org/marked/-/marked-$MARKED_VERSION.tgz"
           got="sha512-$(openssl dgst -sha512 -binary "$tgz" | base64 -w0)"
           if [ "$got" != "$MARKED_INTEGRITY" ]; then
             echo "::error::marked $MARKED_VERSION does not match its integrity: $got"
@@ -212,7 +217,7 @@ jobs:
       - name: Add DOMPurify
         run: |
           tgz="$RUNNER_TEMP/dompurify.tgz"
-          curl -fsSL -o "$tgz" "https://registry.npmjs.org/dompurify/-/dompurify-$DOMPURIFY_VERSION.tgz"
+          curl -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors -o "$tgz" "https://registry.npmjs.org/dompurify/-/dompurify-$DOMPURIFY_VERSION.tgz"
           got="sha512-$(openssl dgst -sha512 -binary "$tgz" | base64 -w0)"
           if [ "$got" != "$DOMPURIFY_INTEGRITY" ]; then
             echo "::error::DOMPurify $DOMPURIFY_VERSION does not match its integrity: $got"

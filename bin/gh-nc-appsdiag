@@ -82,6 +82,11 @@ CLEAN_TARGETS="${NC_APPSDIAG_CLEAN_TARGETS:-clean dist-clean}"
 # A release without a tag is measured from its tarball, which is downloaded only
 # up to the size make install-test TARBALL= accepts.
 TARBALL_MAX_BYTES="${NC_APPSDIAG_TARBALL_MAX_BYTES:-209715200}"
+# A download is repeated with curl's own retry, on the terms of ncmake: RETRY_MAX
+# tries within RETRY_MAX_TIME seconds, the pause doubling from one second,
+# whatever failed.
+RETRY_MAX="${RETRY_MAX:-30}"
+RETRY_MAX_TIME="${RETRY_MAX_TIME:-600}"
 # These have to be said yes to; everything else runs on the empty answer, because
 # that is what a run is for. make help only prints the target list and measures
 # nothing at all.
@@ -406,6 +411,9 @@ Environment (or /etc/gh-stats/gh-stats.env):
   NC_APPSDIAG_TARBALL_MAX_BYTES
                              the largest tarball of a release without a tag
                              that is downloaded (default: 209715200)
+  RETRY_MAX                  how many tries a download gets (default: 30)
+  RETRY_MAX_TIME             the seconds after which no further try of a
+                             download starts (default: 600)
   NC_APPSDIAG_NCMAKE_REPO    the ncmake repo whose main the run is compared with
   TAG_MENU_MAX               how many tags the list offers (default: 12)
   APPSTORE_SOURCE            where the App Store catalogue comes from: download,
@@ -904,7 +912,7 @@ build_file() {
 install_stub() {
 	local f="" tmp="" own=0
 	tmp="$(mktemp)" || die "could not create a temporary file"
-	"$CURL" -fsSL "$STUB_URL" -o "$tmp" || { rm -f "$tmp"; die "could not fetch the stub from $STUB_URL"; }
+	"$CURL" -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors "$STUB_URL" -o "$tmp" || { rm -f "$tmp"; die "could not fetch the stub from $STUB_URL"; }
 	# The app's own build files are worth reading later, and in the checkout they do
 	# not survive: the checkout is a throwaway. Keep a copy beside the results.
 	mkdir -p "$RUN_DIR"
@@ -1658,7 +1666,7 @@ untagged_unpack() {
 	mkdir -p "$UNTAGGED_DIR/tree" || die "cannot create $UNTAGGED_DIR"
 	name="${url%%[?#]*}"
 	name="${name##*/}"
-	"$CURL" -fsSL --proto =https --proto-redir =https --max-filesize "$TARBALL_MAX_BYTES" "$url" -o "$UNTAGGED_DIR/$name" \
+	"$CURL" -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors --proto =https --proto-redir =https --max-filesize "$TARBALL_MAX_BYTES" "$url" -o "$UNTAGGED_DIR/$name" \
 		|| die "cannot download $url"
 	tar xzf "$UNTAGGED_DIR/$name" -C "$UNTAGGED_DIR/tree" || die "cannot unpack $name"
 	top="$(find "$UNTAGGED_DIR/tree" -mindepth 1 -maxdepth 1 -type d)"
@@ -1747,7 +1755,7 @@ fetch_tarball() {
 		if [ -n "$url" ] && [ "$url" != null ]; then
 			# A cache-busting query string is no part of the file name.
 			name="${url%%[?#]*}"; name="${name##*/}"
-			"$CURL" -fsSL "$url" -o "$dest/$name" && { printf '%s\n' "$dest/$name"; return 0; }
+			"$CURL" -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors "$url" -o "$dest/$name" && { printf '%s\n' "$dest/$name"; return 0; }
 		fi
 	fi
 	[ "$repo_host" = github.com ] || return 1
@@ -1854,7 +1862,7 @@ signature_check() {
 	local dir="$1" shipped="$2" ref="${SERVER_REF:-master}"
 	[ -f "$shipped/appinfo/signature.json" ] || return 0
 	integrity_root="$dir/root.crt"
-	if ! "$CURL" -fsSL "https://raw.githubusercontent.com/$SERVER_REPO/$ref/resources/codesigning/root.crt" -o "$integrity_root"; then
+	if ! "$CURL" -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors "https://raw.githubusercontent.com/$SERVER_REPO/$ref/resources/codesigning/root.crt" -o "$integrity_root"; then
 		warn "cannot fetch resources/codesigning/root.crt of $SERVER_REPO at $ref, so the signature is not checked"
 		rm -f "$integrity_root"
 		return 0

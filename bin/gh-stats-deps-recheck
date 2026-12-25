@@ -50,6 +50,9 @@ Environment:
   GH_STATS_RECHECK_PAD   the size the plain text is padded to a multiple of,
                          as NC_APPSDIAG_SECURITY_PAD, default 65536
   GH_STATS_STUB_URL      the ncmake stub, default that of ncmake main
+  RETRY_MAX              how many tries its download gets, default 30
+  RETRY_MAX_TIME         the seconds after which no further try of it starts,
+                         default 600
   AGE_BIN, JQ_BIN, GIT_BIN, CURL_BIN
 USAGE
 }
@@ -61,6 +64,11 @@ AGE="${AGE_BIN:-/usr/bin/age}"
 JQ="${JQ_BIN:-/usr/bin/jq}"
 GIT="${GIT_BIN:-/usr/bin/git}"
 CURL="${CURL_BIN:-/usr/bin/curl}"
+# A download is repeated with curl's own retry, on the terms of ncmake: RETRY_MAX
+# tries within RETRY_MAX_TIME seconds, the pause doubling from one second,
+# whatever failed.
+RETRY_MAX="${RETRY_MAX:-30}"
+RETRY_MAX_TIME="${RETRY_MAX_TIME:-600}"
 list=0 recipient="" out="" args=()
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -182,7 +190,7 @@ for rel in "${args[@]:1}"; do
 	fi
 	# The checkout is a throwaway, so the stub takes the place of any build
 	# file of the app, which make would otherwise read first.
-	"$CURL" -fsSL "$stub_url" -o "$app/GNUmakefile" || die "cannot fetch the stub from $stub_url"
+	"$CURL" -fsSL --retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors "$stub_url" -o "$app/GNUmakefile" || die "cannot fetch the stub from $stub_url"
 	rm -f "$app/makefile"
 	mkdir -p "$app/build"
 	cp "$work/bundle.json" "$app/build/deps-bundle.json"

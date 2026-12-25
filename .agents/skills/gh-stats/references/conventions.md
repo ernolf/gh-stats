@@ -80,6 +80,7 @@ retry() {
 
 * Every call has a timeout (`timeout "$call_timeout" …`), so a hanging call ends the run with a message instead of hitting the job limit.
 * Reads are retried with growing pauses; attempts and timeout are environment variables with defaults (`GH_STATS_LABEL_ATTEMPTS`, `SAMPLER_DB_CALL_TIMEOUT`, …).
+* A file downloaded with `curl -fsSL` is retried by curl itself, everywhere with the same options: `--retry "$((RETRY_MAX - 1))" --retry-max-time "$RETRY_MAX_TIME" --retry-all-errors`. A workflow sets `RETRY_MAX` and `RETRY_MAX_TIME` from the Actions variables of the same names, with the defaults 30 and 600. A request whose 404 is an answer does not take `--retry-all-errors`.
 * A call that changes state (create, upload, rename, delete) is not retried blindly. After a failure the tool reads the state again and decides: the call may have taken effect.
 * Two workflows may do the same thing at once; code must accept that another run already did it.
 
