@@ -1,0 +1,1883 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-not-optimized",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "composer/autoload.php is there, but composer.json does not set config.optimize-autoloader, so no class map is dumped at release time and every class is looked up in the file system.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "vendor-shadows-server",
+      "level": "warn",
+      "places": [
+        "doctrine/lexer 3.0.3, in 3rdparty/ of Nextcloud 32 to 35",
+        "symfony/deprecation-contracts v3.8.1, in 3rdparty/ of Nextcloud 32 to 35",
+        "symfony/polyfill-php83 v1.44.1, in 3rdparty/ of Nextcloud 32 to 34",
+        "symfony/process v7.4.27, in 3rdparty/ of Nextcloud 32 to 35",
+        "symfony/translation-contracts v3.8.1, in 3rdparty/ of Nextcloud 32 to 35"
+      ],
+      "lines": [
+        "vendor/ ships 5 packages that the server ships itself in a major of Nextcloud 32 to 35. Both copies define the same classes, and the autoloader that is asked first decides which version runs.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  doctrine/lexer 3.0.3, in 3rdparty/ of Nextcloud 32 to 35",
+        "  symfony/deprecation-contracts v3.8.1, in 3rdparty/ of Nextcloud 32 to 35",
+        "  symfony/polyfill-php83 v1.44.1, in 3rdparty/ of Nextcloud 32 to 34",
+        "  symfony/process v7.4.27, in 3rdparty/ of Nextcloud 32 to 35",
+        "  symfony/translation-contracts v3.8.1, in 3rdparty/ of Nextcloud 32 to 35"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/License/Nwc2Codec.php:68 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Support/SimplePdfBuilder.php:525 iconv() (iconv)"
+      ],
+      "lines": [
+        "The code uses PHP extensions that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether they are loaded, and appinfo/info.xml does not list them as <lib>: iconv, sodium.",
+        "  The server checks <lib> before it enables the app. Without <lib>iconv</lib>, <lib>sodium</lib> in <dependencies> the app is enabled anyway, and the first call into a missing one fails at runtime.",
+        "  Where the app runs without one of them, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/License/Nwc2Codec.php:68 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Support/SimplePdfBuilder.php:525 iconv() (iconv)"
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Repair/EnsureAgentTables.php:43 OC\\DB\\SchemaWrapper",
+        "lib/Repair/EnsureAgentTables.php:46 OC\\DB\\ConnectionAdapter",
+        "lib/Repair/EnsureAgentTables.php:49 OC\\DB\\Connection",
+        "lib/Repair/EnsureNachweisCheckSchema.php:54 OC\\DB\\MigrationService",
+        "lib/Repair/EnsureNachweisCheckSchema.php:56 OC\\DB\\Connection"
+      ],
+      "lines": [
+        "5 uses of the private API of the server in 2 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Repair/EnsureAgentTables.php:43 OC\\DB\\SchemaWrapper",
+        "  lib/Repair/EnsureAgentTables.php:46 OC\\DB\\ConnectionAdapter",
+        "  lib/Repair/EnsureAgentTables.php:49 OC\\DB\\Connection",
+        "  lib/Repair/EnsureNachweisCheckSchema.php:54 OC\\DB\\MigrationService",
+        "  lib/Repair/EnsureNachweisCheckSchema.php:56 OC\\DB\\Connection"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "display-name-lookup",
+      "level": "warn",
+      "places": [
+        "lib/Controller/AdminApiController.php:82",
+        "lib/Controller/PageController.php:179"
+      ],
+      "lines": [
+        "2 places load a user with IUserManager::get() only to ask for the display name. IUserManager::getDisplayName(), there since Nextcloud 25, answers from a cache and loads no user.",
+        "  lib/Controller/AdminApiController.php:82",
+        "  lib/Controller/PageController.php:179"
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:230 get()",
+        "lib/AppInfo/Application.php:234 get()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 2 places. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:230 get()",
+        "  lib/AppInfo/Application.php:234 get()"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/nachweischeck/api/v1/projects  nachweischeck.projectapi.index  appinfo/routes.php:18 routes",
+        "POST /index.php/apps/nachweischeck/api/v1/projects  nachweischeck.projectapi.create  appinfo/routes.php:19 routes",
+        "GET /index.php/apps/nachweischeck/api/v1/templates  nachweischeck.adminapi.templates  appinfo/routes.php:133 routes",
+        "GET /index.php/apps/nachweischeck/api/v1/settings/access  nachweischeck.adminapi.accessconfig  appinfo/routes.php:134 routes",
+        "PUT /index.php/apps/nachweischeck/api/v1/settings/access  nachweischeck.adminapi.saveaccessconfig  appinfo/routes.php:135 routes",
+        "GET /index.php/apps/nachweischeck/api/v1/license  nachweischeck.licenseapi.show  appinfo/routes.php:136 routes",
+        "POST /index.php/apps/nachweischeck/api/v1/settings/seats  nachweischeck.adminapi.assignseat  appinfo/routes.php:140 routes",
+        "GET /index.php/apps/nachweischeck/api/v1/directory/groups  nachweischeck.adminapi.directorygroups  appinfo/routes.php:142 routes",
+        "GET /index.php/apps/nachweischeck/api/v1/settings/notify  nachweischeck.adminapi.notifypref  appinfo/routes.php:143 routes",
+        "PUT /index.php/apps/nachweischeck/api/v1/settings/notify  nachweischeck.adminapi.savenotifypref  appinfo/routes.php:144 routes",
+        "POST /index.php/apps/nachweischeck/api/v1/templates/install  nachweischeck.adminapi.installtemplate  appinfo/routes.php:145 routes",
+        "POST /index.php/apps/nachweischeck/api/admin/transfer/reconcile  nachweischeck.transfer_api.reconcile  appinfo/routes.php:159 routes",
+        "GET /index.php/apps/nachweischeck/api/v1/auditor/projects  nachweischeck.auditorapi.myprojects  appinfo/routes.php:170 routes",
+        "GET /index.php/apps/nachweischeck/api/v1/mobile/status  nachweischeck.mobileapi.status  appinfo/routes.php:177 routes",
+        "GET /index.php/apps/nachweischeck/agent/v1/audit  nachweischeck.agent_token.audit  appinfo/routes.php:192 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 15 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 15 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/nachweischeck/api/v1/projects  nachweischeck.projectapi.index  appinfo/routes.php:18 routes",
+        "  POST /index.php/apps/nachweischeck/api/v1/projects  nachweischeck.projectapi.create  appinfo/routes.php:19 routes",
+        "  GET /index.php/apps/nachweischeck/api/v1/templates  nachweischeck.adminapi.templates  appinfo/routes.php:133 routes",
+        "  GET /index.php/apps/nachweischeck/api/v1/settings/access  nachweischeck.adminapi.accessconfig  appinfo/routes.php:134 routes",
+        "  PUT /index.php/apps/nachweischeck/api/v1/settings/access  nachweischeck.adminapi.saveaccessconfig  appinfo/routes.php:135 routes",
+        "  GET /index.php/apps/nachweischeck/api/v1/license  nachweischeck.licenseapi.show  appinfo/routes.php:136 routes",
+        "  POST /index.php/apps/nachweischeck/api/v1/settings/seats  nachweischeck.adminapi.assignseat  appinfo/routes.php:140 routes",
+        "  GET /index.php/apps/nachweischeck/api/v1/directory/groups  nachweischeck.adminapi.directorygroups  appinfo/routes.php:142 routes",
+        "  GET /index.php/apps/nachweischeck/api/v1/settings/notify  nachweischeck.adminapi.notifypref  appinfo/routes.php:143 routes",
+        "  PUT /index.php/apps/nachweischeck/api/v1/settings/notify  nachweischeck.adminapi.savenotifypref  appinfo/routes.php:144 routes",
+        "  POST /index.php/apps/nachweischeck/api/v1/templates/install  nachweischeck.adminapi.installtemplate  appinfo/routes.php:145 routes",
+        "  POST /index.php/apps/nachweischeck/api/admin/transfer/reconcile  nachweischeck.transfer_api.reconcile  appinfo/routes.php:159 routes",
+        "  GET /index.php/apps/nachweischeck/api/v1/auditor/projects  nachweischeck.auditorapi.myprojects  appinfo/routes.php:170 routes",
+        "  GET /index.php/apps/nachweischeck/api/v1/mobile/status  nachweischeck.mobileapi.status  appinfo/routes.php:177 routes",
+        "  GET /index.php/apps/nachweischeck/agent/v1/audit  nachweischeck.agent_token.audit  appinfo/routes.php:192 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/License/Nwc2Codec.php:68 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Support/SimplePdfBuilder.php:525 iconv() (iconv)"
+      ],
+      "lines": [
+        "composer.json does not require 2 PHP extensions the code uses without asking first: ext-iconv, ext-sodium.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/License/Nwc2Codec.php:68 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Support/SimplePdfBuilder.php:525 iconv() (iconv)"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Agent/AgentSettingsPayload.php:81 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Agent/WebhookUrlGuard.php:84 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppInfo/Application.php:229 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "lib/BackgroundJob/DeadlineReminderJob.php:72 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/BackgroundJob/DeadlineReminderJob.php:93 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/BackgroundJob/GapReminderJob.php:65 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:44 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:86 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:94 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:104 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1252 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/ConfigTransfer/TransferService.php:1921 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1963 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1987 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Controller/AdminApiController.php:454 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/AdminApiController.php:464 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/AdminApiController.php:535 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Controller/AgentTokenController.php:190 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/AgentTokenController.php:207 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/PageController.php:185 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "lib/Repair/EnsureNachweisCheckSchema.php:40 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Repair/UninstallDropTables.php:112 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:144 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:139 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:321 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:519 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:523 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:766 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:770 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:777 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:839 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "templates/parts/settings/license.php:81 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead"
+      ],
+      "lines": [
+        "36 uses in 15 files of the public API that is deprecated in Nextcloud 32 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Agent/AgentSettingsPayload.php:81 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Agent/WebhookUrlGuard.php:84 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppInfo/Application.php:229 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  lib/BackgroundJob/DeadlineReminderJob.php:72 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/BackgroundJob/DeadlineReminderJob.php:93 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/BackgroundJob/GapReminderJob.php:65 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:44 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:86 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:94 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:104 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1252 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/ConfigTransfer/TransferService.php:1921 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1963 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1987 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Controller/AdminApiController.php:454 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/AdminApiController.php:464 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/AdminApiController.php:535 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Controller/AgentTokenController.php:190 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/AgentTokenController.php:207 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/PageController.php:185 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "  lib/Repair/EnsureNachweisCheckSchema.php:40 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Repair/UninstallDropTables.php:112 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:144 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:139 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:321 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:519 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:523 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:766 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:770 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:777 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:839 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  templates/parts/settings/license.php:81 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 33
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/common/license-page.php:364 style= attribute",
+        "templates/common/license-page.php:384 style= attribute"
+      ],
+      "lines": [
+        "2 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/common/license-page.php:364 style= attribute",
+        "  templates/common/license-page.php:384 style= attribute"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferService.php:408",
+        "lib/ConfigTransfer/TransferService.php:1492",
+        "lib/Service/FinplanService.php:175",
+        "lib/Service/FinplanService.php:229",
+        "lib/Service/LicenseService.php:216",
+        "lib/Service/LicenseService.php:247",
+        "lib/Service/OtpService.php:56",
+        "lib/Service/PartnerService.php:120",
+        "lib/Service/PortalAuthGuard.php:74",
+        "lib/Service/ProjectService.php:179",
+        "lib/Service/ReceiptService.php:67",
+        "lib/Service/ReceiptService.php:173",
+        "lib/Service/ReceiptService.php:198",
+        "lib/Service/UpgradeBackupService.php:259",
+        "lib/Service/WorkPackageService.php:132"
+      ],
+      "lines": [
+        "15 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/ConfigTransfer/TransferService.php:408",
+        "  lib/ConfigTransfer/TransferService.php:1492",
+        "  lib/Service/FinplanService.php:175",
+        "  lib/Service/FinplanService.php:229",
+        "  lib/Service/LicenseService.php:216",
+        "  lib/Service/LicenseService.php:247",
+        "  lib/Service/OtpService.php:56",
+        "  lib/Service/PartnerService.php:120",
+        "  lib/Service/PortalAuthGuard.php:74",
+        "  lib/Service/ProjectService.php:179",
+        "  lib/Service/ReceiptService.php:67",
+        "  lib/Service/ReceiptService.php:173",
+        "  lib/Service/ReceiptService.php:198",
+        "  lib/Service/UpgradeBackupService.php:259",
+        "  lib/Service/WorkPackageService.php:132"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/DeadlineReminderJob.php OCA\\NachweisCheck\\BackgroundJob\\DeadlineReminderJob",
+        "lib/BackgroundJob/GapReminderJob.php OCA\\NachweisCheck\\BackgroundJob\\GapReminderJob",
+        "lib/BackgroundJob/MailOutboxJob.php OCA\\NachweisCheck\\BackgroundJob\\MailOutboxJob"
+      ],
+      "lines": [
+        "3 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/DeadlineReminderJob.php OCA\\NachweisCheck\\BackgroundJob\\DeadlineReminderJob",
+        "  lib/BackgroundJob/GapReminderJob.php OCA\\NachweisCheck\\BackgroundJob\\GapReminderJob",
+        "  lib/BackgroundJob/MailOutboxJob.php OCA\\NachweisCheck\\BackgroundJob\\MailOutboxJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Agent/AgentSettingsPayload.php:44 time()",
+        "lib/Agent/AgentWebhookDispatcher.php:97 time()",
+        "lib/BackgroundJob/AgentWebhookDeliverJob.php:106 time()",
+        "lib/BackgroundJob/AgentWebhookDeliverJob.php:118 time()",
+        "lib/BackgroundJob/DeadlineReminderJob.php:76 new DateTime()",
+        "lib/BackgroundJob/GapReminderJob.php:71 new DateTime()",
+        "lib/ConfigTransfer/TransferPendingStore.php:47 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:79 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:126 time()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 time()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:84 time()",
+        "lib/ConfigTransfer/TransferService.php:373 time()",
+        "lib/ConfigTransfer/TransferService.php:1831 time()",
+        "lib/Controller/AdminApiController.php:118 new DateTime()",
+        "lib/Controller/AgentTokenController.php:70 time()",
+        "lib/Controller/AgentTokenController.php:98 time()",
+        "lib/Controller/AgentTokenController.php:102 time()",
+        "lib/Controller/AgentTokenController.php:114 time()",
+        "lib/Controller/AgentTokenController.php:128 time()",
+        "lib/Controller/AgentTokenController.php:131 time()",
+        "lib/Controller/AgentWebhookController.php:113 time()",
+        "lib/Controller/AgentWebhookController.php:138 time()",
+        "lib/Controller/FinanceApiController.php:275 new DateTime()",
+        "lib/Db/OtpMapper.php:30 new DateTime()",
+        "lib/Db/OtpMapper.php:44 new DateTime()",
+        "lib/Db/OtpMapper.php:57 new DateTime()",
+        "lib/Db/PortalSessionMapper.php:52 new DateTime()",
+        "lib/Db/PortalSessionMapper.php:63 new DateTime()",
+        "lib/Db/PortalSessionMapper.php:73 new DateTime()",
+        "lib/Middleware/AgentAuthMiddleware.php:117 time()",
+        "lib/Middleware/AgentAuthMiddleware.php:407 time()",
+        "lib/Middleware/AgentAuthMiddleware.php:436 time()",
+        "lib/Service/ApStepService.php:56 new DateTime()",
+        "lib/Service/ApStepService.php:89 new DateTime()",
+        "lib/Service/ApStepService.php:103 new DateTime()",
+        "lib/Service/AuditorReadLogger.php:34 new DateTime()",
+        "lib/Service/AuditorService.php:66 new DateTime()",
+        "lib/Service/AuditorService.php:78 new DateTime()",
+        "lib/Service/AuditService.php:53 new DateTime()",
+        "lib/Service/CarryoverService.php:54 new DateTime()",
+        "lib/Service/ClaimService.php:111 new DateTime()",
+        "lib/Service/CofunderService.php:59 new DateTime()",
+        "lib/Service/CsvImportService.php:256 new DateTime()",
+        "lib/Service/DeadlineService.php:67 new DateTime()",
+        "lib/Service/DeadlineService.php:132 new DateTime()",
+        "lib/Service/DeviationService.php:56 new DateTime()",
+        "lib/Service/DrawdownService.php:81 new DateTime()",
+        "lib/Service/FinplanService.php:95 new DateTime()",
+        "lib/Service/FinplanService.php:236 new DateTime()",
+        "lib/Service/IncomingPaymentService.php:55 new DateTime()",
+        "lib/Service/MailOutboxService.php:88 new DateTime()",
+        "lib/Service/MailOutboxService.php:122 new DateTime()",
+        "lib/Service/MailOutboxService.php:164 new DateTime()",
+        "lib/Service/MailOutboxService.php:180 new DateTime()",
+        "lib/Service/MobileSeatService.php:107 new DateTime()",
+        "lib/Service/NachweisService.php:332 new DateTime()",
+        "lib/Service/OtpService.php:54 new DateTimeImmutable()",
+        "lib/Service/OtpService.php:65 new DateTime()",
+        "lib/Service/OtpService.php:66 new DateTime()",
+        "lib/Service/OtpService.php:160 new DateTime()",
+        "lib/Service/PartnerService.php:117 new DateTime()",
+        "lib/Service/PartnerService.php:165 new DateTime()",
+        "lib/Service/PartnerService.php:208 new DateTime()",
+        "lib/Service/PortalAuthGuard.php:94 new DateTime()",
+        "lib/Service/PortalSessionService.php:45 new DateTimeImmutable()",
+        "lib/Service/PortalSessionService.php:49 new DateTime()",
+        "lib/Service/PortalSessionService.php:50 new DateTime()",
+        "lib/Service/PortalSessionService.php:51 new DateTime()",
+        "lib/Service/PortalSessionService.php:52 new DateTime()",
+        "lib/Service/PortalSessionService.php:82 new DateTime()",
+        "lib/Service/PortalSessionService.php:91 new DateTime()",
+        "lib/Service/PortalSessionService.php:98 new DateTime()",
+        "lib/Service/PortalSessionService.php:121 new DateTime()",
+        "lib/Service/PortalSubmissionService.php:167 new DateTime()",
+        "lib/Service/PortalSubmissionService.php:270 new DateTime()",
+        "lib/Service/ProjectDescriptionService.php:74 new DateTime()",
+        "lib/Service/ProjectDescriptionService.php:88 new DateTime()",
+        "lib/Service/ProjectDocumentService.php:72 new DateTime()",
+        "lib/Service/ProjectService.php:108 new DateTime()",
+        "lib/Service/ProjectService.php:373 new DateTime()",
+        "lib/Service/ProjectService.php:403 new DateTime()",
+        "lib/Service/ProjectService.php:450 new DateTime()",
+        "lib/Service/ProjectService.php:472 new DateTime()",
+        "lib/Service/RateService.php:64 new DateTime()",
+        "lib/Service/ReallocationService.php:73 new DateTime()",
+        "lib/Service/ReallocationService.php:123 new DateTime()",
+        "lib/Service/ReallocationService.php:147 new DateTime()",
+        "lib/Service/ReceiptService.php:87 new DateTime()",
+        "lib/Service/ReceiptService.php:161 new DateTime()",
+        "lib/Service/ReceiptService.php:177 new DateTime()",
+        "lib/Service/TemplateService.php:197 new DateTime()",
+        "lib/Service/TimeEntryService.php:74 new DateTime()",
+        "lib/Service/TimeEntryService.php:107 new DateTime()",
+        "lib/Service/TimesheetService.php:73 new DateTime()",
+        "lib/Service/TimesheetService.php:103 new DateTime()",
+        "lib/Service/TimesheetService.php:104 new DateTime()",
+        "lib/Service/TimesheetService.php:121 new DateTime()",
+        "lib/Service/TimesheetService.php:122 new DateTime()",
+        "lib/Service/TimesheetService.php:141 new DateTime()",
+        "lib/Service/UpgradeBackupService.php:131 new DateTimeImmutable()",
+        "lib/Service/WorkPackageService.php:82 new DateTime()",
+        "lib/Service/WorkReportService.php:48 new DateTime()",
+        "lib/Service/WorkReportService.php:85 new DateTime()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 103 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Agent/AgentSettingsPayload.php:44 time()",
+        "  lib/Agent/AgentWebhookDispatcher.php:97 time()",
+        "  lib/BackgroundJob/AgentWebhookDeliverJob.php:106 time()",
+        "  lib/BackgroundJob/AgentWebhookDeliverJob.php:118 time()",
+        "  lib/BackgroundJob/DeadlineReminderJob.php:76 new DateTime()",
+        "  lib/BackgroundJob/GapReminderJob.php:71 new DateTime()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:47 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:79 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:126 time()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 time()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:84 time()",
+        "  lib/ConfigTransfer/TransferService.php:373 time()",
+        "  lib/ConfigTransfer/TransferService.php:1831 time()",
+        "  lib/Controller/AdminApiController.php:118 new DateTime()",
+        "  lib/Controller/AgentTokenController.php:70 time()",
+        "  lib/Controller/AgentTokenController.php:98 time()",
+        "  lib/Controller/AgentTokenController.php:102 time()",
+        "  lib/Controller/AgentTokenController.php:114 time()",
+        "  lib/Controller/AgentTokenController.php:128 time()",
+        "  lib/Controller/AgentTokenController.php:131 time()",
+        "  lib/Controller/AgentWebhookController.php:113 time()",
+        "  lib/Controller/AgentWebhookController.php:138 time()",
+        "  lib/Controller/FinanceApiController.php:275 new DateTime()",
+        "  lib/Db/OtpMapper.php:30 new DateTime()",
+        "  lib/Db/OtpMapper.php:44 new DateTime()",
+        "  lib/Db/OtpMapper.php:57 new DateTime()",
+        "  lib/Db/PortalSessionMapper.php:52 new DateTime()",
+        "  lib/Db/PortalSessionMapper.php:63 new DateTime()",
+        "  lib/Db/PortalSessionMapper.php:73 new DateTime()",
+        "  lib/Middleware/AgentAuthMiddleware.php:117 time()",
+        "  lib/Middleware/AgentAuthMiddleware.php:407 time()",
+        "  lib/Middleware/AgentAuthMiddleware.php:436 time()",
+        "  lib/Service/ApStepService.php:56 new DateTime()",
+        "  lib/Service/ApStepService.php:89 new DateTime()",
+        "  lib/Service/ApStepService.php:103 new DateTime()",
+        "  lib/Service/AuditorReadLogger.php:34 new DateTime()",
+        "  lib/Service/AuditorService.php:66 new DateTime()",
+        "  lib/Service/AuditorService.php:78 new DateTime()",
+        "  lib/Service/AuditService.php:53 new DateTime()",
+        "  lib/Service/CarryoverService.php:54 new DateTime()",
+        "  lib/Service/ClaimService.php:111 new DateTime()",
+        "  lib/Service/CofunderService.php:59 new DateTime()",
+        "  lib/Service/CsvImportService.php:256 new DateTime()",
+        "  lib/Service/DeadlineService.php:67 new DateTime()",
+        "  lib/Service/DeadlineService.php:132 new DateTime()",
+        "  lib/Service/DeviationService.php:56 new DateTime()",
+        "  lib/Service/DrawdownService.php:81 new DateTime()",
+        "  lib/Service/FinplanService.php:95 new DateTime()",
+        "  lib/Service/FinplanService.php:236 new DateTime()",
+        "  lib/Service/IncomingPaymentService.php:55 new DateTime()",
+        "  lib/Service/MailOutboxService.php:88 new DateTime()",
+        "  lib/Service/MailOutboxService.php:122 new DateTime()",
+        "  lib/Service/MailOutboxService.php:164 new DateTime()",
+        "  lib/Service/MailOutboxService.php:180 new DateTime()",
+        "  lib/Service/MobileSeatService.php:107 new DateTime()",
+        "  lib/Service/NachweisService.php:332 new DateTime()",
+        "  lib/Service/OtpService.php:54 new DateTimeImmutable()",
+        "  lib/Service/OtpService.php:65 new DateTime()",
+        "  lib/Service/OtpService.php:66 new DateTime()",
+        "  lib/Service/OtpService.php:160 new DateTime()",
+        "  lib/Service/PartnerService.php:117 new DateTime()",
+        "  lib/Service/PartnerService.php:165 new DateTime()",
+        "  lib/Service/PartnerService.php:208 new DateTime()",
+        "  lib/Service/PortalAuthGuard.php:94 new DateTime()",
+        "  lib/Service/PortalSessionService.php:45 new DateTimeImmutable()",
+        "  lib/Service/PortalSessionService.php:49 new DateTime()",
+        "  lib/Service/PortalSessionService.php:50 new DateTime()",
+        "  lib/Service/PortalSessionService.php:51 new DateTime()",
+        "  lib/Service/PortalSessionService.php:52 new DateTime()",
+        "  lib/Service/PortalSessionService.php:82 new DateTime()",
+        "  lib/Service/PortalSessionService.php:91 new DateTime()",
+        "  lib/Service/PortalSessionService.php:98 new DateTime()",
+        "  lib/Service/PortalSessionService.php:121 new DateTime()",
+        "  lib/Service/PortalSubmissionService.php:167 new DateTime()",
+        "  lib/Service/PortalSubmissionService.php:270 new DateTime()",
+        "  lib/Service/ProjectDescriptionService.php:74 new DateTime()",
+        "  lib/Service/ProjectDescriptionService.php:88 new DateTime()",
+        "  lib/Service/ProjectDocumentService.php:72 new DateTime()",
+        "  lib/Service/ProjectService.php:108 new DateTime()",
+        "  lib/Service/ProjectService.php:373 new DateTime()",
+        "  lib/Service/ProjectService.php:403 new DateTime()",
+        "  lib/Service/ProjectService.php:450 new DateTime()",
+        "  lib/Service/ProjectService.php:472 new DateTime()",
+        "  lib/Service/RateService.php:64 new DateTime()",
+        "  lib/Service/ReallocationService.php:73 new DateTime()",
+        "  lib/Service/ReallocationService.php:123 new DateTime()",
+        "  lib/Service/ReallocationService.php:147 new DateTime()",
+        "  lib/Service/ReceiptService.php:87 new DateTime()",
+        "  lib/Service/ReceiptService.php:161 new DateTime()",
+        "  lib/Service/ReceiptService.php:177 new DateTime()",
+        "  lib/Service/TemplateService.php:197 new DateTime()",
+        "  lib/Service/TimeEntryService.php:74 new DateTime()",
+        "  lib/Service/TimeEntryService.php:107 new DateTime()",
+        "  lib/Service/TimesheetService.php:73 new DateTime()",
+        "  lib/Service/TimesheetService.php:103 new DateTime()",
+        "  lib/Service/TimesheetService.php:104 new DateTime()",
+        "  lib/Service/TimesheetService.php:121 new DateTime()",
+        "  lib/Service/TimesheetService.php:122 new DateTime()",
+        "  lib/Service/TimesheetService.php:141 new DateTime()",
+        "  lib/Service/UpgradeBackupService.php:131 new DateTimeImmutable()",
+        "  lib/Service/WorkPackageService.php:82 new DateTime()",
+        "  lib/Service/WorkReportService.php:48 new DateTime()",
+        "  lib/Service/WorkReportService.php:85 new DateTime()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 100
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Agent/AgentSettingsPayload.php:81 getAppValue()",
+        "lib/Agent/WebhookUrlGuard.php:84 getAppValue()",
+        "lib/BackgroundJob/GapReminderJob.php:52 getValueString()",
+        "lib/BackgroundJob/GapReminderJob.php:58 setValueString()",
+        "lib/BackgroundJob/GapReminderJob.php:79 setValueString()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:44 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:55 getAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:70 getAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:86 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:94 getAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1921 getAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1963 setAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1968 setValueString()",
+        "lib/ConfigTransfer/TransferService.php:1985 setValueString()",
+        "lib/ConfigTransfer/TransferService.php:1988 setValueString()",
+        "lib/Controller/AgentTokenController.php:190 setAppValue()",
+        "lib/Controller/AgentTokenController.php:207 getAppValue()",
+        "lib/Service/AccessDoorService.php:85 getValueString()",
+        "lib/Service/AccessDoorService.php:127 setValueString()",
+        "lib/Service/AccessDoorService.php:128 setValueString()",
+        "lib/Service/AccessDoorService.php:129 setValueString()",
+        "lib/Service/AccessDoorService.php:162 getValueString()",
+        "lib/Service/LicenseService.php:62 getValueString()",
+        "lib/Service/LicenseService.php:141 getValueString()",
+        "lib/Service/UpgradeBackupService.php:139 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:321 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:523 getAppValue()",
+        "lib/Service/UpgradeBackupService.php:777 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:839 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 30 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Agent/AgentSettingsPayload.php:81 getAppValue()",
+        "  lib/Agent/WebhookUrlGuard.php:84 getAppValue()",
+        "  lib/BackgroundJob/GapReminderJob.php:52 getValueString()",
+        "  lib/BackgroundJob/GapReminderJob.php:58 setValueString()",
+        "  lib/BackgroundJob/GapReminderJob.php:79 setValueString()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:44 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:55 getAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:70 getAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:86 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:94 getAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1921 getAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1963 setAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1968 setValueString()",
+        "  lib/ConfigTransfer/TransferService.php:1985 setValueString()",
+        "  lib/ConfigTransfer/TransferService.php:1988 setValueString()",
+        "  lib/Controller/AgentTokenController.php:190 setAppValue()",
+        "  lib/Controller/AgentTokenController.php:207 getAppValue()",
+        "  lib/Service/AccessDoorService.php:85 getValueString()",
+        "  lib/Service/AccessDoorService.php:127 setValueString()",
+        "  lib/Service/AccessDoorService.php:128 setValueString()",
+        "  lib/Service/AccessDoorService.php:129 setValueString()",
+        "  lib/Service/AccessDoorService.php:162 getValueString()",
+        "  lib/Service/LicenseService.php:62 getValueString()",
+        "  lib/Service/LicenseService.php:141 getValueString()",
+        "  lib/Service/UpgradeBackupService.php:139 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:321 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:523 getAppValue()",
+        "  lib/Service/UpgradeBackupService.php:777 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:839 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 27
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/nachweischeck/agent/v1/manifest  nachweischeck.agent_manifest.show  appinfo/routes.php:189 routes"
+      ],
+      "lines": [
+        "Nothing in the app names 1 GET route outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/nachweischeck/agent/v1/manifest  nachweischeck.agent_manifest.show  appinfo/routes.php:189 routes"
+      ]
+    }
+  ],
+  "endpoints": 155,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/",
+      "target": "OCA\\NachweisCheck\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/agent/v1/audit",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentTokenController::audit",
+      "openapi": [],
+      "source": "appinfo/routes.php:192 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/agent/v1/manifest",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentManifestController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:189 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/agent/v1/policy",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentTokenController::updatePolicy",
+      "openapi": [],
+      "source": "appinfo/routes.php:193 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/agent/v1/tokens",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentTokenController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:190 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/agent/v1/tokens",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentTokenController::mint",
+      "openapi": [],
+      "source": "appinfo/routes.php:191 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/agent/v1/tokens/{id}/revoke",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentTokenController::revoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:194 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/agent/v1/tokens/{id}/rotate",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentTokenController::rotate",
+      "openapi": [],
+      "source": "appinfo/routes.php:195 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/agent/v1/webhooks",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentWebhookController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:196 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/agent/v1/webhooks",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentWebhookController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:197 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/agent/v1/webhooks/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentWebhookController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:198 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/agent/v1/webhooks/{id}/test",
+      "target": "OCA\\NachweisCheck\\Controller\\AgentWebhookController::test",
+      "openapi": [],
+      "source": "appinfo/routes.php:199 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/admin/transfer/apply",
+      "target": "OCA\\NachweisCheck\\Controller\\TransferApiController::apply",
+      "openapi": [],
+      "source": "appinfo/routes.php:158 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/admin/transfer/export",
+      "target": "OCA\\NachweisCheck\\Controller\\TransferApiController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:156 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/admin/transfer/preview",
+      "target": "OCA\\NachweisCheck\\Controller\\TransferApiController::preview",
+      "openapi": [],
+      "source": "appinfo/routes.php:157 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/admin/transfer/reconcile",
+      "target": "OCA\\NachweisCheck\\Controller\\TransferApiController::reconcile",
+      "openapi": [],
+      "source": "appinfo/routes.php:159 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/admin/transfer/status",
+      "target": "OCA\\NachweisCheck\\Controller\\TransferApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:155 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/portal/{token}/docs",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalApiController::uploadDoc",
+      "openapi": [],
+      "source": "appinfo/routes.php:214 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/portal/{token}/docs/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalApiController::deleteDoc",
+      "openapi": [],
+      "source": "appinfo/routes.php:215 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/portal/{token}/overview",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalApiController::overview",
+      "openapi": [],
+      "source": "appinfo/routes.php:211 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/portal/{token}/reports",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalApiController::createReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:212 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/portal/{token}/reports/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalApiController::deleteReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:213 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/portal/auth/logout",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalAuthController::logout",
+      "openapi": [],
+      "source": "appinfo/routes.php:210 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/portal/auth/magic/{token}",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalAuthController::magicPost",
+      "openapi": [],
+      "source": "appinfo/routes.php:209 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/portal/auth/request",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalAuthController::request",
+      "openapi": [],
+      "source": "appinfo/routes.php:207 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/portal/auth/verify",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalAuthController::verify",
+      "openapi": [],
+      "source": "appinfo/routes.php:208 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/auditor/projects",
+      "target": "OCA\\NachweisCheck\\Controller\\AuditorApiController::myProjects",
+      "openapi": [],
+      "source": "appinfo/routes.php:170 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/auditor/projects/{projectId}",
+      "target": "OCA\\NachweisCheck\\Controller\\AuditorApiController::project",
+      "openapi": [],
+      "source": "appinfo/routes.php:171 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/auditor/projects/{projectId}/belege",
+      "target": "OCA\\NachweisCheck\\Controller\\AuditorApiController::belege",
+      "openapi": [],
+      "source": "appinfo/routes.php:173 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/auditor/projects/{projectId}/nachweise",
+      "target": "OCA\\NachweisCheck\\Controller\\AuditorApiController::nachweise",
+      "openapi": [],
+      "source": "appinfo/routes.php:174 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/auditor/projects/{projectId}/soll-ist",
+      "target": "OCA\\NachweisCheck\\Controller\\AuditorApiController::sollIst",
+      "openapi": [],
+      "source": "appinfo/routes.php:172 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/directory/groups",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::directoryGroups",
+      "openapi": [],
+      "source": "appinfo/routes.php:142 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/directory/users",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::directoryUsers",
+      "openapi": [],
+      "source": "appinfo/routes.php:141 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/license",
+      "target": "OCA\\NachweisCheck\\Controller\\LicenseApiController::remove",
+      "openapi": [],
+      "source": "appinfo/routes.php:138 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/license",
+      "target": "OCA\\NachweisCheck\\Controller\\LicenseApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:136 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/license",
+      "target": "OCA\\NachweisCheck\\Controller\\LicenseApiController::apply",
+      "openapi": [],
+      "source": "appinfo/routes.php:137 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/mobile/projects/{projectId}/entries",
+      "target": "OCA\\NachweisCheck\\Controller\\MobileApiController::myEntries",
+      "openapi": [],
+      "source": "appinfo/routes.php:178 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/mobile/projects/{projectId}/entries",
+      "target": "OCA\\NachweisCheck\\Controller\\MobileApiController::book",
+      "openapi": [],
+      "source": "appinfo/routes.php:179 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/mobile/projects/{projectId}/positions",
+      "target": "OCA\\NachweisCheck\\Controller\\MobileApiController::positions",
+      "openapi": [],
+      "source": "appinfo/routes.php:180 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/mobile/projects/{projectId}/receipts",
+      "target": "OCA\\NachweisCheck\\Controller\\MobileApiController::receipts",
+      "openapi": [],
+      "source": "appinfo/routes.php:181 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/mobile/projects/{projectId}/receipts",
+      "target": "OCA\\NachweisCheck\\Controller\\MobileApiController::bookReceipt",
+      "openapi": [],
+      "source": "appinfo/routes.php:182 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/mobile/projects/{projectId}/timesheets",
+      "target": "OCA\\NachweisCheck\\Controller\\MobileApiController::timesheets",
+      "openapi": [],
+      "source": "appinfo/routes.php:183 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/mobile/status",
+      "target": "OCA\\NachweisCheck\\Controller\\MobileApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:177 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectApiController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/activate",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectApiController::activate",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/antrag",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectApiController::antrag",
+      "openapi": [],
+      "source": "appinfo/routes.php:116 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/carryovers",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::carryovers",
+      "openapi": [],
+      "source": "appinfo/routes.php:83 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/carryovers",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::addCarryover",
+      "openapi": [],
+      "source": "appinfo/routes.php:84 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/claims",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::claims",
+      "openapi": [],
+      "source": "appinfo/routes.php:92 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/claims",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::addClaim",
+      "openapi": [],
+      "source": "appinfo/routes.php:94 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/claims/{id}/settle",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::settleClaim",
+      "openapi": [],
+      "source": "appinfo/routes.php:95 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/claims/unspent-interest",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::unspentInterest",
+      "openapi": [],
+      "source": "appinfo/routes.php:93 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/cofunders",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::cofunders",
+      "openapi": [],
+      "source": "appinfo/routes.php:85 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/cofunders",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::addCofunder",
+      "openapi": [],
+      "source": "appinfo/routes.php:86 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/cofunders/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::deleteCofunder",
+      "openapi": [],
+      "source": "appinfo/routes.php:87 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/dashboard",
+      "target": "OCA\\NachweisCheck\\Controller\\DashboardApiController::project",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/description",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectPlanningApiController::getDescription",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/description",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectPlanningApiController::updateDescription",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/deviations",
+      "target": "OCA\\NachweisCheck\\Controller\\DeviationApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:71 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/deviations",
+      "target": "OCA\\NachweisCheck\\Controller\\DeviationApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:72 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/documents",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectPlanningApiController::listDocuments",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/documents",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectPlanningApiController::createDocument",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/documents/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectPlanningApiController::deleteDocument",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/documents/{id}/review",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectPlanningApiController::reviewDocument",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/drawdowns",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::drawdowns",
+      "openapi": [],
+      "source": "appinfo/routes.php:88 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/drawdowns",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::addDrawdown",
+      "openapi": [],
+      "source": "appinfo/routes.php:89 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/drawdowns/{id}/decide",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::decideDrawdown",
+      "openapi": [],
+      "source": "appinfo/routes.php:90 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/export/datev",
+      "target": "OCA\\NachweisCheck\\Controller\\NachweisApiController::datev",
+      "openapi": [],
+      "source": "appinfo/routes.php:114 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/files/resolve",
+      "target": "OCA\\NachweisCheck\\Controller\\ReceiptApiController::resolveFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:68 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/finplan/draft",
+      "target": "OCA\\NachweisCheck\\Controller\\FinplanApiController::newDraft",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/finplan/versions",
+      "target": "OCA\\NachweisCheck\\Controller\\FinplanApiController::versions",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/finplan/versions/{versionId}/activate",
+      "target": "OCA\\NachweisCheck\\Controller\\FinplanApiController::activate",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/finplan/versions/{versionId}/positions",
+      "target": "OCA\\NachweisCheck\\Controller\\FinplanApiController::positions",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/finplan/versions/{versionId}/positions",
+      "target": "OCA\\NachweisCheck\\Controller\\FinplanApiController::replacePositions",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/forecast",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::forecast",
+      "openapi": [],
+      "source": "appinfo/routes.php:91 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/grants",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::grants",
+      "openapi": [],
+      "source": "appinfo/routes.php:129 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/grants",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::createGrant",
+      "openapi": [],
+      "source": "appinfo/routes.php:130 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/grants/{grantId}/reads",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::grantReads",
+      "openapi": [],
+      "source": "appinfo/routes.php:132 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/grants/{grantId}/revoke",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::revokeGrant",
+      "openapi": [],
+      "source": "appinfo/routes.php:131 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/ics-feed",
+      "target": "OCA\\NachweisCheck\\Controller\\CalendarApiController::feed",
+      "openapi": [],
+      "source": "appinfo/routes.php:151 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/ics-feed/rotate",
+      "target": "OCA\\NachweisCheck\\Controller\\CalendarApiController::rotateFeed",
+      "openapi": [],
+      "source": "appinfo/routes.php:152 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/import/receipts",
+      "target": "OCA\\NachweisCheck\\Controller\\ImportApiController::receipts",
+      "openapi": [],
+      "source": "appinfo/routes.php:167 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/import/times",
+      "target": "OCA\\NachweisCheck\\Controller\\ImportApiController::times",
+      "openapi": [],
+      "source": "appinfo/routes.php:166 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/members",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::members",
+      "openapi": [],
+      "source": "appinfo/routes.php:119 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/members",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::addMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:120 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/members/{uid}",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::removeMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:122 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/members/{uid}",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::updateMemberRole",
+      "openapi": [],
+      "source": "appinfo/routes.php:121 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/nachweise",
+      "target": "OCA\\NachweisCheck\\Controller\\NachweisApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:108 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/nachweise",
+      "target": "OCA\\NachweisCheck\\Controller\\NachweisApiController::generate",
+      "openapi": [],
+      "source": "appinfo/routes.php:110 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/nachweise/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\NachweisApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:109 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/nachweise/{id}/download/{section}",
+      "target": "OCA\\NachweisCheck\\Controller\\NachweisApiController::download",
+      "openapi": [],
+      "source": "appinfo/routes.php:112 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/nachweise/preview",
+      "target": "OCA\\NachweisCheck\\Controller\\NachweisApiController::preview",
+      "openapi": [],
+      "source": "appinfo/routes.php:111 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/partners",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::partners",
+      "openapi": [],
+      "source": "appinfo/routes.php:123 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/partners",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::createPartner",
+      "openapi": [],
+      "source": "appinfo/routes.php:124 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/partners/{partnerId}",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::deletePartner",
+      "openapi": [],
+      "source": "appinfo/routes.php:128 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/partners/{partnerId}/invite",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::invitePartner",
+      "openapi": [],
+      "source": "appinfo/routes.php:127 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/partners/{partnerId}/mail-remind",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::updatePartnerMailRemind",
+      "openapi": [],
+      "source": "appinfo/routes.php:126 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/partners/{partnerId}/revoke",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::revokePartner",
+      "openapi": [],
+      "source": "appinfo/routes.php:125 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/payments",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::payments",
+      "openapi": [],
+      "source": "appinfo/routes.php:77 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/payments",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::addPayment",
+      "openapi": [],
+      "source": "appinfo/routes.php:78 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/payments/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::deletePayment",
+      "openapi": [],
+      "source": "appinfo/routes.php:79 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/rates",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::addRate",
+      "openapi": [],
+      "source": "appinfo/routes.php:76 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/rates/{uid}",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::rates",
+      "openapi": [],
+      "source": "appinfo/routes.php:75 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/readiness",
+      "target": "OCA\\NachweisCheck\\Controller\\NachweisApiController::readiness",
+      "openapi": [],
+      "source": "appinfo/routes.php:113 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/reallocations",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::reallocations",
+      "openapi": [],
+      "source": "appinfo/routes.php:80 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/reallocations",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::requestReallocation",
+      "openapi": [],
+      "source": "appinfo/routes.php:81 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/reallocations/{id}/decide",
+      "target": "OCA\\NachweisCheck\\Controller\\FinanceApiController::decideReallocation",
+      "openapi": [],
+      "source": "appinfo/routes.php:82 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/receipts",
+      "target": "OCA\\NachweisCheck\\Controller\\ReceiptApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:62 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/receipts",
+      "target": "OCA\\NachweisCheck\\Controller\\ReceiptApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:63 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/receipts/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\ReceiptApiController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:66 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/receipts/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\ReceiptApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/receipts/{id}/splits",
+      "target": "OCA\\NachweisCheck\\Controller\\ReceiptApiController::replaceSplits",
+      "openapi": [],
+      "source": "appinfo/routes.php:65 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/receipts/parse-einvoice",
+      "target": "OCA\\NachweisCheck\\Controller\\ReceiptApiController::parseEinvoice",
+      "openapi": [],
+      "source": "appinfo/routes.php:67 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/reports",
+      "target": "OCA\\NachweisCheck\\Controller\\ReportApiController::createReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:99 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/reports/{id}/state/{target}",
+      "target": "OCA\\NachweisCheck\\Controller\\ReportApiController::transitionReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:100 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/sachbericht-suggestions",
+      "target": "OCA\\NachweisCheck\\Controller\\NachweisApiController::sachberichtSuggestions",
+      "openapi": [],
+      "source": "appinfo/routes.php:115 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/state/{target}",
+      "target": "OCA\\NachweisCheck\\Controller\\ProjectApiController::transition",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/time-entries",
+      "target": "OCA\\NachweisCheck\\Controller\\TimeEntryApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/time-entries",
+      "target": "OCA\\NachweisCheck\\Controller\\TimeEntryApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/time-entries/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\TimeEntryApiController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:59 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/time-entries/{id}",
+      "target": "OCA\\NachweisCheck\\Controller\\TimeEntryApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/timesheets",
+      "target": "OCA\\NachweisCheck\\Controller\\ReportApiController::timesheets",
+      "openapi": [],
+      "source": "appinfo/routes.php:101 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/timesheets",
+      "target": "OCA\\NachweisCheck\\Controller\\ReportApiController::generateTimesheet",
+      "openapi": [],
+      "source": "appinfo/routes.php:102 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/timesheets/{id}/reject",
+      "target": "OCA\\NachweisCheck\\Controller\\ReportApiController::rejectTimesheet",
+      "openapi": [],
+      "source": "appinfo/routes.php:105 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/timesheets/{id}/sign",
+      "target": "OCA\\NachweisCheck\\Controller\\ReportApiController::signTimesheet",
+      "openapi": [],
+      "source": "appinfo/routes.php:104 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/timesheets/{id}/submit",
+      "target": "OCA\\NachweisCheck\\Controller\\ReportApiController::submitTimesheet",
+      "openapi": [],
+      "source": "appinfo/routes.php:103 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages",
+      "target": "OCA\\NachweisCheck\\Controller\\WorkPackageApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:45 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages",
+      "target": "OCA\\NachweisCheck\\Controller\\WorkPackageApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages/{apId}/close",
+      "target": "OCA\\NachweisCheck\\Controller\\WorkPackageApiController::close",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages/{apId}/positions",
+      "target": "OCA\\NachweisCheck\\Controller\\WorkPackageApiController::setPositions",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages/{apId}/reports",
+      "target": "OCA\\NachweisCheck\\Controller\\ReportApiController::reports",
+      "openapi": [],
+      "source": "appinfo/routes.php:98 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages/{apId}/steps",
+      "target": "OCA\\NachweisCheck\\Controller\\ApStepApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages/{apId}/steps",
+      "target": "OCA\\NachweisCheck\\Controller\\ApStepApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages/{apId}/steps/{stepId}",
+      "target": "OCA\\NachweisCheck\\Controller\\ApStepApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:53 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages/{apId}/steps/{stepId}",
+      "target": "OCA\\NachweisCheck\\Controller\\ApStepApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/projects/{projectId}/workpackages/{apId}/steps/{stepId}/done",
+      "target": "OCA\\NachweisCheck\\Controller\\ApStepApiController::setDone",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/settings/access",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::accessConfig",
+      "openapi": [],
+      "source": "appinfo/routes.php:134 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/settings/access",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::saveAccessConfig",
+      "openapi": [],
+      "source": "appinfo/routes.php:135 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/settings/notify",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::notifyPref",
+      "openapi": [],
+      "source": "appinfo/routes.php:143 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/nachweischeck/api/v1/settings/notify",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::saveNotifyPref",
+      "openapi": [],
+      "source": "appinfo/routes.php:144 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/settings/seats",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::seats",
+      "openapi": [],
+      "source": "appinfo/routes.php:139 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/settings/seats",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::assignSeat",
+      "openapi": [],
+      "source": "appinfo/routes.php:140 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/nachweischeck/api/v1/settings/seats/{uid}",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::freeSeat",
+      "openapi": [],
+      "source": "appinfo/routes.php:147 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/settings/seats/remove",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::freeSeatPost",
+      "openapi": [],
+      "source": "appinfo/routes.php:146 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/api/v1/templates",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::templates",
+      "openapi": [],
+      "source": "appinfo/routes.php:133 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nachweischeck/api/v1/templates/install",
+      "target": "OCA\\NachweisCheck\\Controller\\AdminApiController::installTemplate",
+      "openapi": [],
+      "source": "appinfo/routes.php:145 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/portal",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalPageController::shell",
+      "openapi": [],
+      "source": "appinfo/routes.php:205 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/portal/{token}",
+      "target": "OCA\\NachweisCheck\\Controller\\PortalPageController::shellToken",
+      "openapi": [],
+      "source": "appinfo/routes.php:206 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/projects/{projectId}/calendar.ics",
+      "target": "OCA\\NachweisCheck\\Controller\\CalendarApiController::ics",
+      "openapi": [],
+      "source": "appinfo/routes.php:150 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/settings",
+      "target": "OCA\\NachweisCheck\\Controller\\PageController::settings",
+      "openapi": [],
+      "source": "appinfo/routes.php:162 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nachweischeck/settings/{section}",
+      "target": "OCA\\NachweisCheck\\Controller\\PageController::settingsSection",
+      "openapi": [],
+      "source": "appinfo/routes.php:163 routes",
+      "kind": "route"
+    }
+  ]
+}

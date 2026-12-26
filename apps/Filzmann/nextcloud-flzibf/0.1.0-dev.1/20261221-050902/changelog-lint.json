@@ -1,0 +1,47 @@
+{
+  "root": ".",
+  "app": {
+    "id": "flzibf",
+    "version": "0.1.0-dev.1"
+  },
+  "version": "0.1.0-dev.1",
+  "nightly": false,
+  "prerelease": true,
+  "section": "Unreleased",
+  "store": {
+    "languages": 97,
+    "asOf": "data/appstore.json of ncmake, read 2026-11-25"
+  },
+  "files": [
+    {
+      "name": "CHANGELOG.md",
+      "read": "en",
+      "utf8": true,
+      "bom": false,
+      "headed": true,
+      "body": "### Added\n\n- IBF domain fully migrated from `flzbqplanung` into this app (App-ID `flzibf`): `IbfController`, `IbfWebhookController`, IBF services (`IbfSyncService`, `IbfInitialSyncService`, `IbfOutboundSyncService`), `IbfSyncRepository`, `lib/Sync/*` (`IbfSyncConfig`, `IbfSyncSignature`).\n- Tables `flzibf_fortbildungen`, `flzibf_termine`, `flzibf_anmeldungen`, `flzibf_sync_state` (migrations `Version000001Date202701010001`–`...0004`) plus mirrored temporary admin access table `flzibf_admin_access` (`Version000002Date202701010001`, group `Datenschutzbeauftragte`, max 24 h, ADR 0004).\n- Routes: page `flzibf.page.index`; `/api/ibf-sync/webhook|health` (POST, HMAC-SHA256, Replay-Fenster 300 s); `/api/ibf/*`; `/api/admin/full-access*`.\n- Authorization: `AuthorizationService` with capability `ibf_planning` default-mapped to org roles `deputy_pdl`/`pdl` from the `flz_organization` V1 snapshot (missing snapshot => deny); `IbfPermissionProvider` rules `ibf.planning.manage`, `ibf.admin_access.manage`.\n- Capabilities: `ProductFamilyCapability` and `IbfParticipantCountsCapability` (contract `ibf-participant-counts-v1`, aggregates only, no personal data) — flzbqplanung consumes fail-closed.\n- Privacy: `IbfPersonalDataProvider` (subject types `nextcloud-user`, `ibf-anmeldung`), `NextcloudIbfPrivacySource` (reads only `flzibf_*` tables, no fallbacks), `IbfProcessingMetadataProvider` with catalog `resources/privacy-processing.json` (app_id `flzibf`, processing_id `ibf_registration_sync` incl. retention policy ID retained).\n- UI: `templates/index.php` + partials, `js/ibf.js`, `js/admin-access.js`, `js/main.js`, `css/style.css`; l10n de/en.\n- Contract `ibf-wp-sync-v1` v1.4: canonical copy moved to `flzibf/docs/ibf-wp-sync-v1.md` (NC endpoints `/apps/flzibf/api/ibf-sync/*`, tables `flzibf_*`, AppConfig under `flzibf`).\n- Tests: `php tests/run.php` (incl. `tests/Z4IbfCompletionContractTest.php`, `tests/IbfSyncContractTest.php`), `node tests/run-js.mjs`, `tests/nextcloud-compatibility-smoke.php`, `.github/workflows/tests.yml`.\n- Demo-Content gemäß systemweitem Auftrag DC-01: `IbfDemoPackService` (implementiert `DemoContentPackInterface` V1 aus dem Vendor-Bundle, Pack-ID `flzibf-demo`) installiert über `IbfDemoDataService` ausschließlich synthetische Demo-IBF-Daten (2 Fortbildungen mit Demo-Marker `flz-demo`, 3 Termine, 3 Anmeldungen) plus das Demokonto `flz-demo-ibf-anmeldung` (Gruppe `flz-demo-ibf`) über `DemoAccountProvisioningService` (gemeinsame Suite-Registry); `cleanup()` räumt app-eigene Daten + Demokonten idempotent auf, Fremddaten bleiben unberührt. Admin-Auslöser: `DemoAdminController` (serverseitiger Admin-Check, CSRF, `confirmed===true` sonst 400, 403 für Nicht-Admins; Routen `/api/admin/demo-pack/install|cleanup`), occ-Commands `flzibf:demo:seed` / `flzibf:demo:cleanup`, Admin-Sektion (`DemoSection`/`DemoAdminSettings`, `templates/partials/admin/demo.php` + `js/admin-demo.js`) und `DemoContentStateChangedListener` (bildet `DemoContentStateChangedEvent` 1:1 auf den app-eigenen AppConfig-Status `demo_content_active` ab). Vendor-Bundle `flz_shared` neu gerollt (enthält jetzt `DemoContentPackInterface`, `DemoContentStateChangedEvent`, erweiterte `DemoAccountProvisioningService`).\n\n### Changed\n\n- ProductFamily V1 skeleton completed and wired to real capability/listener registration in `AppInfo/Application.php`.\n\n### Deprecated\n\n- Nothing yet.\n\n### Removed\n\n- Nothing yet (IBF code was removed from `flzbqplanung`, not from this app).\n\n### Fixed\n\n- `IbfSyncRepository` null-safe reads for nullable columns (`updated_at`, `name`, `email`, `status`).\n\n### Security\n\n- Webhook signature verification (HMAC-SHA256 over `{timestamp}.{body}`, headers `X-FLZ-Sync-Timestamp`, `X-FLZ-Sync-Signature: sha256=...`, 300 s replay window); secret stored only under flzibf AppConfig, never read from flzbqplanung.\n- Fail-closed authorization and capability consumption; privacy providers without SQL/reflection/file fallbacks (negative tests).\n\n---\n*Document responsibility: CHANGELOG.md records only released changes per version; internal milestones stay in ROADMAP.md.*",
+      "own": {
+        "headed": false,
+        "body": ""
+      }
+    }
+  ],
+  "findings": [
+    {
+      "level": "warn",
+      "id": "changelog-section",
+      "lines": [
+        "CHANGELOG.md has no section for 0.1.0-dev.1.",
+        "  A tagged pre-release is a release of its own: make changelog writes its section and make tag asks for it. The App Store shows it with the stable 0.1.0."
+      ]
+    },
+    {
+      "level": "info",
+      "id": "changelog-prerelease",
+      "lines": [
+        "The App Store shows no changelog on the page of 0.1.0-dev.1.",
+        "  For a version with a '-' it reads the Unreleased section, which holds 36 lines in CHANGELOG.md. The section of 0.1.0-dev.1 appears with the stable 0.1.0, below that release's own section."
+      ]
+    }
+  ]
+}

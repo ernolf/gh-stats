@@ -1,0 +1,652 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\LibreFinanceNfse\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "vendor-shadows-server",
+      "level": "warn",
+      "places": [
+        "aws/aws-crt-php v1.2.7, in 3rdparty/ of Nextcloud 35 to 36",
+        "aws/aws-sdk-php 3.413.1, in 3rdparty/ of Nextcloud 35 to 36",
+        "guzzlehttp/guzzle 8.6.5, in 3rdparty/ of Nextcloud 35 to 36",
+        "guzzlehttp/promises 3.2.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "guzzlehttp/psr7 3.6.1, in 3rdparty/ of Nextcloud 35 to 36",
+        "masterminds/html5 2.13.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "mtdowling/jmespath.php 2.11.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "psr/cache 3.0.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "psr/http-client 1.0.3, in 3rdparty/ of Nextcloud 35 to 36",
+        "psr/http-factory 1.1.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "psr/http-message 2.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "psr/log 3.0.2, in 3rdparty/ of Nextcloud 35 to 36",
+        "symfony/deprecation-contracts v3.8.1, in 3rdparty/ of Nextcloud 35 to 36",
+        "symfony/filesystem v7.4.26, in 3rdparty/ of Nextcloud 35 to 36"
+      ],
+      "lines": [
+        "vendor/ ships 14 packages that the server ships itself in a major of Nextcloud 35 to 36. Both copies define the same classes, and the autoloader that is asked first decides which version runs.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  aws/aws-crt-php v1.2.7, in 3rdparty/ of Nextcloud 35 to 36",
+        "  aws/aws-sdk-php 3.413.1, in 3rdparty/ of Nextcloud 35 to 36",
+        "  guzzlehttp/guzzle 8.6.5, in 3rdparty/ of Nextcloud 35 to 36",
+        "  guzzlehttp/promises 3.2.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "  guzzlehttp/psr7 3.6.1, in 3rdparty/ of Nextcloud 35 to 36",
+        "  masterminds/html5 2.13.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "  mtdowling/jmespath.php 2.11.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "  psr/cache 3.0.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "  psr/http-client 1.0.3, in 3rdparty/ of Nextcloud 35 to 36",
+        "  psr/http-factory 1.1.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "  psr/http-message 2.0, in 3rdparty/ of Nextcloud 35 to 36",
+        "  psr/log 3.0.2, in 3rdparty/ of Nextcloud 35 to 36",
+        "  symfony/deprecation-contracts v3.8.1, in 3rdparty/ of Nextcloud 35 to 36",
+        "  symfony/filesystem v7.4.26, in 3rdparty/ of Nextcloud 35 to 36"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 11
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Service/DraftService.php:92 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Service/FiscalSubmissionRepository.php:123 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/FiscalSubmissionRepository.php:127 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "lines": [
+        "3 uses in 2 files of the public API that is deprecated in Nextcloud 35 to 36. The text of the tag names the replacement where it has one.",
+        "  lib/Service/DraftService.php:92 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Service/FiscalSubmissionRepository.php:123 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/FiscalSubmissionRepository.php:127 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/AdnSyncService.php:283",
+        "lib/Service/CategoryIssuancePolicyService.php:77",
+        "lib/Service/DraftService.php:77",
+        "lib/Service/FiscalEvidenceRepository.php:333",
+        "lib/Service/FiscalSubmissionRepository.php:292",
+        "lib/Service/InvoiceNfseService.php:346",
+        "lib/Service/InvoiceNfseService.php:635",
+        "lib/Service/IssuerProfileService.php:246",
+        "lib/Service/NfseMailService.php:388"
+      ],
+      "lines": [
+        "9 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/AdnSyncService.php:283",
+        "  lib/Service/CategoryIssuancePolicyService.php:77",
+        "  lib/Service/DraftService.php:77",
+        "  lib/Service/FiscalEvidenceRepository.php:333",
+        "  lib/Service/FiscalSubmissionRepository.php:292",
+        "  lib/Service/InvoiceNfseService.php:346",
+        "  lib/Service/InvoiceNfseService.php:635",
+        "  lib/Service/IssuerProfileService.php:246",
+        "  lib/Service/NfseMailService.php:388"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/AdnSyncService.php:318 time()",
+        "lib/Service/AdnSyncService.php:333 time()",
+        "lib/Service/AdnSyncService.php:336 time()",
+        "lib/Service/AdnSyncService.php:369 time()",
+        "lib/Service/AdnSyncService.php:369 time()",
+        "lib/Service/AdnSyncService.php:382 time()",
+        "lib/Service/ApproximateTaxSourceService.php:98 time()",
+        "lib/Service/BulkNfseService.php:256 time()",
+        "lib/Service/CategoryIssuancePolicyService.php:105 time()",
+        "lib/Service/DraftService.php:90 time()",
+        "lib/Service/FiscalCredentialResolver.php:46 time()",
+        "lib/Service/FiscalEvidenceRepository.php:58 time()",
+        "lib/Service/FiscalEvidenceRepository.php:155 time()",
+        "lib/Service/FiscalEvidenceRepository.php:204 time()",
+        "lib/Service/FiscalEvidenceRepository.php:238 time()",
+        "lib/Service/FiscalEvidenceRepository.php:287 time()",
+        "lib/Service/FiscalEvidenceRepository.php:310 time()",
+        "lib/Service/FiscalEvidenceRepository.php:360 time()",
+        "lib/Service/FiscalEvidenceService.php:571 time()",
+        "lib/Service/FiscalSubmissionRepository.php:218 time()",
+        "lib/Service/FiscalSubmissionRepository.php:267 time()",
+        "lib/Service/FiscalSubmissionRepository.php:334 time()",
+        "lib/Service/FiscalSubmissionService.php:381 time()",
+        "lib/Service/InvoiceNfseService.php:445 time()",
+        "lib/Service/InvoiceNfseService.php:641 time()",
+        "lib/Service/InvoiceNfseService.php:660 time()",
+        "lib/Service/IssuerProfileService.php:276 time()",
+        "lib/Service/IssuerProfileService.php:556 time()",
+        "lib/Service/NfseMailService.php:123 time()",
+        "lib/Service/NfseMailService.php:128 time()",
+        "lib/Service/NfseMailService.php:464 time()",
+        "lib/Service/NfseMailService.php:521 time()",
+        "lib/Service/NfseMailService.php:718 time()",
+        "lib/Service/TaxAssociationService.php:427 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 34 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/AdnSyncService.php:318 time()",
+        "  lib/Service/AdnSyncService.php:333 time()",
+        "  lib/Service/AdnSyncService.php:336 time()",
+        "  lib/Service/AdnSyncService.php:369 time()",
+        "  lib/Service/AdnSyncService.php:369 time()",
+        "  lib/Service/AdnSyncService.php:382 time()",
+        "  lib/Service/ApproximateTaxSourceService.php:98 time()",
+        "  lib/Service/BulkNfseService.php:256 time()",
+        "  lib/Service/CategoryIssuancePolicyService.php:105 time()",
+        "  lib/Service/DraftService.php:90 time()",
+        "  lib/Service/FiscalCredentialResolver.php:46 time()",
+        "  lib/Service/FiscalEvidenceRepository.php:58 time()",
+        "  lib/Service/FiscalEvidenceRepository.php:155 time()",
+        "  lib/Service/FiscalEvidenceRepository.php:204 time()",
+        "  lib/Service/FiscalEvidenceRepository.php:238 time()",
+        "  lib/Service/FiscalEvidenceRepository.php:287 time()",
+        "  lib/Service/FiscalEvidenceRepository.php:310 time()",
+        "  lib/Service/FiscalEvidenceRepository.php:360 time()",
+        "  lib/Service/FiscalEvidenceService.php:571 time()",
+        "  lib/Service/FiscalSubmissionRepository.php:218 time()",
+        "  lib/Service/FiscalSubmissionRepository.php:267 time()",
+        "  lib/Service/FiscalSubmissionRepository.php:334 time()",
+        "  lib/Service/FiscalSubmissionService.php:381 time()",
+        "  lib/Service/InvoiceNfseService.php:445 time()",
+        "  lib/Service/InvoiceNfseService.php:641 time()",
+        "  lib/Service/InvoiceNfseService.php:660 time()",
+        "  lib/Service/IssuerProfileService.php:276 time()",
+        "  lib/Service/IssuerProfileService.php:556 time()",
+        "  lib/Service/NfseMailService.php:123 time()",
+        "  lib/Service/NfseMailService.php:128 time()",
+        "  lib/Service/NfseMailService.php:464 time()",
+        "  lib/Service/NfseMailService.php:521 time()",
+        "  lib/Service/NfseMailService.php:718 time()",
+        "  lib/Service/TaxAssociationService.php:427 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 31
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/FiscalSubmissionRepository.php:84 getValueInt()",
+        "lib/Service/FiscalSubmissionRepository.php:87 getValueInt()",
+        "lib/Service/FiscalSubmissionRepository.php:102 setValueInt()",
+        "lib/Service/FiscalSubmissionRepository.php:130 setValueInt()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 4 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/FiscalSubmissionRepository.php:84 getValueInt()",
+        "  lib/Service/FiscalSubmissionRepository.php:87 getValueInt()",
+        "  lib/Service/FiscalSubmissionRepository.php:102 setValueInt()",
+        "  lib/Service/FiscalSubmissionRepository.php:130 setValueInt()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version000600Date20261219150000.php:60 a column of lfn_issuer_profiles whose name is no constant",
+        "lib/Migration/Version001400Date20261224120000.php:40 a column of lfn_issuer_profiles whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version000600Date20261219150000.php:60 a column of lfn_issuer_profiles whose name is no constant",
+        "  lib/Migration/Version001400Date20261224120000.php:40 a column of lfn_issuer_profiles whose name is no constant"
+      ]
+    }
+  ],
+  "endpoints": 53,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/adn/documents",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\AdnController::documents",
+      "openapi": [],
+      "source": "lib/Controller/AdnController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/adn/documents/{adnId}",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\AdnController::document",
+      "openapi": [],
+      "source": "lib/Controller/AdnController.php:50",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/adn/status",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\AdnController::status",
+      "openapi": [],
+      "source": "lib/Controller/AdnController.php:35",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/adn/sync",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\AdnController::sync",
+      "openapi": [],
+      "source": "lib/Controller/AdnController.php:29",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/approximate-taxes",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\ApproximateTaxSourceController::index",
+      "openapi": [],
+      "source": "lib/Controller/ApproximateTaxSourceController.php:25",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/approximate-taxes",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\ApproximateTaxSourceController::create",
+      "openapi": [],
+      "source": "lib/Controller/ApproximateTaxSourceController.php:32",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/category-issuance",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\CategoryIssuanceController::index",
+      "openapi": [],
+      "source": "lib/Controller/CategoryIssuanceController.php:21",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/category-issuance",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\CategoryIssuanceController::store",
+      "openapi": [],
+      "source": "lib/Controller/CategoryIssuanceController.php:27",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/dps-numbering",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalSubmissionController::numbering",
+      "openapi": [],
+      "source": "lib/Controller/FiscalSubmissionController.php:98",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/dps-numbering",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalSubmissionController::setLastIssuedNumber",
+      "openapi": [],
+      "source": "lib/Controller/FiscalSubmissionController.php:108",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/dps-numbering/sync",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalSubmissionController::syncNumbering",
+      "openapi": [],
+      "source": "lib/Controller/FiscalSubmissionController.php:120",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/cancel-fiscal-document",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalEvidenceController::cancel",
+      "openapi": [],
+      "source": "lib/Controller/FiscalEvidenceController.php:68",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/consult-fiscal-evidence",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalEvidenceController::consult",
+      "openapi": [],
+      "source": "lib/Controller/FiscalEvidenceController.php:47",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/consult-submission",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalSubmissionController::consult",
+      "openapi": [],
+      "source": "lib/Controller/FiscalSubmissionController.php:88",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/email",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\NfseMailController::sendDraft",
+      "openapi": [],
+      "source": "lib/Controller/NfseMailController.php:73",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/email-log",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\NfseMailController::draftLog",
+      "openapi": [],
+      "source": "lib/Controller/NfseMailController.php:82",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/fiscal-evidence",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalEvidenceController::show",
+      "openapi": [],
+      "source": "lib/Controller/FiscalEvidenceController.php:26",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/fiscal-evidence/{artifactId}",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalEvidenceController::artifact",
+      "openapi": [],
+      "source": "lib/Controller/FiscalEvidenceController.php:36",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/prepare-dps",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\DpsPreparationController::prepare",
+      "openapi": [],
+      "source": "lib/Controller/DpsPreparationController.php:23",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/store-fiscal-files",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalEvidenceController::storeFiles",
+      "openapi": [],
+      "source": "lib/Controller/FiscalEvidenceController.php:58",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/submission-status",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalSubmissionController::status",
+      "openapi": [],
+      "source": "lib/Controller/FiscalSubmissionController.php:78",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/submit",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalSubmissionController::submitToProfileEnvironment",
+      "openapi": [],
+      "source": "lib/Controller/FiscalSubmissionController.php:43",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/drafts/{draftId}/submit-restricted",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalSubmissionController::submit",
+      "openapi": [],
+      "source": "lib/Controller/FiscalSubmissionController.php:30",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoice-nfse",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\InvoiceNfseController::index",
+      "openapi": [],
+      "source": "lib/Controller/InvoiceNfseController.php:49",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoice-nfse/bulk",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\BulkNfseController::run",
+      "openapi": [],
+      "source": "lib/Controller/BulkNfseController.php:34",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoice-nfse/bulk-runs",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\BulkNfseController::runs",
+      "openapi": [],
+      "source": "lib/Controller/BulkNfseController.php:47",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\InvoiceNfseController::show",
+      "openapi": [],
+      "source": "lib/Controller/InvoiceNfseController.php:40",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\InvoiceNfseController::create",
+      "openapi": [],
+      "source": "lib/Controller/InvoiceNfseController.php:30",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse/cancel",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\InvoiceNfseController::cancel",
+      "openapi": [],
+      "source": "lib/Controller/InvoiceNfseController.php:84",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse/discard",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\InvoiceNfseController::discard",
+      "openapi": [],
+      "source": "lib/Controller/InvoiceNfseController.php:119",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse/email",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\NfseMailController::sendInvoice",
+      "openapi": [],
+      "source": "lib/Controller/NfseMailController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse/email-log",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\NfseMailController::invoiceLog",
+      "openapi": [],
+      "source": "lib/Controller/NfseMailController.php:65",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse/store-files",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\InvoiceNfseController::storeFiles",
+      "openapi": [],
+      "source": "lib/Controller/InvoiceNfseController.php:131",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse/submit",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\InvoiceNfseController::submit",
+      "openapi": [],
+      "source": "lib/Controller/InvoiceNfseController.php:56",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/invoices/{documentId}/nfse/substitute",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\InvoiceNfseController::substitute",
+      "openapi": [],
+      "source": "lib/Controller/InvoiceNfseController.php:106",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/issuer-profile",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\IssuerProfileController::show",
+      "openapi": [],
+      "source": "lib/Controller/IssuerProfileController.php:21",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/issuer-profile",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\IssuerProfileController::save",
+      "openapi": [],
+      "source": "lib/Controller/IssuerProfileController.php:33",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/issuer-readiness",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\IssuerProfileController::readiness",
+      "openapi": [],
+      "source": "lib/Controller/IssuerProfileController.php:27",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/mail-settings",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\NfseMailController::settings",
+      "openapi": [],
+      "source": "lib/Controller/NfseMailController.php:31",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/mail-settings",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\NfseMailController::saveSettings",
+      "openapi": [],
+      "source": "lib/Controller/NfseMailController.php:38",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/municipal-parameters",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalLookupController::municipalParameters",
+      "openapi": [],
+      "source": "lib/Controller/FiscalLookupController.php:49",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/nfse-report",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\BulkNfseController::report",
+      "openapi": [],
+      "source": "lib/Controller/BulkNfseController.php:55",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/tax-associations",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\TaxAssociationController::index",
+      "openapi": [],
+      "source": "lib/Controller/TaxAssociationController.php:27",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/tax-associations",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\TaxAssociationController::create",
+      "openapi": [],
+      "source": "lib/Controller/TaxAssociationController.php:33",
+      "kind": "route"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/tax-associations/{associationId}",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\TaxAssociationController::revise",
+      "openapi": [],
+      "source": "lib/Controller/TaxAssociationController.php:41",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/companies/{companyId}/tax-associations/catalog",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\TaxAssociationController::catalog",
+      "openapi": [],
+      "source": "lib/Controller/TaxAssociationController.php:21",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/drafts",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\DraftController::index",
+      "openapi": [],
+      "source": "lib/Controller/DraftController.php:18",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/drafts",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\DraftController::create",
+      "openapi": [],
+      "source": "lib/Controller/DraftController.php:23",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/lookups/lc116-services",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalLookupController::lc116Services",
+      "openapi": [],
+      "source": "lib/Controller/FiscalLookupController.php:37",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/lookups/municipalities/{uf}",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalLookupController::municipalities",
+      "openapi": [],
+      "source": "lib/Controller/FiscalLookupController.php:31",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/lookups/national-services",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalLookupController::nationalServices",
+      "openapi": [],
+      "source": "lib/Controller/FiscalLookupController.php:43",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/api/spaces/{spaceId}/lookups/ufs",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\FiscalLookupController::ufs",
+      "openapi": [],
+      "source": "lib/Controller/FiscalLookupController.php:25",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_nfse/spaces/{spaceId}",
+      "target": "OCA\\LibreFinanceNfse\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:38",
+      "kind": "route"
+    }
+  ]
+}

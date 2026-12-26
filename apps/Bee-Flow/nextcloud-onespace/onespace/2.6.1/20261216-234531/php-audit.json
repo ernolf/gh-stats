@@ -1,0 +1,169 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\OneSpace\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/onespace/items/{view}  onespace.files.items  lib/Controller/FilesController.php:39",
+        "PUT /index.php/apps/onespace/favorite/{id}  onespace.files.favorite  lib/Controller/FilesController.php:118",
+        "PUT /index.php/apps/onespace/layout  onespace.page.layout  lib/Controller/PageController.php:65",
+        "GET /index.php/apps/onespace/planner/boards  onespace.planner.boards  lib/Controller/PlannerController.php:44",
+        "GET /index.php/apps/onespace/planner/boards/{boardId}  onespace.planner.board  lib/Controller/PlannerController.php:58",
+        "GET /index.php/apps/onespace/planner/people  onespace.planner.people  lib/Controller/PlannerController.php:64",
+        "POST /index.php/apps/onespace/planner/boards  onespace.planner.create  lib/Controller/PlannerController.php:70",
+        "POST /index.php/apps/onespace/planner/boards/{boardId}  onespace.planner.command  lib/Controller/PlannerController.php:81",
+        "POST /index.php/apps/onespace/planner/boards/{boardId}/files  onespace.planner.upload  lib/Controller/PlannerController.php:89",
+        "GET /index.php/apps/onespace/planner/boards/{boardId}/files/{fileId}  onespace.planner.download  lib/Controller/PlannerController.php:97"
+      ],
+      "lines": [
+        "Nothing in the app calls 10 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 3 files of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/onespace/items/{view}  onespace.files.items  lib/Controller/FilesController.php:39",
+        "  PUT /index.php/apps/onespace/favorite/{id}  onespace.files.favorite  lib/Controller/FilesController.php:118",
+        "  PUT /index.php/apps/onespace/layout  onespace.page.layout  lib/Controller/PageController.php:65",
+        "  GET /index.php/apps/onespace/planner/boards  onespace.planner.boards  lib/Controller/PlannerController.php:44",
+        "  GET /index.php/apps/onespace/planner/boards/{boardId}  onespace.planner.board  lib/Controller/PlannerController.php:58",
+        "  GET /index.php/apps/onespace/planner/people  onespace.planner.people  lib/Controller/PlannerController.php:64",
+        "  POST /index.php/apps/onespace/planner/boards  onespace.planner.create  lib/Controller/PlannerController.php:70",
+        "  POST /index.php/apps/onespace/planner/boards/{boardId}  onespace.planner.command  lib/Controller/PlannerController.php:81",
+        "  POST /index.php/apps/onespace/planner/boards/{boardId}/files  onespace.planner.upload  lib/Controller/PlannerController.php:89",
+        "  GET /index.php/apps/onespace/planner/boards/{boardId}/files/{fileId}  onespace.planner.download  lib/Controller/PlannerController.php:97"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/PlannerIdentities.php:44",
+        "lib/Service/PlannerStore.php:103",
+        "lib/Service/PlannerStore.php:143"
+      ],
+      "lines": [
+        "3 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/PlannerIdentities.php:44",
+        "  lib/Service/PlannerStore.php:103",
+        "  lib/Service/PlannerStore.php:143"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/PlannerBoard.php:29 time()",
+        "lib/Service/PlannerBoard.php:44 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 2 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/PlannerBoard.php:29 time()",
+        "  lib/Service/PlannerBoard.php:44 time()"
+      ]
+    }
+  ],
+  "endpoints": 11,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/",
+      "target": "OCA\\OneSpace\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:31",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/onespace/favorite/{id}",
+      "target": "OCA\\OneSpace\\Controller\\FilesController::favorite",
+      "openapi": [],
+      "source": "lib/Controller/FilesController.php:118",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/items/{view}",
+      "target": "OCA\\OneSpace\\Controller\\FilesController::items",
+      "openapi": [],
+      "source": "lib/Controller/FilesController.php:39",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/onespace/layout",
+      "target": "OCA\\OneSpace\\Controller\\PageController::layout",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:65",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/planner/boards",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::boards",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:44",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/planner/boards",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::create",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/planner/boards/{boardId}",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::board",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:58",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/planner/boards/{boardId}",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::command",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:81",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/planner/boards/{boardId}/files",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::upload",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:89",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/planner/boards/{boardId}/files/{fileId}",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::download",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:97",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/planner/people",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::people",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:64",
+      "kind": "route"
+    }
+  ]
+}

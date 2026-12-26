@@ -1,0 +1,953 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\OpenAgenda\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/Controller/WidgetIconController.php:91 new IntlDateFormatter (intl)",
+        "lib/Controller/WidgetIconController.php:91 IntlDateFormatter::NONE (intl)",
+        "lib/Controller/WidgetIconController.php:91 IntlDateFormatter::NONE (intl)",
+        "lib/OpenCase/Mock/MockOpenCaseAdapter.php:181 iconv() (iconv)",
+        "lib/Pdf/PdfWriter.php:190 iconv() (iconv)",
+        "lib/Service/CalendarService.php:211 iconv() (iconv)",
+        "lib/Service/ProtocolService.php:201 iconv() (iconv)"
+      ],
+      "lines": [
+        "The code uses PHP extensions that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether they are loaded, and appinfo/info.xml does not list them as <lib>: iconv, intl.",
+        "  The server checks <lib> before it enables the app. Without <lib>iconv</lib>, <lib>intl</lib> in <dependencies> the app is enabled anyway, and the first call into a missing one fails at runtime.",
+        "  Where the app runs without one of them, ask extension_loaded(), class_exists() or function_exists() in the same file first, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/Controller/WidgetIconController.php:91 new IntlDateFormatter (intl)",
+        "  lib/Controller/WidgetIconController.php:91 IntlDateFormatter::NONE (intl)",
+        "  lib/Controller/WidgetIconController.php:91 IntlDateFormatter::NONE (intl)",
+        "  lib/OpenCase/Mock/MockOpenCaseAdapter.php:181 iconv() (iconv)",
+        "  lib/Pdf/PdfWriter.php:190 iconv() (iconv)",
+        "  lib/Service/CalendarService.php:211 iconv() (iconv)",
+        "  lib/Service/ProtocolService.php:201 iconv() (iconv)"
+      ],
+      "folds": [
+        {
+          "at": 6,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/openagenda/api/v1/items  openagenda.agendaitem.index  lib/Controller/AgendaItemController.php:37",
+        "POST /index.php/apps/openagenda/api/v1/items  openagenda.agendaitem.create  lib/Controller/AgendaItemController.php:43",
+        "GET /index.php/apps/openagenda/api/v1/audit  openagenda.audit.index  lib/Controller/AuditController.php:33",
+        "GET /index.php/apps/openagenda/api/v1/me/calendar  openagenda.calendar.subscription  lib/Controller/CalendarController.php:55",
+        "POST /index.php/apps/openagenda/api/v1/me/calendar/token  openagenda.calendar.rotate  lib/Controller/CalendarController.php:61",
+        "DELETE /index.php/apps/openagenda/api/v1/me/calendar/token  openagenda.calendar.revoke  lib/Controller/CalendarController.php:67",
+        "GET /index.php/apps/openagenda/api/v1/committees  openagenda.committee.index  lib/Controller/CommitteeController.php:30",
+        "POST /index.php/apps/openagenda/api/v1/committees  openagenda.committee.create  lib/Controller/CommitteeController.php:51",
+        "GET /index.php/apps/openagenda/api/v1/dashboard  openagenda.dashboard.show  lib/Controller/DashboardController.php:27",
+        "GET /index.php/apps/openagenda/api/v1/me  openagenda.me.show  lib/Controller/MeController.php:31",
+        "GET /index.php/apps/openagenda/api/v1/meetings  openagenda.meeting.index  lib/Controller/MeetingController.php:40",
+        "POST /index.php/apps/openagenda/api/v1/meetings  openagenda.meeting.create  lib/Controller/MeetingController.php:96",
+        "GET /index.php/apps/openagenda/api/v1/opencase/cases  openagenda.opencase.search  lib/Controller/OpenCaseController.php:35",
+        "GET /index.php/apps/openagenda/api/v1/politicians  openagenda.politician.index  lib/Controller/PoliticianController.php:30",
+        "POST /index.php/apps/openagenda/api/v1/politicians  openagenda.politician.create  lib/Controller/PoliticianController.php:36",
+        "GET /index.php/apps/openagenda/api/v1/parties  openagenda.politician.parties  lib/Controller/PoliticianController.php:58",
+        "GET /index.php/apps/openagenda/api/v1/settings  openagenda.settings.show  lib/Controller/SettingsController.php:31",
+        "PUT /index.php/apps/openagenda/api/v1/settings  openagenda.settings.update  lib/Controller/SettingsController.php:40",
+        "GET /index.php/apps/openagenda/api/v1/users  openagenda.userdirectory.search  lib/Controller/UserDirectoryController.php:31"
+      ],
+      "lines": [
+        "Nothing in the app calls 19 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 55 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/openagenda/api/v1/items  openagenda.agendaitem.index  lib/Controller/AgendaItemController.php:37",
+        "  POST /index.php/apps/openagenda/api/v1/items  openagenda.agendaitem.create  lib/Controller/AgendaItemController.php:43",
+        "  GET /index.php/apps/openagenda/api/v1/audit  openagenda.audit.index  lib/Controller/AuditController.php:33",
+        "  GET /index.php/apps/openagenda/api/v1/me/calendar  openagenda.calendar.subscription  lib/Controller/CalendarController.php:55",
+        "  POST /index.php/apps/openagenda/api/v1/me/calendar/token  openagenda.calendar.rotate  lib/Controller/CalendarController.php:61",
+        "  DELETE /index.php/apps/openagenda/api/v1/me/calendar/token  openagenda.calendar.revoke  lib/Controller/CalendarController.php:67",
+        "  GET /index.php/apps/openagenda/api/v1/committees  openagenda.committee.index  lib/Controller/CommitteeController.php:30",
+        "  POST /index.php/apps/openagenda/api/v1/committees  openagenda.committee.create  lib/Controller/CommitteeController.php:51",
+        "  GET /index.php/apps/openagenda/api/v1/dashboard  openagenda.dashboard.show  lib/Controller/DashboardController.php:27",
+        "  GET /index.php/apps/openagenda/api/v1/me  openagenda.me.show  lib/Controller/MeController.php:31",
+        "  GET /index.php/apps/openagenda/api/v1/meetings  openagenda.meeting.index  lib/Controller/MeetingController.php:40",
+        "  POST /index.php/apps/openagenda/api/v1/meetings  openagenda.meeting.create  lib/Controller/MeetingController.php:96",
+        "  GET /index.php/apps/openagenda/api/v1/opencase/cases  openagenda.opencase.search  lib/Controller/OpenCaseController.php:35",
+        "  GET /index.php/apps/openagenda/api/v1/politicians  openagenda.politician.index  lib/Controller/PoliticianController.php:30",
+        "  POST /index.php/apps/openagenda/api/v1/politicians  openagenda.politician.create  lib/Controller/PoliticianController.php:36",
+        "  GET /index.php/apps/openagenda/api/v1/parties  openagenda.politician.parties  lib/Controller/PoliticianController.php:58",
+        "  GET /index.php/apps/openagenda/api/v1/settings  openagenda.settings.show  lib/Controller/SettingsController.php:31",
+        "  PUT /index.php/apps/openagenda/api/v1/settings  openagenda.settings.update  lib/Controller/SettingsController.php:40",
+        "  GET /index.php/apps/openagenda/api/v1/users  openagenda.userdirectory.search  lib/Controller/UserDirectoryController.php:31"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/Controller/WidgetIconController.php:91 new IntlDateFormatter (intl)",
+        "lib/Controller/WidgetIconController.php:91 IntlDateFormatter::NONE (intl)",
+        "lib/Controller/WidgetIconController.php:91 IntlDateFormatter::NONE (intl)",
+        "lib/OpenCase/Mock/MockOpenCaseAdapter.php:181 iconv() (iconv)",
+        "lib/Pdf/PdfWriter.php:190 iconv() (iconv)",
+        "lib/Service/CalendarService.php:211 iconv() (iconv)",
+        "lib/Service/ProtocolService.php:201 iconv() (iconv)"
+      ],
+      "lines": [
+        "composer.json does not require 2 PHP extensions the code uses without asking first: ext-iconv, ext-intl.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/Controller/WidgetIconController.php:91 new IntlDateFormatter (intl)",
+        "  lib/Controller/WidgetIconController.php:91 IntlDateFormatter::NONE (intl)",
+        "  lib/Controller/WidgetIconController.php:91 IntlDateFormatter::NONE (intl)",
+        "  lib/OpenCase/Mock/MockOpenCaseAdapter.php:181 iconv() (iconv)",
+        "  lib/Pdf/PdfWriter.php:190 iconv() (iconv)",
+        "  lib/Service/CalendarService.php:211 iconv() (iconv)",
+        "  lib/Service/ProtocolService.php:201 iconv() (iconv)"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/ProtocolController.php:176 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies"
+      ],
+      "lines": [
+        "1 use in 1 file of the public API that is deprecated in Nextcloud 34 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/ProtocolController.php:176 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/Demo/DemoSeeder.php:192"
+      ],
+      "lines": [
+        "1 transaction is opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/Demo/DemoSeeder.php:192"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Calendar/IcsBuilder.php:25 time()",
+        "lib/Migration/SeedPoliticalParties.php:47 time()",
+        "lib/Migration/Version000400Date20261203000000.php:67 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 3 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Calendar/IcsBuilder.php:25 time()",
+        "  lib/Migration/SeedPoliticalParties.php:47 time()",
+        "  lib/Migration/Version000400Date20261203000000.php:67 time()"
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Migration/AddPoliticiansToGroup.php:34 getValueBool()",
+        "lib/Migration/AddPoliticiansToGroup.php:39 setValueBool()",
+        "lib/Migration/RemoveGroupLimit.php:34 getValueBool()",
+        "lib/Migration/RemoveGroupLimit.php:41 setValueBool()",
+        "lib/OpenCase/InProcess/InProcessOpenCaseAdapter.php:399 getValueString()",
+        "lib/OpenCase/InProcess/InProcessOpenCaseAdapter.php:405 getValueString()",
+        "lib/OpenCase/InProcess/InProcessOpenCaseAdapter.php:528 getValueString()",
+        "lib/OpenCase/Mock/MockOpenCaseAdapter.php:214 getValueString()",
+        "lib/OpenCase/Mock/MockOpenCaseAdapter.php:294 getValueString()",
+        "lib/OpenCase/OpenCaseAdapterFactory.php:38 getValueString()",
+        "lib/Service/SettingsService.php:83 getValueBool()",
+        "lib/Service/SettingsService.php:91 getValueBool()",
+        "lib/Service/SettingsService.php:96 getValueString()",
+        "lib/Service/SettingsService.php:102 getValueString()",
+        "lib/Service/SettingsService.php:107 getValueString()",
+        "lib/Service/SettingsService.php:111 getValueString()",
+        "lib/Service/SettingsService.php:128 getValueInt()",
+        "lib/Service/SettingsService.php:135 getValueInt()",
+        "lib/Service/SettingsService.php:163 getValueString()",
+        "lib/Service/SettingsService.php:164 getValueString()",
+        "lib/Service/SettingsService.php:165 getValueString()",
+        "lib/Service/SettingsService.php:308 setValueString()",
+        "lib/Service/SettingsService.php:311 setValueString()",
+        "lib/Service/SettingsService.php:314 setValueBool()",
+        "lib/Service/SettingsService.php:317 setValueBool()",
+        "lib/Service/SettingsService.php:320 setValueInt()",
+        "lib/Service/SettingsService.php:323 setValueString()",
+        "lib/Service/SettingsService.php:326 setValueString()",
+        "lib/Service/SettingsService.php:329 setValueString()",
+        "lib/Service/SettingsService.php:335 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 30 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Migration/AddPoliticiansToGroup.php:34 getValueBool()",
+        "  lib/Migration/AddPoliticiansToGroup.php:39 setValueBool()",
+        "  lib/Migration/RemoveGroupLimit.php:34 getValueBool()",
+        "  lib/Migration/RemoveGroupLimit.php:41 setValueBool()",
+        "  lib/OpenCase/InProcess/InProcessOpenCaseAdapter.php:399 getValueString()",
+        "  lib/OpenCase/InProcess/InProcessOpenCaseAdapter.php:405 getValueString()",
+        "  lib/OpenCase/InProcess/InProcessOpenCaseAdapter.php:528 getValueString()",
+        "  lib/OpenCase/Mock/MockOpenCaseAdapter.php:214 getValueString()",
+        "  lib/OpenCase/Mock/MockOpenCaseAdapter.php:294 getValueString()",
+        "  lib/OpenCase/OpenCaseAdapterFactory.php:38 getValueString()",
+        "  lib/Service/SettingsService.php:83 getValueBool()",
+        "  lib/Service/SettingsService.php:91 getValueBool()",
+        "  lib/Service/SettingsService.php:96 getValueString()",
+        "  lib/Service/SettingsService.php:102 getValueString()",
+        "  lib/Service/SettingsService.php:107 getValueString()",
+        "  lib/Service/SettingsService.php:111 getValueString()",
+        "  lib/Service/SettingsService.php:128 getValueInt()",
+        "  lib/Service/SettingsService.php:135 getValueInt()",
+        "  lib/Service/SettingsService.php:163 getValueString()",
+        "  lib/Service/SettingsService.php:164 getValueString()",
+        "  lib/Service/SettingsService.php:165 getValueString()",
+        "  lib/Service/SettingsService.php:308 setValueString()",
+        "  lib/Service/SettingsService.php:311 setValueString()",
+        "  lib/Service/SettingsService.php:314 setValueBool()",
+        "  lib/Service/SettingsService.php:317 setValueBool()",
+        "  lib/Service/SettingsService.php:320 setValueInt()",
+        "  lib/Service/SettingsService.php:323 setValueString()",
+        "  lib/Service/SettingsService.php:326 setValueString()",
+        "  lib/Service/SettingsService.php:329 setValueString()",
+        "  lib/Service/SettingsService.php:335 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 27
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/openagenda/api/public/v1/meetings  openagenda.publicapi.meetings  lib/Controller/PublicApiController.php:35"
+      ],
+      "lines": [
+        "Nothing in the app names 1 GET route outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/openagenda/api/public/v1/meetings  openagenda.publicapi.meetings  lib/Controller/PublicApiController.php:35"
+      ]
+    },
+    {
+      "id": "ocs-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /ocs/v2.php/apps/openagenda/api  ocs.openagenda.api.index  lib/Controller/ApiController.php:29"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 OCS route. OCS is there for clients outside the app, so this is no defect in itself.",
+        "  GET /ocs/v2.php/apps/openagenda/api  ocs.openagenda.api.index  lib/Controller/ApiController.php:29"
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version001100Date20261205100000.php:33 a column of oa_committee_members whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version001100Date20261205100000.php:33 a column of oa_committee_members whose name is no constant"
+      ]
+    }
+  ],
+  "endpoints": 83,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/",
+      "target": "OCA\\OpenAgenda\\Controller\\PageController::index",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PageController.php:38",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/{path}",
+      "target": "OCA\\OpenAgenda\\Controller\\PageController::index",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PageController.php:39",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/public/v1/meetings",
+      "target": "OCA\\OpenAgenda\\Controller\\PublicApiController::meetings",
+      "openapi": [],
+      "source": "lib/Controller/PublicApiController.php:35",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/public/v1/meetings/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\PublicApiController::meeting",
+      "openapi": [],
+      "source": "lib/Controller/PublicApiController.php:43",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/public/v1/meetings/{id}/items/{number}/attachments/{index}/files",
+      "target": "OCA\\OpenAgenda\\Controller\\PublicAttachmentController::files",
+      "openapi": [],
+      "source": "lib/Controller/PublicAttachmentController.php:39",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/public/v1/meetings/{id}/items/{number}/attachments/{index}/files/{fileId}",
+      "target": "OCA\\OpenAgenda\\Controller\\PublicAttachmentController::download",
+      "openapi": [],
+      "source": "lib/Controller/PublicAttachmentController.php:54",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/audit",
+      "target": "OCA\\OpenAgenda\\Controller\\AuditController::index",
+      "openapi": [],
+      "source": "lib/Controller/AuditController.php:33",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/committees",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeController::index",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeController.php:30",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/committees",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeController::create",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/openagenda/api/v1/committees/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeController::destroy",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeController.php:63",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/committees/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeController::show",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeController.php:39",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/openagenda/api/v1/committees/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeController::update",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeController.php:57",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/committees/{id}/members",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeMemberController::index",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeMemberController.php:30",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/committees/{id}/members",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeMemberController::create",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeMemberController.php:39",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/openagenda/api/v1/committees/{id}/members/{memberId}",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeMemberController::destroy",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeMemberController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/openagenda/api/v1/committees/{id}/members/{memberId}",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeMemberController::update",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeMemberController.php:45",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/committees/{id}/secretariat",
+      "target": "OCA\\OpenAgenda\\Controller\\CommitteeController::secretariat",
+      "openapi": [],
+      "source": "lib/Controller/CommitteeController.php:45",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/dashboard",
+      "target": "OCA\\OpenAgenda\\Controller\\DashboardController::show",
+      "openapi": [],
+      "source": "lib/Controller/DashboardController.php:27",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/follow-ups",
+      "target": "OCA\\OpenAgenda\\Controller\\FollowUpController::index",
+      "openapi": [],
+      "source": "lib/Controller/FollowUpController.php:32",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/openagenda/api/v1/follow-ups/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\FollowUpController::destroy",
+      "openapi": [],
+      "source": "lib/Controller/FollowUpController.php:76",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/openagenda/api/v1/follow-ups/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\FollowUpController::update",
+      "openapi": [],
+      "source": "lib/Controller/FollowUpController.php:66",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/items",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::index",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:37",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/items",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::create",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:43",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::destroy",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:101",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::show",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:52",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::update",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:92",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/access",
+      "target": "OCA\\OpenAgenda\\Controller\\ItemAccessController::index",
+      "openapi": [],
+      "source": "lib/Controller/ItemAccessController.php:33",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/access",
+      "target": "OCA\\OpenAgenda\\Controller\\ItemAccessController::create",
+      "openapi": [],
+      "source": "lib/Controller/ItemAccessController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/access/{ruleId}",
+      "target": "OCA\\OpenAgenda\\Controller\\ItemAccessController::destroy",
+      "openapi": [],
+      "source": "lib/Controller/ItemAccessController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/approve",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::approve",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:119",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/attachments/{documentId}/files",
+      "target": "OCA\\OpenAgenda\\Controller\\AttachmentController::files",
+      "openapi": [],
+      "source": "lib/Controller/AttachmentController.php:36",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/attachments/{documentId}/files/{fileId}/download",
+      "target": "OCA\\OpenAgenda\\Controller\\AttachmentController::download",
+      "openapi": [],
+      "source": "lib/Controller/AttachmentController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/decision",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::decide",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:155",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/follow-ups",
+      "target": "OCA\\OpenAgenda\\Controller\\FollowUpController::forItem",
+      "openapi": [],
+      "source": "lib/Controller/FollowUpController.php:44",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/follow-ups",
+      "target": "OCA\\OpenAgenda\\Controller\\FollowUpController::create",
+      "openapi": [],
+      "source": "lib/Controller/FollowUpController.php:56",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/forward",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::forward",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:165",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/history",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::history",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:149",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/move",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::move",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:137",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/reject",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::reject",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:128",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/items/{id}/submit",
+      "target": "OCA\\OpenAgenda\\Controller\\AgendaItemController::submit",
+      "openapi": [],
+      "source": "lib/Controller/AgendaItemController.php:110",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/me",
+      "target": "OCA\\OpenAgenda\\Controller\\MeController::show",
+      "openapi": [],
+      "source": "lib/Controller/MeController.php:31",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/me/calendar",
+      "target": "OCA\\OpenAgenda\\Controller\\CalendarController::subscription",
+      "openapi": [],
+      "source": "lib/Controller/CalendarController.php:55",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/openagenda/api/v1/me/calendar/token",
+      "target": "OCA\\OpenAgenda\\Controller\\CalendarController::revoke",
+      "openapi": [],
+      "source": "lib/Controller/CalendarController.php:67",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/me/calendar/token",
+      "target": "OCA\\OpenAgenda\\Controller\\CalendarController::rotate",
+      "openapi": [],
+      "source": "lib/Controller/CalendarController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/meetings",
+      "target": "OCA\\OpenAgenda\\Controller\\MeetingController::index",
+      "openapi": [],
+      "source": "lib/Controller/MeetingController.php:40",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/meetings",
+      "target": "OCA\\OpenAgenda\\Controller\\MeetingController::create",
+      "openapi": [],
+      "source": "lib/Controller/MeetingController.php:96",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\MeetingController::destroy",
+      "openapi": [],
+      "source": "lib/Controller/MeetingController.php:108",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\MeetingController::show",
+      "openapi": [],
+      "source": "lib/Controller/MeetingController.php:52",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\MeetingController::update",
+      "openapi": [],
+      "source": "lib/Controller/MeetingController.php:102",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}/calendar.ics",
+      "target": "OCA\\OpenAgenda\\Controller\\CalendarController::meetingIcs",
+      "openapi": [],
+      "source": "lib/Controller/CalendarController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}/protocols",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::index",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}/protocols",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::generate",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:58",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}/publications",
+      "target": "OCA\\OpenAgenda\\Controller\\PublicationController::index",
+      "openapi": [],
+      "source": "lib/Controller/PublicationController.php:32",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}/publications",
+      "target": "OCA\\OpenAgenda\\Controller\\PublicationController::publish",
+      "openapi": [],
+      "source": "lib/Controller/PublicationController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}/publish-agenda",
+      "target": "OCA\\OpenAgenda\\Controller\\MeetingController::publishAgenda",
+      "openapi": [],
+      "source": "lib/Controller/MeetingController.php:124",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/meetings/{id}/status",
+      "target": "OCA\\OpenAgenda\\Controller\\MeetingController::changeStatus",
+      "openapi": [],
+      "source": "lib/Controller/MeetingController.php:117",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/opencase/cases",
+      "target": "OCA\\OpenAgenda\\Controller\\OpenCaseController::search",
+      "openapi": [],
+      "source": "lib/Controller/OpenCaseController.php:35",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/opencase/cases/{caseId}",
+      "target": "OCA\\OpenAgenda\\Controller\\OpenCaseController::case",
+      "openapi": [],
+      "source": "lib/Controller/OpenCaseController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/opencase/cases/{caseId}/treatments",
+      "target": "OCA\\OpenAgenda\\Controller\\OpenCaseController::treatments",
+      "openapi": [],
+      "source": "lib/Controller/OpenCaseController.php:74",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/opencase/documents/{documentId}",
+      "target": "OCA\\OpenAgenda\\Controller\\OpenCaseController::document",
+      "openapi": [],
+      "source": "lib/Controller/OpenCaseController.php:88",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/parties",
+      "target": "OCA\\OpenAgenda\\Controller\\PoliticianController::parties",
+      "openapi": [],
+      "source": "lib/Controller/PoliticianController.php:58",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/politicians",
+      "target": "OCA\\OpenAgenda\\Controller\\PoliticianController::index",
+      "openapi": [],
+      "source": "lib/Controller/PoliticianController.php:30",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/politicians",
+      "target": "OCA\\OpenAgenda\\Controller\\PoliticianController::create",
+      "openapi": [],
+      "source": "lib/Controller/PoliticianController.php:36",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/openagenda/api/v1/politicians/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\PoliticianController::destroy",
+      "openapi": [],
+      "source": "lib/Controller/PoliticianController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/openagenda/api/v1/politicians/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\PoliticianController::update",
+      "openapi": [],
+      "source": "lib/Controller/PoliticianController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/protocols/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::show",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:67",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/protocols/{id}/approve",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::approve",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:155",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/protocols/{id}/journalizations",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::journalizations",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:197",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/protocols/{id}/journalize",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::journalize",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:183",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/protocols/{id}/signatures",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::sign",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:86",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/protocols/{id}/signatures/declaration",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::signByDeclaration",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:102",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/openagenda/api/v1/publications/{id}/withdraw",
+      "target": "OCA\\OpenAgenda\\Controller\\PublicationController::withdraw",
+      "openapi": [],
+      "source": "lib/Controller/PublicationController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/settings",
+      "target": "OCA\\OpenAgenda\\Controller\\SettingsController::show",
+      "openapi": [],
+      "source": "lib/Controller/SettingsController.php:31",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/openagenda/api/v1/settings",
+      "target": "OCA\\OpenAgenda\\Controller\\SettingsController::update",
+      "openapi": [],
+      "source": "lib/Controller/SettingsController.php:40",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/snapshots/{id}",
+      "target": "OCA\\OpenAgenda\\Controller\\MeetingController::snapshot",
+      "openapi": [],
+      "source": "lib/Controller/MeetingController.php:130",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/api/v1/users",
+      "target": "OCA\\OpenAgenda\\Controller\\UserDirectoryController::search",
+      "openapi": [],
+      "source": "lib/Controller/UserDirectoryController.php:31",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/calendar/{token}/{scope}.ics",
+      "target": "OCA\\OpenAgenda\\Controller\\CalendarController::feed",
+      "openapi": [],
+      "source": "lib/Controller/CalendarController.php:79",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/protocols/{id}/html",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::html",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:166",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/protocols/{id}/pdf",
+      "target": "OCA\\OpenAgenda\\Controller\\ProtocolController::pdf",
+      "openapi": [],
+      "source": "lib/Controller/ProtocolController.php:135",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/public",
+      "target": "OCA\\OpenAgenda\\Controller\\PageController::publicIndex",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/PageController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/widget-icons/date/{date}/{tone}.svg",
+      "target": "OCA\\OpenAgenda\\Controller\\WidgetIconController::date",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/WidgetIconController.php:73",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/openagenda/widget-icons/symbol/{name}/{tone}.svg",
+      "target": "OCA\\OpenAgenda\\Controller\\WidgetIconController::icon",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/WidgetIconController.php:57",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/openagenda/api",
+      "target": "OCA\\OpenAgenda\\Controller\\ApiController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApiController.php:29",
+      "kind": "OCS"
+    }
+  ]
+}

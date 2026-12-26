@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>nextsync</id>
+    <name>NextSync</name>
+    <summary>Server side for the NextSync photo backup apps: per-user fingerprints, duplicate check and a media feed</summary>
+    <description><![CDATA[
+**NextSync** is the server side of the NextSync photo backup apps for iOS and Android. It
+fingerprints every photo and video in each user's own Nextcloud folder, so the phones can tell
+what is already backed up without downloading or listing everything.
+
+**For the phone apps**
+
+* **Duplicate check by content.** The phone sends the SHA-1 fingerprints of its photos and gets
+  back which ones are already on the server, in batches of up to 5,000.
+* **Media feed.** One paged change feed with each photo's fingerprint, date taken, location, place
+  name, size, Live Photo partner and blurred placeholder (Nextcloud's own blurhash). After the
+  first sync, phones only fetch what changed.
+* **Live Photos as one item.** Live Photo pairs (photo + video with the same name in the same
+  folder) are tagged in Nextcloud, so Files and Photos on the web show each as one item.
+* **Index progress.** Phones can wait until a new user's library is fingerprinted before their
+  first backup; that user's files are fingerprinted first.
+
+**Private by design**
+
+* Strictly per user: fingerprints are only ever matched against the same user's files.
+* Only each user's own folder: never external storage, group folders or shares.
+* Locations are read from the files themselves (photos and videos, including iPhone and Android
+  formats) and place names are looked up **offline** from a built-in GeoNames list. Nothing about
+  your users or their photos leaves the server.
+
+**For admins**
+
+* Admin page with live progress, per-user status and index progress, duplicate counts, a map of
+  where and when photos were taken, files that couldn't be read and why, and maintenance actions.
+* New and changed files are fingerprinted as they arrive; existing libraries are caught up by a
+  background job, or right away with `occ nextsync:delta`. `occ nextsync:full` re-checks
+  everything and `occ nextsync:status` shows what's going on.
+
+Place names: [GeoNames](https://www.geonames.org), CC BY 4.0.
+    ]]></description>
+    <version>1.18.0</version>
+    <licence>AGPL-3.0-or-later</licence>
+    <author mail="andyxheli@gmail.com" homepage="https://github.com/AndyXheli">Andy Xheli</author>
+    <namespace>NextSync</namespace>
+    <category>files</category>
+    <category>multimedia</category>
+    <website>https://github.com/AndyXheli/Nextsync-Server</website>
+    <bugs>https://github.com/AndyXheli/Nextsync-Server/issues</bugs>
+    <repository type="git">https://github.com/AndyXheli/Nextsync-Server.git</repository>
+    <screenshot small-thumbnail="https://raw.githubusercontent.com/AndyXheli/Nextsync-Server/main/screenshots/store/1-overview-thumb.png">https://raw.githubusercontent.com/AndyXheli/Nextsync-Server/main/screenshots/store/1-overview.png</screenshot>
+    <screenshot small-thumbnail="https://raw.githubusercontent.com/AndyXheli/Nextsync-Server/main/screenshots/store/2-where-and-when-thumb.png">https://raw.githubusercontent.com/AndyXheli/Nextsync-Server/main/screenshots/store/2-where-and-when.png</screenshot>
+    <screenshot small-thumbnail="https://raw.githubusercontent.com/AndyXheli/Nextsync-Server/main/screenshots/store/3-per-user-thumb.png">https://raw.githubusercontent.com/AndyXheli/Nextsync-Server/main/screenshots/store/3-per-user.png</screenshot>
+    <dependencies>
+        <php min-version="8.1"/>
+        <nextcloud min-version="34" max-version="35"/>
+    </dependencies>
+    <background-jobs>
+        <job>OCA\NextSync\BackgroundJob\BackfillJob</job>
+        <job>OCA\NextSync\BackgroundJob\PruneChangesJob</job>
+    </background-jobs>
+    <commands>
+        <command>OCA\NextSync\Command\DeltaCommand</command>
+        <command>OCA\NextSync\Command\FullCommand</command>
+        <command>OCA\NextSync\Command\StatusCommand</command>
+    </commands>
+    <settings>
+        <admin>OCA\NextSync\Settings\Admin</admin>
+        <admin-section>OCA\NextSync\Settings\AdminSection</admin-section>
+    </settings>
+</info>

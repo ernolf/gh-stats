@@ -1,0 +1,197 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\NcStatusCheckConnector\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/ncstatuscheck_connector/settings/state  ncstatuscheck_connector.adminsettings.state  lib/Controller/AdminSettingsController.php:44",
+        "POST /index.php/apps/ncstatuscheck_connector/settings/tokens  ncstatuscheck_connector.adminsettings.create  lib/Controller/AdminSettingsController.php:51",
+        "GET /index.php/apps/ncstatuscheck_connector/settings/report  ncstatuscheck_connector.adminsettings.report  lib/Controller/AdminSettingsController.php:106"
+      ],
+      "lines": [
+        "Nothing in the app calls 3 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 1 file of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/ncstatuscheck_connector/settings/state  ncstatuscheck_connector.adminsettings.state  lib/Controller/AdminSettingsController.php:44",
+        "  POST /index.php/apps/ncstatuscheck_connector/settings/tokens  ncstatuscheck_connector.adminsettings.create  lib/Controller/AdminSettingsController.php:51",
+        "  GET /index.php/apps/ncstatuscheck_connector/settings/report  ncstatuscheck_connector.adminsettings.report  lib/Controller/AdminSettingsController.php:106"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "psalm/phar, phpunit/phpunit are in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Collector/ServerinfoCollector.php:63 OCP\\App\\IAppManager::getInstalledApps(): deprecated since Nextcloud 32; Use either self::getEnabledApps or self::getEnabledAppsForUser",
+        "lib/Service/ReportService.php:78 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/TokenService.php:137 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/TokenService.php:226 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "lines": [
+        "4 uses in 3 files of the public API that is deprecated in Nextcloud 33 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Collector/ServerinfoCollector.php:63 OCP\\App\\IAppManager::getInstalledApps(): deprecated since Nextcloud 32; Use either self::getEnabledApps or self::getEnabledAppsForUser",
+        "  lib/Service/ReportService.php:78 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/TokenService.php:137 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/TokenService.php:226 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Collector/BackgroundJobsCollector.php:35 getValueString()",
+        "lib/Collector/BackgroundJobsCollector.php:38 getValueInt()",
+        "lib/Probe/CollaboraProbe.php:41 getValueString()",
+        "lib/Probe/CollaboraProbe.php:45 getValueString()",
+        "lib/Probe/LogProbe.php:86 setValueArray()",
+        "lib/Probe/LogProbe.php:230 getValueArray()",
+        "lib/Probe/OnlyOfficeProbe.php:128 getValueString()",
+        "lib/Probe/OnlyOfficeProbe.php:137 getValueString()",
+        "lib/Probe/OnlyOfficeProbe.php:146 getValueString()",
+        "lib/Probe/ProbeRunner.php:83 setValueArray()",
+        "lib/Probe/ProbeRunner.php:93 getValueArray()",
+        "lib/Probe/TalkProbe.php:189 getValueType()",
+        "lib/Probe/TalkProbe.php:190 getValueArray()",
+        "lib/Probe/TalkProbe.php:192 getValueString()",
+        "lib/Service/ReportService.php:66 setValueArray()",
+        "lib/Service/ReportService.php:83 getValueArray()",
+        "lib/Service/TokenService.php:172 setValueString()",
+        "lib/Service/TokenService.php:203 getValueString()",
+        "lib/Service/TokenService.php:229 setValueString()",
+        "lib/Service/TokenService.php:234 getValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 20 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Collector/BackgroundJobsCollector.php:35 getValueString()",
+        "  lib/Collector/BackgroundJobsCollector.php:38 getValueInt()",
+        "  lib/Probe/CollaboraProbe.php:41 getValueString()",
+        "  lib/Probe/CollaboraProbe.php:45 getValueString()",
+        "  lib/Probe/LogProbe.php:86 setValueArray()",
+        "  lib/Probe/LogProbe.php:230 getValueArray()",
+        "  lib/Probe/OnlyOfficeProbe.php:128 getValueString()",
+        "  lib/Probe/OnlyOfficeProbe.php:137 getValueString()",
+        "  lib/Probe/OnlyOfficeProbe.php:146 getValueString()",
+        "  lib/Probe/ProbeRunner.php:83 setValueArray()",
+        "  lib/Probe/ProbeRunner.php:93 getValueArray()",
+        "  lib/Probe/TalkProbe.php:189 getValueType()",
+        "  lib/Probe/TalkProbe.php:190 getValueArray()",
+        "  lib/Probe/TalkProbe.php:192 getValueString()",
+        "  lib/Service/ReportService.php:66 setValueArray()",
+        "  lib/Service/ReportService.php:83 getValueArray()",
+        "  lib/Service/TokenService.php:172 setValueString()",
+        "  lib/Service/TokenService.php:203 getValueString()",
+        "  lib/Service/TokenService.php:229 setValueString()",
+        "  lib/Service/TokenService.php:234 getValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 17
+        }
+      ]
+    },
+    {
+      "id": "openapi-missing",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "The app has 1 OCS route and no openapi.json. Clients of OCS are generated from such a specification, and nothing else tells them what these routes take and return."
+      ]
+    }
+  ],
+  "endpoints": 7,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/ncstatuscheck_connector/settings/report",
+      "target": "OCA\\NcStatusCheckConnector\\Controller\\AdminSettingsController::report",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/AdminSettingsController.php:106",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/ncstatuscheck_connector/settings/state",
+      "target": "OCA\\NcStatusCheckConnector\\Controller\\AdminSettingsController::state",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/AdminSettingsController.php:44",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/ncstatuscheck_connector/settings/tokens",
+      "target": "OCA\\NcStatusCheckConnector\\Controller\\AdminSettingsController::create",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/AdminSettingsController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/ncstatuscheck_connector/settings/tokens/{id}",
+      "target": "OCA\\NcStatusCheckConnector\\Controller\\AdminSettingsController::revoke",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/AdminSettingsController.php:79",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/ncstatuscheck_connector/settings/tokens/{id}/allowed-ips",
+      "target": "OCA\\NcStatusCheckConnector\\Controller\\AdminSettingsController::saveAllowedIps",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/AdminSettingsController.php:91",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/ncstatuscheck_connector/settings/tokens/{id}/rotate",
+      "target": "OCA\\NcStatusCheckConnector\\Controller\\AdminSettingsController::rotate",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/AdminSettingsController.php:68",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/ncstatuscheck_connector/api/v1/report",
+      "target": "OCA\\NcStatusCheckConnector\\Controller\\ReportController::report",
+      "openapi": [
+        "ignore"
+      ],
+      "source": "lib/Controller/ReportController.php:56",
+      "kind": "OCS"
+    }
+  ]
+}

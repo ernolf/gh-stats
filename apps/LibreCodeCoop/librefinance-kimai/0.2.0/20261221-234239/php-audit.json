@@ -1,0 +1,140 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\LibreFinanceKimai\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/connection  librefinance_kimai.connection.show  lib/Controller/ConnectionController.php:51",
+        "PUT /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/connection  librefinance_kimai.connection.update  lib/Controller/ConnectionController.php:74",
+        "GET /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/links  librefinance_kimai.connection.links  lib/Controller/ConnectionController.php:94",
+        "PUT /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/members/{memberId}/link  librefinance_kimai.connection.link  lib/Controller/ConnectionController.php:116",
+        "GET /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers  librefinance_kimai.customer.index  lib/Controller/CustomerController.php:48",
+        "PUT /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers  librefinance_kimai.customer.save  lib/Controller/CustomerController.php:71",
+        "DELETE /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers/{mappingId}  librefinance_kimai.customer.delete  lib/Controller/CustomerController.php:92"
+      ],
+      "lines": [
+        "Nothing in the app calls 7 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/connection  librefinance_kimai.connection.show  lib/Controller/ConnectionController.php:51",
+        "  PUT /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/connection  librefinance_kimai.connection.update  lib/Controller/ConnectionController.php:74",
+        "  GET /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/links  librefinance_kimai.connection.links  lib/Controller/ConnectionController.php:94",
+        "  PUT /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/members/{memberId}/link  librefinance_kimai.connection.link  lib/Controller/ConnectionController.php:116",
+        "  GET /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers  librefinance_kimai.customer.index  lib/Controller/CustomerController.php:48",
+        "  PUT /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers  librefinance_kimai.customer.save  lib/Controller/CustomerController.php:71",
+        "  DELETE /index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers/{mappingId}  librefinance_kimai.customer.delete  lib/Controller/CustomerController.php:92"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Migration/CopyFromProductionModule.php:66",
+        "lib/Service/ConnectionService.php:87",
+        "lib/Service/ConnectionService.php:181"
+      ],
+      "lines": [
+        "3 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Migration/CopyFromProductionModule.php:66",
+        "  lib/Service/ConnectionService.php:87",
+        "  lib/Service/ConnectionService.php:181"
+      ]
+    }
+  ],
+  "endpoints": 7,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_kimai/api/spaces/{spaceId}/connection",
+      "target": "OCA\\LibreFinanceKimai\\Controller\\ConnectionController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ConnectionController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/librefinance_kimai/api/spaces/{spaceId}/connection",
+      "target": "OCA\\LibreFinanceKimai\\Controller\\ConnectionController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ConnectionController.php:74",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers",
+      "target": "OCA\\LibreFinanceKimai\\Controller\\CustomerController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CustomerController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers",
+      "target": "OCA\\LibreFinanceKimai\\Controller\\CustomerController::save",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CustomerController.php:71",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/librefinance_kimai/api/spaces/{spaceId}/customers/{mappingId}",
+      "target": "OCA\\LibreFinanceKimai\\Controller\\CustomerController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CustomerController.php:92",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/librefinance_kimai/api/spaces/{spaceId}/links",
+      "target": "OCA\\LibreFinanceKimai\\Controller\\ConnectionController::links",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ConnectionController.php:94",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/librefinance_kimai/api/spaces/{spaceId}/members/{memberId}/link",
+      "target": "OCA\\LibreFinanceKimai\\Controller\\ConnectionController::link",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ConnectionController.php:116",
+      "kind": "route"
+    }
+  ]
+}

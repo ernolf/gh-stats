@@ -1,0 +1,312 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\OneSpace\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/Service/Extensions/ReleaseFeed.php:55 sodium_crypto_sign_verify_detached() (sodium)"
+      ],
+      "lines": [
+        "The code uses a PHP extension that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether it is loaded, and appinfo/info.xml does not list it as <lib>: sodium.",
+        "  The server checks <lib> before it enables the app. Without <lib>sodium</lib> in <dependencies> the app is enabled anyway, and the first call into the extension fails at runtime.",
+        "  Where the app runs without it, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/Service/Extensions/ReleaseFeed.php:55 sodium_crypto_sign_verify_detached() (sodium)"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/onespace/editors/session  onespace.editor.account  lib/Controller/EditorController.php:51",
+        "PUT /index.php/apps/onespace/layout  onespace.page.layout  lib/Controller/PageController.php:76",
+        "GET /index.php/apps/onespace/planner/boards  onespace.planner.boards  lib/Controller/PlannerController.php:44",
+        "GET /index.php/apps/onespace/planner/people  onespace.planner.people  lib/Controller/PlannerController.php:64",
+        "POST /index.php/apps/onespace/planner/boards  onespace.planner.create  lib/Controller/PlannerController.php:70"
+      ],
+      "lines": [
+        "Nothing in the app calls 5 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 6 files of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/onespace/editors/session  onespace.editor.account  lib/Controller/EditorController.php:51",
+        "  PUT /index.php/apps/onespace/layout  onespace.page.layout  lib/Controller/PageController.php:76",
+        "  GET /index.php/apps/onespace/planner/boards  onespace.planner.boards  lib/Controller/PlannerController.php:44",
+        "  GET /index.php/apps/onespace/planner/people  onespace.planner.people  lib/Controller/PlannerController.php:64",
+        "  POST /index.php/apps/onespace/planner/boards  onespace.planner.create  lib/Controller/PlannerController.php:70"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Service/Editors/DocumentSharing.php:47 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Service/Editors/DocumentSharing.php:47 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Service/Extensions/PanelRegistration.php:51 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "lines": [
+        "3 uses in 2 files of the public API that is deprecated in Nextcloud 35. The text of the tag names the replacement where it has one.",
+        "  lib/Service/Editors/DocumentSharing.php:47 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Service/Editors/DocumentSharing.php:47 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Service/Extensions/PanelRegistration.php:51 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/Planner/BoardStore.php:103",
+        "lib/Service/Planner/BoardStore.php:143",
+        "lib/Service/Planner/Identities.php:44"
+      ],
+      "lines": [
+        "3 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/Planner/BoardStore.php:103",
+        "  lib/Service/Planner/BoardStore.php:143",
+        "  lib/Service/Planner/Identities.php:44"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/Editors/BoardClock.php:45 time()",
+        "lib/Service/Editors/BoardClock.php:58 time()",
+        "lib/Service/Editors/BoardRoom.php:38 time()",
+        "lib/Service/Extensions/ExtensionDirectory.php:107 time()",
+        "lib/Service/Planner/Board.php:30 time()",
+        "lib/Service/Planner/Board.php:46 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 6 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/Editors/BoardClock.php:45 time()",
+        "  lib/Service/Editors/BoardClock.php:58 time()",
+        "  lib/Service/Editors/BoardRoom.php:38 time()",
+        "  lib/Service/Extensions/ExtensionDirectory.php:107 time()",
+        "  lib/Service/Planner/Board.php:30 time()",
+        "  lib/Service/Planner/Board.php:46 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/Extensions/ExtensionManager.php:78 getValueString()",
+        "lib/Service/Extensions/ExtensionManager.php:83 setValueString()",
+        "lib/Service/Extensions/PanelAccess.php:66 getValueString()",
+        "lib/Service/Extensions/PanelRegistration.php:26 hasKey()",
+        "lib/Service/Extensions/PanelRegistration.php:26 getValueString()",
+        "lib/Service/Extensions/PanelRegistration.php:36 getValueString()",
+        "lib/Service/Extensions/PanelRegistration.php:49 setValueString()",
+        "lib/Service/Extensions/PanelRegistration.php:50 hasKey()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 8 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/Extensions/ExtensionManager.php:78 getValueString()",
+        "  lib/Service/Extensions/ExtensionManager.php:83 setValueString()",
+        "  lib/Service/Extensions/PanelAccess.php:66 getValueString()",
+        "  lib/Service/Extensions/PanelRegistration.php:26 hasKey()",
+        "  lib/Service/Extensions/PanelRegistration.php:26 getValueString()",
+        "  lib/Service/Extensions/PanelRegistration.php:36 getValueString()",
+        "  lib/Service/Extensions/PanelRegistration.php:49 setValueString()",
+        "  lib/Service/Extensions/PanelRegistration.php:50 hasKey()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "endpoints": 21,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/",
+      "target": "OCA\\OneSpace\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:34",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/onespace/editors/{id}/board",
+      "target": "OCA\\OneSpace\\Controller\\EditorController::board",
+      "openapi": [],
+      "source": "lib/Controller/EditorController.php:205",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/onespace/editors/{id}/diagram",
+      "target": "OCA\\OneSpace\\Controller\\EditorController::diagram",
+      "openapi": [],
+      "source": "lib/Controller/EditorController.php:211",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/editors/{id}/invite",
+      "target": "OCA\\OneSpace\\Controller\\EditorController::invite",
+      "openapi": [],
+      "source": "lib/Controller/EditorController.php:149",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/editors/{id}/open",
+      "target": "OCA\\OneSpace\\Controller\\EditorController::open",
+      "openapi": [],
+      "source": "lib/Controller/EditorController.php:105",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/editors/{id}/timer",
+      "target": "OCA\\OneSpace\\Controller\\EditorController::timer",
+      "openapi": [],
+      "source": "lib/Controller/EditorController.php:176",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/editors/session",
+      "target": "OCA\\OneSpace\\Controller\\EditorController::account",
+      "openapi": [],
+      "source": "lib/Controller/EditorController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/extensions",
+      "target": "OCA\\OneSpace\\Controller\\ExtensionController::index",
+      "openapi": [],
+      "source": "lib/Controller/ExtensionController.php:46",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/extensions/{id}/change",
+      "target": "OCA\\OneSpace\\Controller\\ExtensionController::change",
+      "openapi": [],
+      "source": "lib/Controller/ExtensionController.php:62",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/extensions/{id}/check",
+      "target": "OCA\\OneSpace\\Controller\\ExtensionController::check",
+      "openapi": [],
+      "source": "lib/Controller/ExtensionController.php:56",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/extensions/groups",
+      "target": "OCA\\OneSpace\\Controller\\ExtensionController::groups",
+      "openapi": [],
+      "source": "lib/Controller/ExtensionController.php:51",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/onespace/favorite/{id}",
+      "target": "OCA\\OneSpace\\Controller\\FilesController::favorite",
+      "openapi": [],
+      "source": "lib/Controller/FilesController.php:118",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/items/{view}",
+      "target": "OCA\\OneSpace\\Controller\\FilesController::items",
+      "openapi": [],
+      "source": "lib/Controller/FilesController.php:39",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/onespace/layout",
+      "target": "OCA\\OneSpace\\Controller\\PageController::layout",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:76",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/planner/boards",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::boards",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:44",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/planner/boards",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::create",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/planner/boards/{boardId}",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::board",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:58",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/planner/boards/{boardId}",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::command",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:81",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/onespace/planner/boards/{boardId}/files",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::upload",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:89",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/planner/boards/{boardId}/files/{fileId}",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::download",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:97",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/onespace/planner/people",
+      "target": "OCA\\OneSpace\\Controller\\PlannerController::people",
+      "openapi": [],
+      "source": "lib/Controller/PlannerController.php:64",
+      "kind": "route"
+    }
+  ]
+}

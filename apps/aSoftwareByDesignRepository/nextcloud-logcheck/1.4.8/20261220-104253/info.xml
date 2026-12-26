@@ -1,0 +1,562 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 Alexander Mäule <info@software-by-design.de>
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>logcheck</id>
+	<name>HealthCheck</name>
+	<summary>Alert on new Nextcloud log errors by email, Slack or webhook, with a health dashboard for jobs, disk, HTTPS and updates</summary>
+	<summary lang="de">Alarm bei neuen Fehlern in Nextcloud-Logs per E-Mail, Slack oder Webhook mit Dashboard für Jobs und Updates</summary>
+	<summary lang="fr">Alertes sur les erreurs du journal Nextcloud : e-mail, Slack ou webhook, avec tableau de santé.</summary>
+	<summary lang="es">Alertas por errores del registro de Nextcloud: correo, Slack o webhook, con panel de salud.</summary>
+	<summary lang="da">Alarm ved nye fejl i Nextcloud logs per e-mail, Slack eller webhook med dashboard til jobs og opdateringer</summary>
+	<summary lang="nl">Alarm bij nieuwe fouten in Nextcloud-logboeken per e-mail, Slack of webhook, met een dashboard voor taken en updates.</summary>
+	<summary lang="it">Avvisi per nuovi errori nel log di Nextcloud via e-mail, Slack o webhook, con quadro di salute incluso.</summary>
+	<summary lang="pl">Alerty o błędach dziennika Nextcloud: e-mail, Slack lub webhook, z pulpitem kondycji.</summary>
+	<summary lang="sv">Larm vid nya fel i Nextclouds logg: e-post, Slack eller webhook. Hälsoöversikten ingår.</summary>
+	<summary lang="nb">Få varsel ved nye feil i Nextcloud-loggfilen, per e-post, Slack eller webhook. Helsedashbord inkludert.</summary>
+	<summary lang="pt">Alertas de novos erros do registo do Nextcloud por e-mail, Slack ou webhook, com um quadro de saúde incluído.</summary>
+	<summary lang="tr">Yeni Nextcloud günlük hatalarında e-posta, Slack veya webhook uyarısı ve sağlık panosu.</summary>
+	<summary lang="ru">Оповещения о новых ошибках в журналах Nextcloud по электронной почте, Slack или вебхуку с панелью заданий и обновлений</summary>
+	<summary lang="zh-hans">Nextcloud 日志新错误告警：邮件、Slack 或 webhook。含健康看板</summary>
+	<summary lang="zh-hant">Nextcloud 日誌有新錯誤時以郵件、Slack 或 webhook 告警，並提供工作、磁碟、HTTPS 與更新健康看板。</summary>
+	<description><![CDATA[
+# Know when something goes wrong, without SSH and fragile cron scripts
+
+HealthCheck watches the Nextcloud admin log file. It notifies entitled admins when new ERROR or FATAL lines appear. Configure email, Slack Incoming Webhooks, a generic HTTPS webhook, and in-app notifications. Digests, mutes, and safe defaults keep alert volume under control.
+
+**Free web app** (AGPL-3.0-or-later). Donations welcome: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Why admins install it
+
+- **View, search, and manage the log file**: read the newest part, search (literal), copy lines, browse older copies next to the live file, or start a fresh file after you fix errors (system admin)
+- **Survive logrotate**: use a durable byte cursor with rotate and truncate recovery
+- **Mute noise**: mute by app id and regex. HealthCheck itself is muted by default.
+- **Safe by default**: aggregates only, with no raw log text in alerts, unless a system admin opts in with confirmation
+- **Honest when it cannot watch**: unsupported log backends show a clear cannot-watch state
+
+## Clear limits
+
+- File-based logging only (`log_type = file`). Syslog, systemd and errorlog are unsupported in V1.
+- One Nextcloud server, or a cluster that shares the **same** log file. Several app servers, each with its own local log, are not supported.
+- Log browsing is capped (chunked read/search) and only the systemconfig logfile is used, never a user-chosen path.
+- Starting fresh or deleting the log requires a Nextcloud **system admin** and typed confirmation.
+- No SIEM export, ML anomaly detection, or auto-remediation.
+
+## Feedback welcome
+
+We improve this app with real-world use. Bug reports, rough edges, and ideas help. Open a GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) or write to info@software-by-design.de.
+
+## Requirements
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB or PostgreSQL
+- Working background jobs (cron recommended)
+	]]></description>
+	<description lang="de"><![CDATA[
+# Mitbekommen, wenn etwas schiefgeht, ohne SSH und fragile Cron-Skripte
+
+HealthCheck überwacht die Nextcloud-Admin-Logdatei und benachrichtigt berechtigte Admins bei neuen ERROR- oder FATAL-Zeilen. Konfigurieren Sie E-Mail, Slack Incoming Webhooks, einen generischen HTTPS-Webhook und In-App-Benachrichtigungen. Digests, Stummschaltungen und sichere Defaults halten die Alarmmenge im Griff.
+
+**Kostenlose Web-App** (AGPL-3.0-or-later). Spenden willkommen: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Warum Admins diese App einsetzen
+
+- **Benachrichtigungen in wenigen Tippen einrichten.** E-Mail unter Benachrichtigungen testen und einschalten. Slack und Webhook sind optional.
+- **Protokoll ansehen, suchen, neu beginnen.** Neuesten Teil lesen, suchen, kopieren oder nach Fehlerbehebung neu starten (System-Admin).
+- **Überlebt Logrotate.** Ein dauerhafter Byte-Cursor erkennt Rotation und Kürzung.
+- **Rauschen stummschalten.** App-ID und Regex filtern. HealthCheck selbst ist standardmäßig stumm.
+- **Sicher standardmäßig.** In Benachrichtigungen stehen nur Aggregate ohne Rohtext. Ein System-Admin kann die Opt-in für Rohtext bestätigen.
+- **Ehrlich, wenn es nicht geht.** Nicht unterstützte Log-Backends zeigen klar **Kann nicht überwachen**.
+
+## Klare Grenzen
+
+- Nur dateibasierte Logs (`log_type = file`). Syslog, systemd und errorlog unterstützt Version 1 nicht.
+- Ein Nextcloud-Server oder ein Cluster mit **derselben** Logdatei. Mehrere App-Server mit jeweils eigener lokaler Logdatei werden nicht unterstützt.
+- Die Protokollansicht ist begrenzt (chunked) und zeigt nur die Systemconfig-Logdatei, nie einen vom Nutzer gewählten Pfad.
+- Neu beginnen und Löschen ist nur für Nextcloud-**System-Admins** mit Bestätigungswort möglich.
+- Kein SIEM-Export, keine ML-Anomalieerkennung und keine automatische Behebung.
+
+## Feedback willkommen
+
+Wir verbessern diese App aus Rückmeldungen der Praxis. Fehlerberichte, Stolpersteine und Ideen helfen weiter. Öffnen Sie ein GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) oder schreiben Sie an info@software-by-design.de. Ihr Feedback prägt direkt, was wir als Nächstes bauen.
+
+## Voraussetzungen
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB oder PostgreSQL
+- Funktionierende Hintergrundjobs (Cron empfohlen)
+]]></description>
+	<description lang="zh-hant"><![CDATA[
+# 不靠 SSH 與脆弱的 cron 腳本，出問題時及時知道
+
+HealthCheck 會監看 Nextcloud 系統管理日誌檔，當新的 ERROR 或 FATAL 行出現時通知有權限的管理員。您可設定電子郵件、Slack 傳入 Webhook、一般 HTTPS webhook 與應用程式內通知。摘要、靜音與安全預設值讓告警數量保持可控。
+
+**免費網頁應用程式**（AGPL-3.0-or-later）。歡迎捐贈：https://github.com/sponsors/aSoftwareByDesignRepository
+
+## 管理員為什麼安裝它
+
+- **查看、搜尋與管理日誌檔**：讀取最新部分、字面搜尋、複製行、瀏覽即時日誌檔旁的舊副本，或在修復錯誤後開始新檔案（限系統管理員）
+- **撐得住 logrotate**：持久的位元組游標，可在輪替或截斷後恢復
+- **靜音噪音**：依應用程式識別與正則表達式靜音。HealthCheck 本身預設靜音
+- **預設安全**：告警僅包含彙總資訊，不含原始日誌文字，除非系統管理員確認後主動開啟
+- **無法監看時誠實說明**：不支援的日誌後端會清楚顯示「無法監看」的狀態
+
+## 明確限制
+
+- 僅支援檔案型日誌（`log_type = file`）。第一版不支援 Syslog、systemd 或 errorlog。
+- 一台 Nextcloud 伺服器，或共用**同一個**日誌檔的叢集。每台應用程式伺服器各自使用本機日誌的情況不支援。
+- 日誌瀏覽有上限，採分段讀取與搜尋，且僅限系統設定中的日誌檔，絕不會讀取使用者指定的路徑。
+- 重新開始或刪除日誌需要 Nextcloud 系統管理員權限，並須輸入確認文字。
+- 不提供 SIEM 匯出、機器學習異常偵測或自動修復。
+
+## 歡迎回饋
+
+我們透過實際使用持續改進本應用程式。錯誤報告、操作不順之處與想法都很有幫助。請在 GitHub 開啟 Issue（https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues），或寫信給 info@software-by-design.de。您的回饋會直接影響我們接下來製作的內容。
+
+## 環境需求
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL／MariaDB 或 PostgreSQL
+- 背景工作正常運作（建議使用 cron）
+]]></description>
+	<description lang="zh-hans"><![CDATA[
+# 出问题的时候及时知道，不靠 SSH 和脆弱的 cron 脚本
+
+HealthCheck 盯着 Nextcloud 的管理日志文件。一出现新的 ERROR 或 FATAL 行，就通知有权限的管理员。邮件、Slack Incoming Webhooks、通用 HTTPS webhook 和应用内通知都可以配。摘要推送、静音规则和安全的默认设置能把告警量压住。
+
+**免费网页应用**（AGPL-3.0-or-later）。欢迎捐赠：https://github.com/sponsors/aSoftwareByDesignRepository
+
+## 管理员为什么安装它
+
+- **查看、搜索和管理日志文件**：读取最新部分、（字面）搜索、复制行、在活动文件旁浏览旧副本，或在修复错误后开新文件（系统管理员）
+- **扛住 logrotate**：持久字节游标，可应对轮转/截断
+- **屏蔽噪音**：按应用 ID 和正则静音；HealthCheck 自身默认静音
+- **默认安全**：只发聚合内容（告警中不含原始日志文本），除非系统管理员确认后开启
+- **看不了就说实话**：不支持的日志后端显示明确的"无法监视"状态
+
+## 明确边界
+
+- 仅文件日志（`log_type = file`）。V1 不支持 Syslog / systemd / errorlog。
+- 单台 Nextcloud 服务器（或共享**同一个**日志文件的集群）。多台应用服务器各有本地日志的情况不支持。
+- 日志浏览有限制（分块读取/搜索），且只针对系统配置中的日志文件，绝不是用户自选路径。
+- 重新开始 / 删除日志需要 Nextcloud **系统管理员**并输入确认。
+- 没有 SIEM 导出、ML 异常检测或自动修复。
+
+## 欢迎反馈
+
+我们根据实际使用情况改进这个应用。问题报告、不足之处和建议都有帮助。请在 GitHub 提交 Issue（https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues），或写信到 info@software-by-design.de。您的反馈会直接影响我们接下来开发的功能。
+
+## 环境要求
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB 或 PostgreSQL
+- 正常工作的后台任务（推荐 cron）
+	]]></description>
+	<description lang="ru"><![CDATA[
+# Узнавайте, когда что-то пошло не так, без SSH и хрупких скриптов Cron
+
+LogCheck следит за административным файлом журнала Nextcloud и уведомляет уполномоченных администраторов о новых строках ERROR и FATAL. Настройте электронную почту, входящие вебхуки Slack, обобщённый HTTPS вебхук и уведомления внутри приложения. Дайджесты, отключение шума и безопасные значения по умолчанию держат объём тревог под контролем.
+
+**Веб приложение бесплатно** (AGPL-3.0-or-later). Поддержать: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Почему администраторы его ставят
+
+- **Настройте уведомления в несколько касаний.** Проверьте и включите электронную почту в уведомлениях. Slack и вебхук необязательны.
+- **Смотрите журнал, ищите, начинайте заново.** Прочитайте новейшую часть, ищите, копируйте или перезапускайте после исправления (системный администратор).
+- **Переживает ротацию журнала.** Постоянный байтовый курсор распознаёт ротацию и обрезку.
+- **Отключайте шум.** Фильтры по ID приложения и регулярному выражению. Сам LogCheck по умолчанию замолкает.
+- **Безопасно по умолчанию.** В уведомлениях только агрегаты без сырого текста. Системный администратор может подтвердить согласие на сырой текст.
+- **Честно, когда не получается.** Неподдерживаемые журнальные серверы ясно показывают «Не отслеживается».
+
+## Ясные границы
+
+- Только журналы на файлах (`log_type = file`). Syslog, systemd и errorlog версия 1 не поддерживает.
+- Один сервер Nextcloud или кластер с **одним и тем же** файлом журнала. Несколько серверов приложений с собственными локальными файлами журнала не поддерживаются.
+- Просмотр журнала ограничен (по частям) и показывает только файл журнала из системной конфигурации, никогда путь, выбранный пользователем.
+- Начать заново и удалить можно только системным администраторам Nextcloud с подтверждающим словом.
+- Без экспорта в SIEM, без ML распознавания аномалий и без автоматического исправления.
+
+## Обратная связь приветствуется
+
+Мы улучшаем приложение по отзывам из практики. Сообщения об ошибках, шероховатости и идеи помогают. Откройте GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) или напишите на info@software-by-design.de. Ваша обратная связь напрямую определяет, что мы построим дальше.
+
+## Требования
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB или PostgreSQL
+- Рабочие фоновые задания (рекомендуется Cron)
+]]></description>
+	<description lang="tr"><![CDATA[
+# SSH ve kırılgan cron betikleri olmadan bir şey ters gittiğinde bilin
+
+HealthCheck, Nextcloud yönetici günlük dosyanızı izler. Yeni ERROR ya da FATAL satırları göründüğünde yetkili yöneticileri haberdar eder. E-posta, Slack Incoming Webhooks, genel bir HTTPS webhook ve uygulama içi bildirimleri yapılandırırsınız. Özetler, susturmalar ve güvenli varsayılanlar uyarı hacmini denetim altında tutar.
+
+**Ücretsiz web uygulaması** (AGPL-3.0-or-later). Bağışlar memnuniyetle karşılanır: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Yöneticiler neden kuruyor
+
+- **Günlük dosyasını görün, arayın ve yönetin**: en yeni bölümü okursunuz, arama (birebir) yaparsınız, satırları kopyalarsınız, canlı dosyanın yanındaki eski kopyalara bakarsınız ya da hataları düzelttikten sonra yeni dosya başlatırsınız (sistem yöneticisi)
+- **Logrotate'den sağ çıkın**: döndürme ve kısaltma sonrası toparlanmalı dayanıklı bayt imleci kullanırsınız
+- **Gürültüyü susturun**: uygulama kimliği ve regex ile susturursunuz. HealthCheck'in kendisi varsayılan olarak susturulmuştur
+- **Varsayılan olarak güvenli olun**: sistem yöneticisi onaylayarak açmadıkça yalnızca toplamlar kullanılır. Uyarılarda ham günlük metni yoktur
+- **İzleyemediğinde dürüst olun**: desteklenmeyen günlük arka uçları izlenemiyor durumunu açıkça gösterir
+
+## Açık sınırlar
+
+- Yalnızca dosya tabanlı günlük (`log_type = file`). Syslog, systemd ve errorlog V1'de desteklenmez.
+- Tek Nextcloud sunucusu ya da **aynı** günlük dosyasını paylaşan küme kullanılır. Her biri kendi yerel günlük dosyası olan birden çok uygulama sunucusu desteklenmez.
+- Günlük tarama sınırlıdır (parçalı okuma/arama). Yalnızca sistem yapılandırmasındaki günlük dosyası kullanılır, asla kullanıcı seçimi yol kullanılmaz.
+- Yeniden başlatma ya da günlük silme, Nextcloud **sistem yöneticisi** ve yazılı onay gerektirir.
+- SIEM dışa aktarımı, ML anomali tespiti ya da otomatik düzeltme yoktur.
+
+## Geri bildiriminizi bekliyoruz
+
+Bu uygulamayı gerçek kullanımla iyileştiriyoruz. Hata raporları, pürüzler ve fikirler yardımcı olur. GitHub Issue açın (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) veya info@software-by-design.de adresine yazın. Geri bildiriminiz, bundan sonra ne geliştireceğimizi doğrudan belirler.
+
+## Gereksinimler
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB veya PostgreSQL
+- Çalışan arka plan görevleri (cron önerilir)
+]]></description>
+	<description lang="pt"><![CDATA[
+# Saiba quando algo corre mal, sem SSH nem scripts cron frágeis
+
+O HealthCheck vigia o ficheiro de registo de administração do Nextcloud e avisa os administradores autorizados quando surgem novas linhas ERROR ou FATAL. Configure e-mail, Slack Incoming Webhooks, um webhook HTTPS genérico e notificações na aplicação. Resumos, silenciamentos e valores seguros por omissão mantêm o volume de alertas controlado.
+
+**Aplicação web gratuita** (AGPL-3.0-or-later). Donativos bem-vindos: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Porque os administradores a instalam
+
+- **Ver, pesquisar e gerir o ficheiro de registo**: leia a parte mais recente, pesquise (literal), copie linhas, percorra cópias antigas ao lado do ficheiro ativo ou comece um ficheiro novo depois de corrigir erros (administrador de sistema)
+- **Sobrevive ao logrotate**: cursor de bytes duradouro com recuperação de rotação e truncagem
+- **Ruído silenciado**: silenciamento por id de aplicação e por regex. O próprio HealthCheck vem silenciado por omissão
+- **Seguro por omissão**: apenas agregados, sem texto de registo em bruto nos alertas, salvo se um administrador de sistema o ativar com confirmação
+- **Honesto quando não pode vigiar**: sistemas de registo não suportados mostram um estado claro de «Não é possível vigiar»
+
+## Limites claros
+
+- Apenas registo por ficheiro (`log_type = file`). Syslog, systemd e errorlog não são suportados na V1.
+- Um servidor Nextcloud, ou um cluster que partilha o **mesmo** ficheiro de registo. Vários servidores de aplicação com registos locais próprios não são suportados.
+- A navegação do registo é limitada (leitura e pesquisa em blocos) e incide apenas sobre o ficheiro da configuração do sistema, nunca sobre um caminho escolhido pelo utilizador.
+- Recomeçar ou apagar o registo exige um **administrador de sistema** do Nextcloud e confirmação escrita.
+- Sem exportação SIEM, deteção de anomalias por aprendizagem automática nem remediação automática.
+
+## O seu feedback é bem-vindo
+
+Melhoramos esta aplicação com base na utilização real. Relatórios de erros, casos-limite e ideias ajudam. Abra uma GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) ou escreva para info@software-by-design.de. O seu feedback influencia diretamente o que construímos a seguir.
+
+## Requisitos
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB ou PostgreSQL
+- Tarefas em segundo plano funcionais (cron recomendado)
+	]]></description>
+	<description lang="nb"><![CDATA[
+# Få beskjed når noe går galt, uten SSH og skrøpelige cron-skript
+
+LogCheck overvåker adminloggfilen i Nextcloud og varsler berettigede administratorer når nye ERROR- eller FATAL-linjer dukker opp. Konfigurer e-post, Slack Incoming Webhooks, en generell HTTPS-webhook og varsel inne i appen. Sammendrag, demping og trygge standarder holder alarmvolumet nede.
+
+**Gratis webapp** (AGPL-3.0-or-later). Donasjoner er velkomne: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Derfor installerer administratorer den
+
+- **Se, søk og håndter loggfilen**: les den nyeste delen, søk bokstavelig, kopier linjer, bla i eldre kopier ved siden av den levende filen, eller start en ny fil etter feilretting (systemadministrator).
+- **Overlever logrotate**: varig bytemarkør med gjenoppretting ved rotate og truncate.
+- **Demp støyen**: demping etter app-ID og regex. LogCheck selv dempes som standard.
+- **Trygg som standard**: bare aggregater i varsler, ingen rå loggtekst, med mindre en systemadministrator aktiverer det med bekreftelse.
+- **Ærlig når den ikke kan overvåke**: backends som ikke støttes viser en tydelig tilstand for Kan ikke overvåke.
+
+## Klare grenser
+
+- Bare filbasert logging (`log_type = file`). Syslog, systemd og errorlog støttes ikke i V1.
+- Én Nextcloud-server, eller en klynge som deler **samme** loggfil. Flere appservere med hver sin lokale logg støttes ikke.
+- Loggblading er begrenset til delt lesing og søk, og gjelder bare loggfilen fra systemconfig, aldri en bruker-valgt sti.
+- Å starte på nytt eller slette loggen krever en Nextcloud **systemadministrator** og tastet bekreftelse.
+- Ingen SIEM-eksport, ML-anomalideteksjon eller automatisk retting.
+
+## Tilbakemeldinger er velkomne
+
+Vi forbedrer appen gjennom bruk i praksis. Feilrapporter, grove kanter og idéer hjelper. Åpne et GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) eller skriv til info@software-by-design.de. Tilbakemeldingene dine former direkte det vi bygger videre.
+
+## Krav
+
+- Nextcloud 32 til 35. PHP 8.2 til 8.5. MySQL/MariaDB eller PostgreSQL
+- Fungerende bakgrunnsjobber, cron anbefales
+]]></description>
+	<description lang="sv"><![CDATA[
+# Få reda på när något går fel, utan SSH och ömtåliga cron-skript
+
+HealthCheck övervakar Nextclouds adminloggfil och aviserar behöriga administratörer när nya ERROR- eller FATAL-rader dyker upp. Konfigurera e-post, Slack Incoming Webhooks, en generisk HTTPS-webhook och aviseringar i appen. Sammanfattning, tystningar och säkra standardvärden håller larmvolymen under kontroll.
+
+**Kostnadsfri webbapp** (AGPL-3.0-or-later). Donationer välkomna: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Därför installerar administratörer den
+
+- **Visa, sök och hantera loggfilen.** Läs den nyaste delen, sök ordagrant, kopiera rader, bläddra i äldre kopior bredvid den levande filen, eller starta en ny fil efter felkorrigering (systemadministratör).
+- **Överlever logrotate.** Beständig bytepekare med återhämtning vid rotation och trunkering.
+- **Tysta bruset.** Tystningar per app-ID och regex. HealthCheck själv är tystad som standard.
+- **Säker som standard.** Endast aggregat (ingen rå loggtext i larm) om inte en systemadministratör väljer annorlunda med bekräftelse.
+- **Ärlig när den inte kan övervaka.** Backendar som inte stöds visar ett tydligt läge för Kan inte övervaka.
+
+## Tydliga gränser
+
+- Endast filbaserad loggning (`log_type = file`). Syslog, systemd och errorlog stöds inte i V1.
+- En Nextcloud-server (eller ett kluster som delar **samma** loggfil). Flera appservrar med varsin lokal logg stöds inte.
+- Loggbläddring är begränsad (styckevis läsning och sökning) och gäller bara systemconfig-loggfilen, aldrig en användarvald sökväg.
+- Att börja om eller radera loggen kräver en Nextcloud-**systemadministratör** och inskriven bekräftelse.
+- Ingen SIEM-export, ML-anomalidetektering eller automatisk åtgärd.
+
+## Feedback välkommen
+
+Vi vidareutvecklar appen utifrån verklig användning. Felrapporter, ojämnheter och idéer hjälper. Öppna ett GitHub-ärende (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) eller skriv till info@software-by-design.de. Din feedback styr direkt vad vi bygger härnäst.
+
+## Krav
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB eller PostgreSQL
+- Fungerande bakgrundsjobb (cron rekommenderas)
+]]></description>
+	<description lang="pl"><![CDATA[
+# Wiadomość o problemie bez SSH i kruchych skryptów cron
+
+HealthCheck obserwuje plik dziennika administracyjnego Nextcloud i powiadamia uprawnionych administratorów, gdy pojawiają się nowe linie ERROR albo FATAL. Konfiguruje się e-mail, przychodzące webhooki Slack, generyczny webhook HTTPS oraz powiadomienia w aplikacji. Podsumowania zbiorcze, wyciszenia i bezpieczne ustawienia domyślne trzymają liczbę alertów pod kontrolą.
+
+**Bezpłatna aplikacja webowa** (AGPL-3.0-or-later). Darowizny są mile widziane: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Dlaczego administratorzy instalują tę aplikację
+
+- **Podgląd, wyszukiwanie i zarządzanie plikiem dziennika**: odczyt najnowszej części, wyszukiwanie dosłowne, kopiowanie linii, przeglądanie starszych kopii obok aktywnego pliku albo rozpoczęcie świeżego pliku po naprawie błędów przez administratora systemu
+- **Przetrwanie logrotate**: trwały kursor bajtowy z odzyskiem po rotacji i przycięciu
+- **Wyciszanie szumu**: wyciszenia według identyfikatora aplikacji i wyrażeń regex. Sam HealthCheck jest domyślnie wyciszony
+- **Bezpieczeństwo domyślnie**: wyłącznie agregaty, bez surowego tekstu dziennika w alertach, chyba że administrator systemu włączy to z potwierdzeniem
+- **Uczciwość, gdy obserwowanie jest niemożliwe**: nieobsługiwane backendy logowania pokazują czytelny stan braku obserwowania
+
+## Jasne ograniczenia
+
+- Wyłącznie logowanie do pliku (`log_type = file`). Syslog, systemd i errorlog nie są obsługiwane w wersji 1.
+- Jeden serwer Nextcloud albo klaster współdzielący **ten sam** plik dziennika. Kilka serwerów aplikacji z własnymi lokalnymi dziennikami nie jest obsługiwanych.
+- Przeglądanie dziennika jest ograniczone, odczyt i wyszukiwanie porcjami, i dotyczy wyłącznie pliku dziennika z konfiguracji systemowej, nigdy ścieżki wybranej przez użytkownika.
+- Rozpoczęcie od nowa ani usunięcie dziennika wymaga administratora systemu Nextcloud i wpisanego potwierdzenia.
+- Brak eksportu SIEM, wykrywania anomalii ML i automatycznej naprawy.
+
+## Zapraszamy do przesyłania opinii
+
+Rozwijamy tę aplikację na podstawie rzeczywistego zastosowania. Pomagają zgłoszenia błędów, niedogodności i pomysły. Proszę otworzyć GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) lub napisać na adres info@software-by-design.de. Opinie bezpośrednio kształtują to, co zbudujemy dalej.
+
+## Wymagania
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB lub PostgreSQL
+- Działające zadania w tle, zalecany cron
+	]]></description>
+	<description lang="it"><![CDATA[
+# Sapere quando qualcosa va storto, senza SSH né script cron fragili
+
+HealthCheck sorveglia il file di log amministrativo di Nextcloud e avvisa gli amministratori abilitati quando compaiono nuove righe ERROR o FATAL. Configuri e-mail, Slack Incoming Webhooks, un webhook HTTPS generico e notifiche in-app. Riepiloghi, silenziamenti e valori predefiniti sicuri tengono sotto controllo il volume degli avvisi.
+
+**App web gratuita** (AGPL-3.0-or-later). Donazioni benvenute: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Perché gli amministratori la installano
+
+- **Vedere, cercare e gestire il file di log**: legga la parte recente, cerchi in modo letterale, copi righe, sfogli le copie vecchie accanto al file attivo oppure riparta da un file nuovo dopo la correzione (amministratore di sistema)
+- **Sopravvive a logrotate**: cursore di byte durevole con recupero dopo rotate e truncate
+- **Silenziare il rumore**: silenziamenti per ID app e per regex. HealthCheck stesso è silenziato per impostazione predefinita
+- **Sicuro per impostazione predefinita**: solo aggregati, nessun testo di log grezzo negli avvisi, salvo attivazione confermata da un amministratore di sistema
+- **Onesto quando non può sorvegliare**: i backend di log non supportati mostrano uno stato chiaro, «Impossibile sorvegliare»
+
+## Limiti chiari
+
+- Solo logging su file (`log_type = file`). Syslog, systemd ed errorlog non sono supportati nella V1.
+- Un server Nextcloud, oppure un cluster che condivide lo **stesso** file di log. Più server app con log locali propri non sono supportati.
+- La navigazione del log è limitata alla lettura e alla ricerca a blocchi, e soltanto sul file della configurazione di sistema, mai su un percorso scelto dall'utente.
+- Ripartire da zero o eliminare il log richiede un **amministratore di sistema** Nextcloud e una conferma digitata.
+- Nessun export SIEM, nessun rilevamento anomalie ML e nessuna correzione automatica.
+
+## Feedback benvenuto
+
+Miglioriamo questa app con l'uso reale. Segnalazioni di bug, inconvenienti e idee aiutano. Apra una issue su GitHub (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) oppure scriva a info@software-by-design.de. Il Suo feedback orienta direttamente ciò che costruiremo in seguito.
+
+## Requisiti
+
+- Nextcloud 32-35 · PHP 8.2-8.5 · MySQL/MariaDB o PostgreSQL
+- Job in background funzionanti (cron consigliato)
+	]]></description>
+	<description lang="nl"><![CDATA[
+# Meekrijgen wanneer er iets misgaat, zonder SSH en broze cron-scripts
+
+HealthCheck bewaakt het Nextcloud-beheerderslogbestand en meldt bevoegde beheerders bij nieuwe ERROR- of FATAL-regels. Configureer e-mail, Slack Incoming Webhooks, een generieke HTTPS-webhook en in-appmeldingen. Samenvattingen, dempingen en veilige standaardinstellingen houden de hoeveelheid alarmen onder controle.
+
+**Gratis webapp** (AGPL-3.0-or-later). Donaties zijn welkom: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Waarom beheerders deze app inzetten
+
+- **Meldingen instellen met enkele tikken.** E-mail testen onder Meldingen en inschakelen. Slack en webhook zijn optioneel.
+- **Log bekijken, zoeken, opnieuw beginnen.** Het nieuwste deel lezen, zoeken, kopiëren of na het verhelpen opnieuw starten (systeembeheerder).
+- **Overleeft logrotate.** Een persistente bytecursor herkent rotatie en inkorting.
+- **Ruis dempen.** App-ID en een regex filteren. HealthCheck zelf is standaard gedempt.
+- **Veilig als standaard.** In Meldingen staan alleen aggregaten zonder ruwe tekst. Een systeembeheerder kan opt-in voor ruwe tekst bevestigen.
+- **Eerlijk als het niet kan.** Niet-ondersteunde logbackends tonen duidelijk **Kan niet bewaken**.
+
+## Duidelijke grenzen
+
+- Alleen logbestanden op bestandbasis (`log_type = file`). Syslog, systemd en errorlog worden door versie 1 niet ondersteund.
+- Eén Nextcloud-server of een cluster met **hetzelfde** logbestand. Meerdere appservers met elk een eigen lokaal logbestand worden niet ondersteund.
+- De logweergave is beperkt (in delen) en toont alleen het logbestand uit de systeemconfiguratie, nooit een door de gebruiker gekozen pad.
+- Opnieuw beginnen en wissen kan alleen voor Nextcloud-**systeembeheerders** met een bevestigingswoord.
+- Geen SIEM-export, geen ML-anomaliedetectie en geen automatische verhelpering.
+
+## Feedback is welkom
+
+We ontwikkelen deze app op basis van gebruik in de praktijk. Foutmeldingen, obstakels en ideeën helpen verder. Open een GitHub-issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) of schrijf naar info@software-by-design.de. Je feedback bepaalt rechtstreeks wat we als volgende bouwen.
+
+## Vereisten
+
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL/MariaDB of PostgreSQL
+- Werkende achtergrondtaken (cron aanbevolen)
+]]></description>
+	<description lang="da"><![CDATA[
+# Få besked, når noget går galt, uden SSH og skrøbelige cron scripts
+
+HealthCheck overvåger Nextcloud admin logfilen og notificerer berettigede administratorer ved nye ERROR eller FATAL linjer. Konfigurér e-mail, Slack indgående webhooks, en generisk HTTPS webhook og notifikationer i appen. Digest, tavse indstillinger og sikre standardvalg holder alarmmængden under kontrol.
+
+**Gratis webapp** (AGPL-3.0-or-later). Donationer er velkomne: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Hvorfor administratorer bruger denne app
+
+- **Opsæt notifikationer med få tryk.** Test og slå e-mail til under Notifikationer. Slack og webhook er valgfri.
+- **Se protokollen, søg, begynd forfra.** Læs den nyeste del, søg, kopiér, eller begynd forfra efter fejlretning (systemadministrator).
+- **Overlever logrotation.** En vedvarende byte markør genkender rotation og afkortning.
+- **Dæmp støj.** App ID og regex filtrerer. HealthCheck selv er som standard tavs.
+- **Sikker som standard.** I notifikationer står kun summeringer uden rå tekst. En systemadministrator kan bekræfte opt in til rå tekst.
+- **Ærlig, når det ikke går.** Ikke understøttede log backends viser tydeligt **Kan ikke overvåge**.
+
+## Klare grænser
+
+- Kun filbaserede logs (`log_type = file`). Syslog, systemd og errorlog understøtter version 1 ikke.
+- Én Nextcloud server eller en klynge med **samme** logfil. Flere app servere med hver deres egen lokale logfil understøttes ikke.
+- Protokolvisningen er begrænset (i bidder) og viser kun systemkonfigurationens logfil, aldrig en sti valgt af brugeren.
+- Begynd forfra og slet er kun mulig for Nextcloud **systemadministratorer** med bekræftelsesord.
+- Ingen SIEM eksport, ingen ML anomalidetektion og ingen automatisk retning.
+
+## Feedback er velkommen
+
+Vi forbedrer denne app ud fra tilbagemeldinger fra praksis. Fejlrapporter, benspænd og idéer hjælper. Åbn et GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues), eller skriv til info@software-by-design.de. Din feedback former direkte, hvad vi bygger derefter.
+
+## Forudsætninger
+
+- Nextcloud 32 til 35 · PHP 8.2 til 8.5 · MySQL/MariaDB eller PostgreSQL
+- Fungerende baggrundsjobs (cron anbefales)
+]]></description>
+	<description lang="es"><![CDATA[
+# Sepa cuándo algo va mal, sin SSH ni scripts cron frágiles.
+
+HealthCheck vigila el archivo de registro de administración de Nextcloud y notifica a las personas administradoras autorizadas cuando aparecen líneas ERROR o FATAL nuevas. Configure correo, webhooks entrantes de Slack, un webhook HTTPS genérico y notificaciones dentro de la app. Los resúmenes, silencios y valores seguros por defecto mantienen el volumen de alertas bajo control.
+
+**App web gratuita** (AGPL-3.0-or-later). Donaciones bienvenidas: https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Por qué la instalan las personas administradoras
+
+- **Vea, busque y gestione el archivo de registro**: lea la parte más nueva, busque (literal), copie líneas, explore copias antiguas junto al archivo en vivo o empiece un archivo nuevo tras corregir errores (administración del sistema)
+- **Sobreviva a logrotate**: cursor de bytes duradero con recuperación ante rotación y truncado
+- **Silencie el ruido**: silencios por id de app y por expresión regular; HealthCheck mismo se silencia por defecto
+- **Seguro por defecto**: solo agregados (sin texto de registro bruto en las alertas) salvo que una persona administradora del sistema lo active con confirmación
+- **Honesta cuando no puede vigilar**: los backends de registro no compatibles muestran un estado claro de «no se puede vigilar»
+
+## Límites claros
+
+- Solo registro basado en archivo (`log_type = file`). Syslog, systemd y errorlog no son compatibles en la V1.
+- Un servidor Nextcloud (o un clúster que comparta el **mismo** archivo de registro). Varios servidores de app con su propio registro local no son compatibles.
+- La exploración del registro tiene tope (lectura y búsqueda por partes) y solo el logfile de configuración del sistema, nunca una ruta elegida por el usuario.
+- Empezar de nuevo o borrar el registro requiere una persona **administradora del sistema** de Nextcloud y confirmación escrita.
+- Sin exportación SIEM, detección de anomalías con ML ni corrección automática.
+
+## Comentarios bienvenidos
+
+Mejoramos esta app con el uso real. Ayudan los informes de problemas, los bordes ásperos y las ideas. Abra un issue en GitHub (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) o escriba a info@software-by-design.de. Sus comentarios moldean directamente lo que construimos después.
+
+## Requisitos
+
+- Nextcloud 32 a 35 · PHP 8.2 a 8.5 · MySQL o MariaDB, o PostgreSQL
+- Trabajos en segundo plano funcionales (cron recomendado)
+	]]></description>
+	<description lang="fr"><![CDATA[
+# Sachez quand quelque chose tourne mal, sans SSH ni scripts cron fragiles
+
+HealthCheck surveille le fichier journal d’administration Nextcloud et avertit les administrateurs autorisés lorsque de nouvelles lignes ERROR ou FATAL apparaissent. Configurez e-mail, webhooks entrants Slack, un webhook HTTPS générique et des notifications dans l’application. Résumés, mises en sourdine et valeurs sûres par défaut gardent le volume d’alertes sous contrôle.
+
+**Application web gratuite** (AGPL-3.0-or-later). Dons bienvenus : https://github.com/sponsors/aSoftwareByDesignRepository
+
+## Pourquoi les administrateurs l’installent
+
+- **Voir, chercher et gérer le fichier journal** : lisez la partie la plus récente, cherchez (littéral), copiez des lignes, parcourez les anciennes copies à côté du fichier actif, ou démarrez un fichier neuf après correction des erreurs (administrateur système).
+- **Survivez à logrotate** : curseur d’octets durable avec reprise après rotation ou troncature.
+- **Mettez le bruit en sourdine** : mises en sourdine par id d’application et par expression régulière ; HealthCheck lui-même est en sourdine par défaut.
+- **Sûr par défaut** : agrégats uniquement (aucun texte brut du journal dans les alertes), sauf activation par un administrateur système avec confirmation.
+- **Honnête quand il ne peut pas surveiller** : les moteurs de journal non pris en charge affichent un état clair « Impossible de surveiller ».
+
+## Limites claires
+
+- Journalisation par fichier uniquement (`log_type = file`). Syslog, systemd et errorlog ne sont pas pris en charge dans la V1.
+- Un serveur Nextcloud (ou un cluster partageant le **même** fichier journal). Plusieurs serveurs applicatifs avec chacun leur journal local ne sont pas pris en charge.
+- La navigation dans le journal est plafonnée (lecture et recherche par morceaux) et ne porte que sur le fichier journal de la configuration système, jamais sur un chemin choisi par l’utilisateur.
+- Démarrer à neuf ou supprimer le journal exige un **administrateur système** Nextcloud et une confirmation tapée.
+- Aucun export SIEM, aucune détection d’anomalies par apprentissage automatique, aucune remédiation automatique.
+
+## Vos retours sont les bienvenus
+
+Cette application s’améliore au contact de l’usage réel. Signalez bogues, aspérités et idées : ouvrez une GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues) ou écrivez à info@software-by-design.de. Vos retours orientent directement la suite.
+
+## Prérequis
+
+- Nextcloud 32 à 35 · PHP 8.2 à 8.5 · MySQL/MariaDB ou PostgreSQL
+- Tâches de fond fonctionnelles (cron recommandé)
+	]]></description>
+
+	<screenshot>https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-logcheck/refs/heads/main/screenshots/appstore/01.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-logcheck/refs/heads/main/screenshots/appstore/02.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-logcheck/refs/heads/main/screenshots/appstore/03.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-logcheck/refs/heads/main/screenshots/appstore/04.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-logcheck/refs/heads/main/screenshots/appstore/05.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-logcheck/refs/heads/main/screenshots/appstore/06.png</screenshot>
+	<version>1.4.8</version>
+	<licence>agpl</licence>
+	<author mail="info@software-by-design.de" homepage="https://software-by-design.de">Alexander Mäule</author>
+	<namespace>LogCheck</namespace>
+	<category>organization</category>
+	<category>tools</category>
+	<website>https://nextcloud.software-by-design.de/</website>
+	<bugs>https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck/issues</bugs>
+	<repository type="git">https://github.com/aSoftwareByDesignRepository/nextcloud-logcheck.git</repository>
+	<dependencies>
+		<nextcloud min-version="32" max-version="35"/>
+		<php min-version="8.2" max-version="8.5"/>
+		<database>pgsql</database>
+		<database>mysql</database>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\LogCheck\BackgroundJob\LogWatchJob</job>
+	</background-jobs>
+	<commands>
+		<command>OCA\LogCheck\Command\UpgradeBackupCommand</command>
+		<command>OCA\LogCheck\Command\StatusCommand</command>
+		<command>OCA\LogCheck\Command\RunCommand</command>
+		<command>OCA\LogCheck\Command\TestChannelCommand</command>
+		<command>OCA\LogCheck\Command\ResetCursorCommand</command>
+		<command>OCA\LogCheck\Command\ConfigExportCommand</command>
+		<command>OCA\LogCheck\Command\ConfigImportCommand</command>
+		<command>OCA\LogCheck\Command\ConfigReconcileCommand</command>
+	</commands>
+	<repair-steps>
+		<install>
+			<step>OCA\LogCheck\Repair\EnsureLogCheckSchema</step>
+		</install>
+		<pre-migration>
+			<step>OCA\LogCheck\Repair\VerifyDeployedTree</step>
+			<step>OCA\LogCheck\Repair\BackupBeforeUpdate</step>
+		</pre-migration>
+
+		<post-migration>
+			<step>OCA\LogCheck\Repair\EnsureLogCheckSchema</step>
+		</post-migration>
+		<uninstall>
+			<step>OCA\LogCheck\Repair\UninstallDropTables</step>
+		</uninstall>
+	</repair-steps>
+	<!-- No <navigation> here: the menu entry is registered conditionally via
+	     NavGate — a static entry would advertise the app to users the
+	     access gate denies. -->
+</info>

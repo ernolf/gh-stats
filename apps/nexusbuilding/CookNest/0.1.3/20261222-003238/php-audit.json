@@ -1,0 +1,1067 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\CookNest\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "vendor-shadows-server",
+      "level": "warn",
+      "places": [
+        "symfony/polyfill-mbstring v1.44.1, in 3rdparty/ of Nextcloud 31"
+      ],
+      "lines": [
+        "vendor/ ships 1 package that the server ships itself in a major of Nextcloud 31 to 35. Both copies define the same classes, and the autoloader that is asked first decides which version runs.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  symfony/polyfill-mbstring v1.44.1, in 3rdparty/ of Nextcloud 31"
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/Service/TextNormalizer.php:48 iconv() (iconv)"
+      ],
+      "lines": [
+        "The code uses a PHP extension that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether it is loaded, and appinfo/info.xml does not list it as <lib>: iconv.",
+        "  The server checks <lib> before it enables the app. Without <lib>iconv</lib> in <dependencies> the app is enabled anyway, and the first call into the extension fails at runtime.",
+        "  Where the app runs without it, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/Service/TextNormalizer.php:48 iconv() (iconv)"
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Migration/Version1007Date20260928000000.php:16 OC::$server",
+        "lib/Migration/Version1008Date20260928000000.php:15 OC::$server"
+      ],
+      "lines": [
+        "2 uses of the private API of the server in 2 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Migration/Version1007Date20260928000000.php:16 OC::$server",
+        "  lib/Migration/Version1008Date20260928000000.php:15 OC::$server"
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:31 injectFn()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 1 place. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:31 injectFn()"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/Service/TextNormalizer.php:48 iconv() (iconv)"
+      ],
+      "lines": [
+        "composer.json does not require 1 PHP extension the code uses without asking first: ext-iconv.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/Service/TextNormalizer.php:48 iconv() (iconv)"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/PageController.php:31 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Db/AbstractRepository.php:21 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Service/SettingsService.php:46 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/SettingsService.php:111 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/SettingsService.php:116 OCP\\IConfig::deleteUserValue(): deprecated since Nextcloud 33; use IUserConfig::deleteUserConfig directly",
+        "lib/Service/SettingsService.php:125 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/SettingsService.php:178 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "lines": [
+        "7 uses in 3 files of the public API that is deprecated in Nextcloud 31 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/PageController.php:31 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Db/AbstractRepository.php:21 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Service/SettingsService.php:46 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/SettingsService.php:111 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/SettingsService.php:116 OCP\\IConfig::deleteUserValue(): deprecated since Nextcloud 33; use IUserConfig::deleteUserConfig directly",
+        "  lib/Service/SettingsService.php:125 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/SettingsService.php:178 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Db/RecipeRepository.php:168",
+        "lib/Db/RecipeRepository.php:190",
+        "lib/Db/RecipeRepository.php:215",
+        "lib/Db/ShoppingRepository.php:17",
+        "lib/Db/ShoppingRepository.php:145",
+        "lib/Db/ShoppingRepository.php:212"
+      ],
+      "lines": [
+        "6 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Db/RecipeRepository.php:168",
+        "  lib/Db/RecipeRepository.php:190",
+        "  lib/Db/RecipeRepository.php:215",
+        "  lib/Db/ShoppingRepository.php:17",
+        "  lib/Db/ShoppingRepository.php:145",
+        "  lib/Db/ShoppingRepository.php:212"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/CleanupImportsJob.php:19 time()",
+        "lib/Db/ChatRepository.php:17 time()",
+        "lib/Db/ChatRepository.php:34 time()",
+        "lib/Db/ChatRepository.php:36 time()",
+        "lib/Db/ImportRepository.php:16 time()",
+        "lib/Db/ImportRepository.php:58 time()",
+        "lib/Db/ImportRepository.php:62 time()",
+        "lib/Db/ImportRepository.php:72 time()",
+        "lib/Db/ImportRepository.php:81 time()",
+        "lib/Db/PlannerRepository.php:41 time()",
+        "lib/Db/PlannerRepository.php:63 time()",
+        "lib/Db/RecipeRepository.php:170 time()",
+        "lib/Db/RecipeRepository.php:187 time()",
+        "lib/Db/RecipeRepository.php:232 time()",
+        "lib/Db/RecipeRepository.php:239 time()",
+        "lib/Db/RecipeRepository.php:240 time()",
+        "lib/Db/ShareRepository.php:54 time()",
+        "lib/Db/ShareRepository.php:88 time()",
+        "lib/Db/ShareRepository.php:118 time()",
+        "lib/Db/ShareRepository.php:134 time()",
+        "lib/Db/ShoppingRepository.php:19 time()",
+        "lib/Db/ShoppingRepository.php:120 time()",
+        "lib/Db/ShoppingRepository.php:138 time()",
+        "lib/Db/ShoppingRepository.php:183 time()",
+        "lib/Db/TaxonomyRepository.php:28 time()",
+        "lib/Db/TaxonomyRepository.php:250 time()",
+        "lib/Db/TaxonomyRepository.php:328 time()",
+        "lib/Db/TaxonomyRepository.php:359 time()",
+        "lib/Db/TaxonomyRepository.php:515 time()",
+        "lib/Db/TaxonomyRepository.php:533 time()",
+        "lib/Notification/ImportNotificationService.php:19 new DateTime()",
+        "lib/Notification/ImportNotificationService.php:30 new DateTime()",
+        "lib/Service/CoverImageSearchService.php:94 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 33 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/BackgroundJob/CleanupImportsJob.php:19 time()",
+        "  lib/Db/ChatRepository.php:17 time()",
+        "  lib/Db/ChatRepository.php:34 time()",
+        "  lib/Db/ChatRepository.php:36 time()",
+        "  lib/Db/ImportRepository.php:16 time()",
+        "  lib/Db/ImportRepository.php:58 time()",
+        "  lib/Db/ImportRepository.php:62 time()",
+        "  lib/Db/ImportRepository.php:72 time()",
+        "  lib/Db/ImportRepository.php:81 time()",
+        "  lib/Db/PlannerRepository.php:41 time()",
+        "  lib/Db/PlannerRepository.php:63 time()",
+        "  lib/Db/RecipeRepository.php:170 time()",
+        "  lib/Db/RecipeRepository.php:187 time()",
+        "  lib/Db/RecipeRepository.php:232 time()",
+        "  lib/Db/RecipeRepository.php:239 time()",
+        "  lib/Db/RecipeRepository.php:240 time()",
+        "  lib/Db/ShareRepository.php:54 time()",
+        "  lib/Db/ShareRepository.php:88 time()",
+        "  lib/Db/ShareRepository.php:118 time()",
+        "  lib/Db/ShareRepository.php:134 time()",
+        "  lib/Db/ShoppingRepository.php:19 time()",
+        "  lib/Db/ShoppingRepository.php:120 time()",
+        "  lib/Db/ShoppingRepository.php:138 time()",
+        "  lib/Db/ShoppingRepository.php:183 time()",
+        "  lib/Db/TaxonomyRepository.php:28 time()",
+        "  lib/Db/TaxonomyRepository.php:250 time()",
+        "  lib/Db/TaxonomyRepository.php:328 time()",
+        "  lib/Db/TaxonomyRepository.php:359 time()",
+        "  lib/Db/TaxonomyRepository.php:515 time()",
+        "  lib/Db/TaxonomyRepository.php:533 time()",
+        "  lib/Notification/ImportNotificationService.php:19 new DateTime()",
+        "  lib/Notification/ImportNotificationService.php:30 new DateTime()",
+        "  lib/Service/CoverImageSearchService.php:94 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 30
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/cooknest/recipes/{id}/cover/preview  cooknest.file.previewcover  lib/Controller/FileController.php:56",
+        "GET /index.php/apps/cooknest/media/{id}/watch-cover  cooknest.file.watchcover  lib/Controller/FileController.php:71"
+      ],
+      "lines": [
+        "Nothing in the app names 2 GET routes outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/cooknest/recipes/{id}/cover/preview  cooknest.file.previewcover  lib/Controller/FileController.php:56",
+        "  GET /index.php/apps/cooknest/media/{id}/watch-cover  cooknest.file.watchcover  lib/Controller/FileController.php:71"
+      ]
+    },
+    {
+      "id": "ocs-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /ocs/v2.php/apps/cooknest/api/v1/assistant/capabilities  ocs.cooknest.assistant.capabilities  lib/Controller/AssistantController.php:20",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/assistant/chat  ocs.cooknest.assistant.chat  lib/Controller/AssistantController.php:26",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/assistant/chats  ocs.cooknest.assistant.chats  lib/Controller/AssistantController.php:44",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}  ocs.cooknest.assistant.showchat  lib/Controller/AssistantController.php:51",
+        "PUT /ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}  ocs.cooknest.assistant.renamechat  lib/Controller/AssistantController.php:57",
+        "DELETE /ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}  ocs.cooknest.assistant.deletechat  lib/Controller/AssistantController.php:63",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}/messages/{messageId}/saved  ocs.cooknest.assistant.marksaved  lib/Controller/AssistantController.php:72",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/import/preview  ocs.cooknest.import.preview  lib/Controller/ImportController.php:24",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/import/file  ocs.cooknest.import.file  lib/Controller/ImportController.php:36",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/import/refine  ocs.cooknest.import.refine  lib/Controller/ImportController.php:56",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/import/queue  ocs.cooknest.import.enqueue  lib/Controller/ImportController.php:71",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/import/refinement/queue  ocs.cooknest.import.enqueuerefinement  lib/Controller/ImportController.php:83",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}/process  ocs.cooknest.import.process  lib/Controller/ImportController.php:94",
+        "DELETE /ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}  ocs.cooknest.import.delete  lib/Controller/ImportController.php:100",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/external/import/queue  ocs.cooknest.import.externalenqueue  lib/Controller/ImportController.php:115",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/import/jobs  ocs.cooknest.import.history  lib/Controller/ImportController.php:132",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}  ocs.cooknest.import.job  lib/Controller/ImportController.php:139",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/media  ocs.cooknest.media.upload  lib/Controller/MediaController.php:21",
+        "DELETE /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/media/{mediaId}  ocs.cooknest.media.delete  lib/Controller/MediaController.php:38",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/planner  ocs.cooknest.planner.list  lib/Controller/PlannerController.php:23",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/planner  ocs.cooknest.planner.create  lib/Controller/PlannerController.php:34",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/planner/ai  ocs.cooknest.planner.generate  lib/Controller/PlannerController.php:43",
+        "PUT /ocs/v2.php/apps/cooknest/api/v1/planner/{id}  ocs.cooknest.planner.update  lib/Controller/PlannerController.php:49",
+        "DELETE /ocs/v2.php/apps/cooknest/api/v1/planner/{id}  ocs.cooknest.planner.delete  lib/Controller/PlannerController.php:55",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/recipes  ocs.cooknest.recipe.list  lib/Controller/RecipeController.php:26",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}  ocs.cooknest.recipe.get  lib/Controller/RecipeController.php:53",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes  ocs.cooknest.recipe.create  lib/Controller/RecipeController.php:59",
+        "PUT /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}  ocs.cooknest.recipe.update  lib/Controller/RecipeController.php:65",
+        "DELETE /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}  ocs.cooknest.recipe.delete  lib/Controller/RecipeController.php:71",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/delete  ocs.cooknest.recipe.deleteselected  lib/Controller/RecipeController.php:80",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/favorite  ocs.cooknest.recipe.favorite  lib/Controller/RecipeController.php:87",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cooked  ocs.cooknest.recipe.cooked  lib/Controller/RecipeController.php:97",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cover/search  ocs.cooknest.recipe.searchcover  lib/Controller/RecipeController.php:106",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cover  ocs.cooknest.recipe.setcover  lib/Controller/RecipeController.php:116",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/versions  ocs.cooknest.recipe.versions  lib/Controller/RecipeController.php:127",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/restore/{revision}  ocs.cooknest.recipe.restore  lib/Controller/RecipeController.php:133",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/duplicates/check  ocs.cooknest.recipe.duplicates  lib/Controller/RecipeController.php:139",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/merge  ocs.cooknest.recipe.merge  lib/Controller/RecipeController.php:145",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/refinement/analyze  ocs.cooknest.recipe.analyzerefinement  lib/Controller/RecipeController.php:159",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/refinement/apply  ocs.cooknest.recipe.applyrefinement  lib/Controller/RecipeController.php:168",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/settings  ocs.cooknest.settings.get  lib/Controller/SettingsController.php:26",
+        "PUT /ocs/v2.php/apps/cooknest/api/v1/settings  ocs.cooknest.settings.save  lib/Controller/SettingsController.php:32",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/settings/fill-missing-covers  ocs.cooknest.settings.fillmissingcovers  lib/Controller/SettingsController.php:38",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/settings/test-ai  ocs.cooknest.settings.testai  lib/Controller/SettingsController.php:44",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/settings/test-web-search  ocs.cooknest.settings.testwebsearch  lib/Controller/SettingsController.php:50",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares  ocs.cooknest.share.list  lib/Controller/ShareController.php:23",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares  ocs.cooknest.share.create  lib/Controller/ShareController.php:29",
+        "DELETE /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares/{shareId}  ocs.cooknest.share.delete  lib/Controller/ShareController.php:35",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/shopping  ocs.cooknest.shopping.list  lib/Controller/ShoppingController.php:23",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/shopping/{id}  ocs.cooknest.shopping.get  lib/Controller/ShoppingController.php:30",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/shopping  ocs.cooknest.shopping.create  lib/Controller/ShoppingController.php:36",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/shopping/{id}/recipes  ocs.cooknest.shopping.addrecipes  lib/Controller/ShoppingController.php:46",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/shopping/{id}/items  ocs.cooknest.shopping.additem  lib/Controller/ShoppingController.php:55",
+        "PUT /ocs/v2.php/apps/cooknest/api/v1/shopping/{listId}/items/{itemId}  ocs.cooknest.shopping.updateitem  lib/Controller/ShoppingController.php:61",
+        "DELETE /ocs/v2.php/apps/cooknest/api/v1/shopping/{id}  ocs.cooknest.shopping.delete  lib/Controller/ShoppingController.php:67",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/stats  ocs.cooknest.stats.index  lib/Controller/StatsController.php:22",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/taxonomy  ocs.cooknest.taxonomy.list  lib/Controller/TaxonomyController.php:23",
+        "GET /ocs/v2.php/apps/cooknest/api/v1/taxonomy/manage  ocs.cooknest.taxonomy.managed  lib/Controller/TaxonomyController.php:30",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}  ocs.cooknest.taxonomy.add  lib/Controller/TaxonomyController.php:39",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}/assign  ocs.cooknest.taxonomy.assign  lib/Controller/TaxonomyController.php:47",
+        "POST /ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}/remove  ocs.cooknest.taxonomy.remove  lib/Controller/TaxonomyController.php:55",
+        "DELETE /ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}  ocs.cooknest.taxonomy.delete  lib/Controller/TaxonomyController.php:63"
+      ],
+      "lines": [
+        "Nothing in the app calls 62 OCS routes. OCS is there for clients outside the app, so this is no defect in itself.",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/assistant/capabilities  ocs.cooknest.assistant.capabilities  lib/Controller/AssistantController.php:20",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/assistant/chat  ocs.cooknest.assistant.chat  lib/Controller/AssistantController.php:26",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/assistant/chats  ocs.cooknest.assistant.chats  lib/Controller/AssistantController.php:44",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}  ocs.cooknest.assistant.showchat  lib/Controller/AssistantController.php:51",
+        "  PUT /ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}  ocs.cooknest.assistant.renamechat  lib/Controller/AssistantController.php:57",
+        "  DELETE /ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}  ocs.cooknest.assistant.deletechat  lib/Controller/AssistantController.php:63",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}/messages/{messageId}/saved  ocs.cooknest.assistant.marksaved  lib/Controller/AssistantController.php:72",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/import/preview  ocs.cooknest.import.preview  lib/Controller/ImportController.php:24",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/import/file  ocs.cooknest.import.file  lib/Controller/ImportController.php:36",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/import/refine  ocs.cooknest.import.refine  lib/Controller/ImportController.php:56",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/import/queue  ocs.cooknest.import.enqueue  lib/Controller/ImportController.php:71",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/import/refinement/queue  ocs.cooknest.import.enqueuerefinement  lib/Controller/ImportController.php:83",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}/process  ocs.cooknest.import.process  lib/Controller/ImportController.php:94",
+        "  DELETE /ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}  ocs.cooknest.import.delete  lib/Controller/ImportController.php:100",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/external/import/queue  ocs.cooknest.import.externalenqueue  lib/Controller/ImportController.php:115",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/import/jobs  ocs.cooknest.import.history  lib/Controller/ImportController.php:132",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}  ocs.cooknest.import.job  lib/Controller/ImportController.php:139",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/media  ocs.cooknest.media.upload  lib/Controller/MediaController.php:21",
+        "  DELETE /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/media/{mediaId}  ocs.cooknest.media.delete  lib/Controller/MediaController.php:38",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/planner  ocs.cooknest.planner.list  lib/Controller/PlannerController.php:23",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/planner  ocs.cooknest.planner.create  lib/Controller/PlannerController.php:34",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/planner/ai  ocs.cooknest.planner.generate  lib/Controller/PlannerController.php:43",
+        "  PUT /ocs/v2.php/apps/cooknest/api/v1/planner/{id}  ocs.cooknest.planner.update  lib/Controller/PlannerController.php:49",
+        "  DELETE /ocs/v2.php/apps/cooknest/api/v1/planner/{id}  ocs.cooknest.planner.delete  lib/Controller/PlannerController.php:55",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/recipes  ocs.cooknest.recipe.list  lib/Controller/RecipeController.php:26",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}  ocs.cooknest.recipe.get  lib/Controller/RecipeController.php:53",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes  ocs.cooknest.recipe.create  lib/Controller/RecipeController.php:59",
+        "  PUT /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}  ocs.cooknest.recipe.update  lib/Controller/RecipeController.php:65",
+        "  DELETE /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}  ocs.cooknest.recipe.delete  lib/Controller/RecipeController.php:71",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/delete  ocs.cooknest.recipe.deleteselected  lib/Controller/RecipeController.php:80",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/favorite  ocs.cooknest.recipe.favorite  lib/Controller/RecipeController.php:87",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cooked  ocs.cooknest.recipe.cooked  lib/Controller/RecipeController.php:97",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cover/search  ocs.cooknest.recipe.searchcover  lib/Controller/RecipeController.php:106",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cover  ocs.cooknest.recipe.setcover  lib/Controller/RecipeController.php:116",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/versions  ocs.cooknest.recipe.versions  lib/Controller/RecipeController.php:127",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/restore/{revision}  ocs.cooknest.recipe.restore  lib/Controller/RecipeController.php:133",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/duplicates/check  ocs.cooknest.recipe.duplicates  lib/Controller/RecipeController.php:139",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/merge  ocs.cooknest.recipe.merge  lib/Controller/RecipeController.php:145",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/refinement/analyze  ocs.cooknest.recipe.analyzerefinement  lib/Controller/RecipeController.php:159",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/refinement/apply  ocs.cooknest.recipe.applyrefinement  lib/Controller/RecipeController.php:168",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/settings  ocs.cooknest.settings.get  lib/Controller/SettingsController.php:26",
+        "  PUT /ocs/v2.php/apps/cooknest/api/v1/settings  ocs.cooknest.settings.save  lib/Controller/SettingsController.php:32",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/settings/fill-missing-covers  ocs.cooknest.settings.fillmissingcovers  lib/Controller/SettingsController.php:38",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/settings/test-ai  ocs.cooknest.settings.testai  lib/Controller/SettingsController.php:44",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/settings/test-web-search  ocs.cooknest.settings.testwebsearch  lib/Controller/SettingsController.php:50",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares  ocs.cooknest.share.list  lib/Controller/ShareController.php:23",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares  ocs.cooknest.share.create  lib/Controller/ShareController.php:29",
+        "  DELETE /ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares/{shareId}  ocs.cooknest.share.delete  lib/Controller/ShareController.php:35",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/shopping  ocs.cooknest.shopping.list  lib/Controller/ShoppingController.php:23",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/shopping/{id}  ocs.cooknest.shopping.get  lib/Controller/ShoppingController.php:30",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/shopping  ocs.cooknest.shopping.create  lib/Controller/ShoppingController.php:36",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/shopping/{id}/recipes  ocs.cooknest.shopping.addrecipes  lib/Controller/ShoppingController.php:46",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/shopping/{id}/items  ocs.cooknest.shopping.additem  lib/Controller/ShoppingController.php:55",
+        "  PUT /ocs/v2.php/apps/cooknest/api/v1/shopping/{listId}/items/{itemId}  ocs.cooknest.shopping.updateitem  lib/Controller/ShoppingController.php:61",
+        "  DELETE /ocs/v2.php/apps/cooknest/api/v1/shopping/{id}  ocs.cooknest.shopping.delete  lib/Controller/ShoppingController.php:67",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/stats  ocs.cooknest.stats.index  lib/Controller/StatsController.php:22",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/taxonomy  ocs.cooknest.taxonomy.list  lib/Controller/TaxonomyController.php:23",
+        "  GET /ocs/v2.php/apps/cooknest/api/v1/taxonomy/manage  ocs.cooknest.taxonomy.managed  lib/Controller/TaxonomyController.php:30",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}  ocs.cooknest.taxonomy.add  lib/Controller/TaxonomyController.php:39",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}/assign  ocs.cooknest.taxonomy.assign  lib/Controller/TaxonomyController.php:47",
+        "  POST /ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}/remove  ocs.cooknest.taxonomy.remove  lib/Controller/TaxonomyController.php:55",
+        "  DELETE /ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}  ocs.cooknest.taxonomy.delete  lib/Controller/TaxonomyController.php:63"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 59
+        }
+      ]
+    },
+    {
+      "id": "openapi-missing",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "The app has 62 OCS routes and no openapi.json. Clients of OCS are generated from such a specification, and nothing else tells them what these routes take and return."
+      ]
+    }
+  ],
+  "endpoints": 70,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/cooknest/",
+      "target": "OCA\\CookNest\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:25",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/cooknest/manifest.webmanifest",
+      "target": "OCA\\CookNest\\Controller\\ManifestController::index",
+      "openapi": [],
+      "source": "lib/Controller/ManifestController.php:23",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/cooknest/media/{id}",
+      "target": "OCA\\CookNest\\Controller\\FileController::display",
+      "openapi": [],
+      "source": "lib/Controller/FileController.php:122",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/cooknest/media/{id}/watch-cover",
+      "target": "OCA\\CookNest\\Controller\\FileController::watchCover",
+      "openapi": [],
+      "source": "lib/Controller/FileController.php:71",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/cooknest/public/{token}",
+      "target": "OCA\\CookNest\\Controller\\PublicController::show",
+      "openapi": [],
+      "source": "lib/Controller/PublicController.php:29",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/cooknest/public/{token}/data",
+      "target": "OCA\\CookNest\\Controller\\PublicController::data",
+      "openapi": [],
+      "source": "lib/Controller/PublicController.php:36",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/cooknest/recipes/{id}/cover/preview",
+      "target": "OCA\\CookNest\\Controller\\FileController::previewCover",
+      "openapi": [],
+      "source": "lib/Controller/FileController.php:56",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/cooknest/recipes/{id}/export/{format}",
+      "target": "OCA\\CookNest\\Controller\\FileController::download",
+      "openapi": [],
+      "source": "lib/Controller/FileController.php:146",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/assistant/capabilities",
+      "target": "OCA\\CookNest\\Controller\\AssistantController::capabilities",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/AssistantController.php:20",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/assistant/chat",
+      "target": "OCA\\CookNest\\Controller\\AssistantController::chat",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/AssistantController.php:26",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/assistant/chats",
+      "target": "OCA\\CookNest\\Controller\\AssistantController::chats",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/AssistantController.php:44",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}",
+      "target": "OCA\\CookNest\\Controller\\AssistantController::deleteChat",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/AssistantController.php:63",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}",
+      "target": "OCA\\CookNest\\Controller\\AssistantController::showChat",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/AssistantController.php:51",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}",
+      "target": "OCA\\CookNest\\Controller\\AssistantController::renameChat",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/AssistantController.php:57",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/assistant/chats/{id}/messages/{messageId}/saved",
+      "target": "OCA\\CookNest\\Controller\\AssistantController::markSaved",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/AssistantController.php:72",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/duplicates/check",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::duplicates",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:139",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/external/import/queue",
+      "target": "OCA\\CookNest\\Controller\\ImportController::externalEnqueue",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:115",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/file",
+      "target": "OCA\\CookNest\\Controller\\ImportController::file",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:36",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/jobs",
+      "target": "OCA\\CookNest\\Controller\\ImportController::history",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:132",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}",
+      "target": "OCA\\CookNest\\Controller\\ImportController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:100",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}",
+      "target": "OCA\\CookNest\\Controller\\ImportController::job",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:139",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/jobs/{id}/process",
+      "target": "OCA\\CookNest\\Controller\\ImportController::process",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:94",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/preview",
+      "target": "OCA\\CookNest\\Controller\\ImportController::preview",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:24",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/queue",
+      "target": "OCA\\CookNest\\Controller\\ImportController::enqueue",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:71",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/refine",
+      "target": "OCA\\CookNest\\Controller\\ImportController::refine",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:56",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/import/refinement/queue",
+      "target": "OCA\\CookNest\\Controller\\ImportController::enqueueRefinement",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ImportController.php:83",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/planner",
+      "target": "OCA\\CookNest\\Controller\\PlannerController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PlannerController.php:23",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/planner",
+      "target": "OCA\\CookNest\\Controller\\PlannerController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PlannerController.php:34",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/planner/{id}",
+      "target": "OCA\\CookNest\\Controller\\PlannerController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PlannerController.php:55",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/planner/{id}",
+      "target": "OCA\\CookNest\\Controller\\PlannerController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PlannerController.php:49",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/planner/ai",
+      "target": "OCA\\CookNest\\Controller\\PlannerController::generate",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/PlannerController.php:43",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:26",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:59",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:71",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::get",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:53",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:65",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cooked",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::cooked",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:97",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cover",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::setCover",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:116",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/cover/search",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::searchCover",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:106",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/favorite",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::favorite",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:87",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/merge",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::merge",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:145",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/restore/{revision}",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::restore",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:133",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{id}/versions",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::versions",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:127",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/media",
+      "target": "OCA\\CookNest\\Controller\\MediaController::upload",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/MediaController.php:21",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/media/{mediaId}",
+      "target": "OCA\\CookNest\\Controller\\MediaController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/MediaController.php:38",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares",
+      "target": "OCA\\CookNest\\Controller\\ShareController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareController.php:23",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares",
+      "target": "OCA\\CookNest\\Controller\\ShareController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareController.php:29",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/{recipeId}/shares/{shareId}",
+      "target": "OCA\\CookNest\\Controller\\ShareController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShareController.php:35",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/delete",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::deleteSelected",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:80",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/refinement/analyze",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::analyzeRefinement",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:159",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/recipes/refinement/apply",
+      "target": "OCA\\CookNest\\Controller\\RecipeController::applyRefinement",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecipeController.php:168",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/settings",
+      "target": "OCA\\CookNest\\Controller\\SettingsController::get",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/SettingsController.php:26",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/settings",
+      "target": "OCA\\CookNest\\Controller\\SettingsController::save",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/SettingsController.php:32",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/settings/fill-missing-covers",
+      "target": "OCA\\CookNest\\Controller\\SettingsController::fillMissingCovers",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/SettingsController.php:38",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/settings/test-ai",
+      "target": "OCA\\CookNest\\Controller\\SettingsController::testAi",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/SettingsController.php:44",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/settings/test-web-search",
+      "target": "OCA\\CookNest\\Controller\\SettingsController::testWebSearch",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/SettingsController.php:50",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/shopping",
+      "target": "OCA\\CookNest\\Controller\\ShoppingController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShoppingController.php:23",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/shopping",
+      "target": "OCA\\CookNest\\Controller\\ShoppingController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShoppingController.php:36",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/shopping/{id}",
+      "target": "OCA\\CookNest\\Controller\\ShoppingController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShoppingController.php:67",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/shopping/{id}",
+      "target": "OCA\\CookNest\\Controller\\ShoppingController::get",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShoppingController.php:30",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/shopping/{id}/items",
+      "target": "OCA\\CookNest\\Controller\\ShoppingController::addItem",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShoppingController.php:55",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/shopping/{id}/recipes",
+      "target": "OCA\\CookNest\\Controller\\ShoppingController::addRecipes",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShoppingController.php:46",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/shopping/{listId}/items/{itemId}",
+      "target": "OCA\\CookNest\\Controller\\ShoppingController::updateItem",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ShoppingController.php:61",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/stats",
+      "target": "OCA\\CookNest\\Controller\\StatsController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/StatsController.php:22",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/taxonomy",
+      "target": "OCA\\CookNest\\Controller\\TaxonomyController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TaxonomyController.php:23",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}",
+      "target": "OCA\\CookNest\\Controller\\TaxonomyController::add",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TaxonomyController.php:39",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}",
+      "target": "OCA\\CookNest\\Controller\\TaxonomyController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TaxonomyController.php:63",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}/assign",
+      "target": "OCA\\CookNest\\Controller\\TaxonomyController::assign",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TaxonomyController.php:47",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/taxonomy/{kind}/{id}/remove",
+      "target": "OCA\\CookNest\\Controller\\TaxonomyController::remove",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TaxonomyController.php:55",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/cooknest/api/v1/taxonomy/manage",
+      "target": "OCA\\CookNest\\Controller\\TaxonomyController::managed",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TaxonomyController.php:30",
+      "kind": "OCS"
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>launchpad</id>
+	<name lang="en">Launchpad</name>
+	<name lang="nl">Launchpad</name>
+	<summary lang="en">Drag-and-drop dashboards with templates, tiles, and smart visibility</summary>
+	<summary lang="nl">Drag-and-drop dashboards met templates, tegels en slimme zichtbaarheid</summary>
+	<description lang="en"><![CDATA[Launchpad supercharges the Nextcloud dashboard. Create personalized workspaces with drag-and-drop widgets, custom shortcut tiles, and smart visibility rules. Admins roll out templates to entire teams.
+
+**Key features**
+
+- **Drag-and-drop grid layout**: Position and resize widgets freely on a flexible grid
+- **Multiple dashboards**: Create as many dashboards as you need and switch between them
+- **Custom tiles**: Add shortcut cards with icons, colors, and links to your most-used tools
+- **Admin templates**: Pre-configure dashboards and distribute them to user groups with one click
+- **Permission levels**: Choose view-only, add-only, or full customization per template
+- **Conditional visibility**: Show or hide widgets based on group membership, time of day, or date
+- **Widget styling**: Customize colors, borders, and titles for each individual widget
+- **Compulsory widgets**: Admins can pin important widgets that users cannot remove
+- **Full Nextcloud compatibility**: Works with every existing Nextcloud dashboard widget out of the box
+- **Role-based widget access**: Restrict which widget types a group of users may add, resolved from Nextcloud group membership
+- **Dashboard sharing**: Share a dashboard with specific users or groups, or publish a brute-force-protected read-only public link
+- **Group dashboards**: One shared dashboard per group, in addition to personal dashboards
+
+Perfect for organizations that want consistent, curated dashboards for their teams while still giving users freedom to personalize.
+
+Free and open source under the EUPL-1.2 license.
+    ]]></description>
+	<description lang="nl"><![CDATA[Launchpad geeft het Nextcloud-dashboard superkrachten. Maak persoonlijke werkruimtes met drag-and-drop widgets, eigen snelkoppelingstegels en slimme zichtbaarheidsregels. Beheerders rollen templates uit naar hele teams.
+
+**Belangrijkste functies**
+
+- **Drag-and-drop grid layout**: Positioneer en schaal widgets vrij op een flexibel raster
+- **Meerdere dashboards**: Maak zoveel dashboards als je nodig hebt en wissel ertussen
+- **Eigen tegels**: Voeg snelkoppelingskaarten toe met iconen, kleuren en links naar je meestgebruikte tools
+- **Beheerdertemplates**: Configureer dashboards vooraf en distribueer ze met een klik naar gebruikersgroepen
+- **Rechtenniveaus**: Kies tussen alleen bekijken, toevoegen, of volledige aanpassing per template
+- **Conditionele zichtbaarheid**: Toon of verberg widgets op basis van groepslidmaatschap, tijdstip of datum
+- **Widget-styling**: Pas kleuren, randen en titels aan voor elke individuele widget
+- **Verplichte widgets**: Beheerders kunnen belangrijke widgets vastzetten die gebruikers niet kunnen verwijderen
+- **Volledige Nextcloud-compatibiliteit**: Werkt direct met elke bestaande Nextcloud dashboard-widget
+- **Rolgebaseerde widget-toegang**: Beperk welke widget-types een gebruikersgroep mag toevoegen, op basis van Nextcloud-groepslidmaatschap
+- **Dashboards delen**: Deel een dashboard met specifieke gebruikers of groepen, of publiceer een tegen brute-force beveiligde alleen-lezen publieke link
+- **Groepsdashboards**: Eén gedeeld dashboard per groep, naast persoonlijke dashboards
+
+Ideaal voor organisaties die consistente, samengestelde dashboards willen voor hun teams, terwijl gebruikers de vrijheid houden om te personaliseren.
+
+Vrij en open source onder de EUPL-1.2-licentie.
+    ]]></description>
+	<version>1.1.38</version>
+	<licence>EUPL-1.2</licence>
+	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
+	<namespace>LaunchPad</namespace>
+	<documentation>
+		<user>https://github.com/ConductionNL/launchpad</user>
+		<admin>https://github.com/ConductionNL/launchpad</admin>
+		<developer>https://github.com/ConductionNL/launchpad</developer>
+	</documentation>
+	<category>customization</category>
+	<category>organization</category>
+	<category>dashboard</category>
+	<website>https://github.com/ConductionNL/launchpad</website>
+	<bugs>https://github.com/ConductionNL/launchpad/issues</bugs>
+	<repository>https://github.com/ConductionNL/launchpad</repository>
+
+	<screenshot>https://raw.githubusercontent.com/ConductionNL/launchpad/main/img/screenshot-dashboard.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/ConductionNL/launchpad/main/img/screenshot-widgets.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/ConductionNL/launchpad/main/img/screenshot-admin.png</screenshot>
+
+	<!-- ADR: LaunchPad is an OR-free app (docs/architecture.md "Runtime-only
+	     OR consumption policy"). It MUST boot and function fully on a
+	     Nextcloud instance with no OpenRegister installed; any OR data is
+	     consumed optionally at runtime and feature-detected per widget.
+	     OpenRegister therefore MUST NOT be declared as an install-time
+	     dependency here. -->
+	<dependencies>
+		<php min-version="8.3"/>
+		<nextcloud min-version="32" max-version="35"/>
+	</dependencies>
+
+	<!-- Surface dashboards, widget content, and metadata in NC unified search
+	     (REQ-SRCH-001). Registered in PHP via
+	     IRegistrationContext::registerSearchProvider(LaunchPadSearchProvider) in
+	     lib/AppInfo/Application.php — there is no `search` app type: the App
+	     Store schema allows only prelogin, filesystem, authentication,
+	     extended_authentication, logging, dav, prevent_group_restriction and
+	     session under <types>, and Nextcloud does nothing with an unknown one. -->
+
+	<background-jobs>
+		<job>OCA\LaunchPad\BackgroundJob\OrphanedDataCleanupJob</job>
+		<!-- service-health-ping REQ-HPING-003: refresh due ping-enabled tiles. -->
+		<job>OCA\LaunchPad\BackgroundJob\HealthPingRefreshJob</job>
+		<!-- widgets-people-expertise-and-fields REQ-PEX-001/004: daily LDAP and profile mirror sync. -->
+		<job>OCA\LaunchPad\BackgroundJob\ProfileFieldsSyncJob</job>
+		<!-- scheduled-exports REQ-SCH-002/006: due fires and due retries, every minute. -->
+		<job>OCA\LaunchPad\BackgroundJob\ScheduledExportRunner</job>
+		<!-- scheduled-exports REQ-SCH-007: artefact and run-row retention, hourly. -->
+		<job>OCA\LaunchPad\BackgroundJob\ScheduledExportJanitor</job>
+		<!-- engagement-announcements D5: tell category followers about newly visible announcements. -->
+		<job>OCA\LaunchPad\BackgroundJob\AnnouncementNotifyJob</job>
+		<!-- dashboards-and-who-may-see-them REQ-DWMS-010: the storage report's daily snapshot. -->
+		<job>OCA\LaunchPad\BackgroundJob\StorageSnapshotJob</job>
+		<!-- personal-settings REQ-PSET-002: the summary emails at 07:30 local, hourly. -->
+		<job>OCA\LaunchPad\BackgroundJob\SummaryMailJob</job>
+	</background-jobs>
+
+	<repair-steps>
+		<!-- ADR-023: seed the action-authorization matrix (default admin-only). -->
+		<post-migration>
+			<step>OCA\LaunchPad\Repair\InitializeActions</step>
+			<!-- ADR-023: instances installed before the baseline shipped are
+			     stuck on the all-admin seed — broaden the untouched entries
+			     once (version-gated). Must run AFTER InitializeActions. -->
+			<step>OCA\LaunchPad\Repair\ApplyActionBaseline</step>
+			<!-- C4: purge orphaned cascade rows from deleted dashboards (REQ-CSC-003). -->
+			<step>OCA\LaunchPad\Repair\PurgeOrphanedCascadeData</step>
+			<!-- Ensure background jobs are registered after every upgrade. -->
+			<step>OCA\LaunchPad\Repair\RegisterBackgroundJobs</step>
+			<!-- Also on upgrade: instances that were installed before this step
+			     existed have no register at all, and schema edits ship through
+			     the same descriptor. Idempotent — the importer is version- and
+			     content-gated. -->
+			<step>OCA\LaunchPad\Repair\ImportLaunchpadRegister</step>
+			<!-- Provision the shipped default dashboard when the instance has
+			     no default template. Idempotent, so an instance that already
+			     has dashboards is untouched. -->
+			<step>OCA\LaunchPad\Repair\SeedDefaultDashboard</step>
+			<!-- openregister-leaf-integrations: shared and group dashboards get
+			     their discussion object in OpenRegister. Idempotent; nothing
+			     without OpenRegister. Must run AFTER ImportLaunchpadRegister. -->
+			<step>OCA\LaunchPad\Repair\MirrorSharedDashboards</step>
+			<!-- REQ-RFP-011: an untouched shipped `default` widget rule lets
+			     every user add LaunchPad's own widgets. An edited rule is kept. -->
+			<step>OCA\LaunchPad\Repair\BroadenDefaultWidgetRule</step>
+			<!-- REQ-RFP-011: an untouched shipped group widget rule (medewerkers,
+			     managers, ict-beheer, hrm) lets its members keep LaunchPad's own
+			     widgets, which a rule without them hides on every dashboard. -->
+			<step>OCA\LaunchPad\Repair\BroadenShippedGroupWidgetRules</step>
+			<!-- layout-widgets-replace-multi-tile D1: a rule that lets its group
+			     add wells lets it add the Tabs widget too. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\GrantTabsWhereWellsAreAllowed</step>
+			<!-- REQ-WTL-004: the widget tree copies of each dashboard language fold
+			     into the one tree, no text lost; idempotent. -->
+			<step>OCA\LaunchPad\Repair\FoldLanguageTrees</step>
+			<!-- REQ-PSP-003: instances installed before the install step existed
+			     get LaunchPad as default app too, but only when no default app
+			     is configured at all. -->
+			<step>OCA\LaunchPad\Repair\SetDefaultApp</step>
+			<!-- REQ-ASET-021: the per-feature host lists are merged into the
+			     one allowed websites list with their purpose, once. -->
+			<step>OCA\LaunchPad\Repair\MergeAllowedSites</step>
+			<!-- announcements-managed-in-settings D1: editor groups become the delegated announcements setting. -->
+			<step>OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation</step>
+			<!-- REQ-ACK-009: a widget that asks for a read confirmation gets its
+			     announcement key, so Read receipts shows for it. -->
+			<step>OCA\LaunchPad\Repair\MintAnnouncementKeys</step>
+			<!-- REQ-TILE-041: the address links stored inside tile groups become
+			     tile nodes the tile form edits. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\ConvertGroupLinksToTiles</step>
+			<!-- REQ-DWB-007: seeded brand tiles that still carry the old seed
+			     (a white PNG on white, an undefined icon class) become the white
+			     logo on the brand colour. A tile its owner changed is kept. -->
+			<step>OCA\LaunchPad\Repair\RestyleSeededTiles</step>
+			<!-- REQ-APPTILE-006: every app tile becomes an App or link tile in
+			     app mode (same id and everything else), every tile without a
+			     mode a link tile, groups and tabs included. Idempotent.
+			     layout-widgets-replace-multi-tile D2b: every multi-tile becomes
+			     a well that lists each viewer's apps with the same settings. -->
+			<step>OCA\LaunchPad\Repair\ConvertTilesToAppOrLinkTiles</step>
+			<!-- REQ-DWB-008: a seeded My apps well becomes one row of single App
+			     or link tiles at its place (board LpToday); the well's row is
+			     the first tile and widgets added to it are kept. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\UnpackMyAppsWell</step>
+			<!-- REQ-WDG-050: every widget inside a well or tabs widget gets a key
+			     of its own, so an embed token can name it. Idempotent; runs after
+			     the tile conversion so converted children are keyed too. -->
+			<step>OCA\LaunchPad\Repair\KeyContainerChildren</step>
+			<!-- REQ-DWB-008: a start page whose greeting header is still as
+			     seeded gets the welcome banner, with the brand tiles that are
+			     still in place beside it. Anything changed is kept. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage</step>
+			<!-- REQ-PUB-006: every dashboard gets a version to point at and the
+			     old publication status becomes the published or scheduled
+			     pointer. Runs once (app config marker). -->
+			<step>OCA\LaunchPad\Repair\MapPublicationOntoVersions</step>
+			<!-- REQ-MENU-013: the organisation menu becomes a Menu widget, once; idempotent. -->
+			<step>OCA\LaunchPad\Repair\MigrateOrgNavigationToMenuWidget</step>
+			<!-- REQ-TTL-008: every dashboard and template gets its title widget;
+			     a greeting on the page ground becomes it, anything else gets it
+			     on top with the rest two rows lower. Idempotent, no version. -->
+			<step>OCA\LaunchPad\Repair\MoveTitleIntoGrid</step>
+			<!-- REQ-DWB-008: the start page's top is the title over one row of
+			     banner, brand tiles and weather at equal height; only what is
+			     still where a seed or repair step put it moves. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\ArrangeStartPageTop</step>
+		</post-migration>
+		<install>
+			<!-- REQ-ASET-022: a new install starts the allowed websites on
+			     Allow all; an upgrade keeps reading Only this list. -->
+			<step>OCA\LaunchPad\Repair\StartAllowedSitesOnAllowAll</step>
+			<step>OCA\LaunchPad\Repair\InitializeActions</step>
+			<!-- ADR-023: broaden pristine admin-only entries to the shipped
+			     non-admin baseline so a fresh install is usable by ordinary
+			     users. Must run AFTER InitializeActions. -->
+			<step>OCA\LaunchPad\Repair\ApplyActionBaseline</step>
+			<!-- role-based-content task-2: seed default role-feature permissions. -->
+			<step>OCA\LaunchPad\Repair\SeedRolePermissions</step>
+			<!-- Register background jobs once (not per-request) — see RegisterBackgroundJobs. -->
+			<step>OCA\LaunchPad\Repair\RegisterBackgroundJobs</step>
+			<!-- Provision the `launchpad` register + `dashboard` schema in
+			     OpenRegister. Nothing imported the descriptor before this, so a
+			     fresh install had no register and every OR-backed feature — the
+			     v2 manifest above all — failed with "Register not found". -->
+			<step>OCA\LaunchPad\Repair\ImportLaunchpadRegister</step>
+			<!-- Ship a dashboard out of the box. `allowUserDashboards` defaults
+			     to false, so without a default template a fresh install has no
+			     dashboard at all and renders the "contact your administrator"
+			     empty state. -->
+			<step>OCA\LaunchPad\Repair\SeedDefaultDashboard</step>
+			<!-- REQ-PSP-003: sign-in lands on the Workspace page. Only fills an
+			     absent default app; the admin toggle (on by default) gives it back. -->
+			<step>OCA\LaunchPad\Repair\SetDefaultApp</step>
+		</install>
+	</repair-steps>
+
+	<commands>
+		<!-- REQ-EXIM-010: dashboard export / import via `php occ`. -->
+		<command>OCA\LaunchPad\Command\ExportCommand</command>
+		<command>OCA\LaunchPad\Command\ImportCommand</command>
+		<!-- REQ-CFLI-011: Confluence HTML export importer via `php occ`. -->
+		<command>OCA\LaunchPad\Command\ImportConfluenceCommand</command>
+		<!-- REQ-CLI-001..011: shared `launchpad:` CLI suite (cli-commands). -->
+		<command>OCA\LaunchPad\Command\DashboardListCommand</command>
+		<command>OCA\LaunchPad\Command\DashboardShowCommand</command>
+		<command>OCA\LaunchPad\Command\DashboardDeleteCommand</command>
+		<command>OCA\LaunchPad\Command\DashboardDebugShareCommand</command>
+		<command>OCA\LaunchPad\Command\I18nExportStringsCommand</command>
+		<command>OCA\LaunchPad\Command\LanguagesFoldCommand</command>
+		<command>OCA\LaunchPad\Command\I18nMigrateLanguageStructureCommand</command>
+		<command>OCA\LaunchPad\Command\I18nCopyNavigationCommand</command>
+		<!-- REQ-OCLN-001..009: orphaned-data cleanup CLI. -->
+		<command>OCA\LaunchPad\Command\CleanupScanCommand</command>
+		<command>OCA\LaunchPad\Command\CleanupPurgeCommand</command>
+		<!-- REQ-DEMO-009: bundled demo showcase install / list. -->
+		<command>OCA\LaunchPad\Command\DemoShowcasesInstallCommand</command>
+		<command>OCA\LaunchPad\Command\DemoShowcasesListCommand</command>
+		<command>OCA\LaunchPad\Command\DemoLoadCommand</command>
+		<command>OCA\LaunchPad\Command\DemoRenameCommand</command>
+		<command>OCA\LaunchPad\Command\TemplateInstallCommand</command>
+		<!-- REQ-WIZ-010: setup wizard via `php occ launchpad:setup`. -->
+		<command>OCA\LaunchPad\Command\SetupCommand</command>
+		<!-- REQ-MENU-013: the organisation menu becomes a Menu widget. -->
+		<command>OCA\LaunchPad\Command\MigrateOrgMenuCommand</command>
+	</commands>
+
+	<settings>
+		<admin>OCA\LaunchPad\Settings\LaunchPadAdmin</admin>
+		<admin>OCA\LaunchPad\Settings\LaunchPadAnnouncementsAdmin</admin>
+		<admin-section>OCA\LaunchPad\Settings\LaunchPadAdminSection</admin-section>
+	</settings>
+
+	<activity>
+		<!-- REQ-DIGE-001: one setting per digest-worthy event, in the
+		     "LaunchPad" group. Without a setting the activity app never
+		     queues a LaunchPad event for the email digest. -->
+		<settings>
+			<setting>OCA\LaunchPad\Activity\Settings\DashboardSharedSetting</setting>
+			<setting>OCA\LaunchPad\Activity\Settings\DashboardPublishedSetting</setting>
+			<setting>OCA\LaunchPad\Activity\Settings\DashboardUpdatedSetting</setting>
+			<setting>OCA\LaunchPad\Activity\Settings\DashboardAcknowledgedSetting</setting>
+		</settings>
+		<!-- REQ-ACT-001: register the LaunchPad Activity provider that
+		     surfaces the 13-event catalogue defined in
+		     OCA\LaunchPad\Activity\Extension. The <provider> entry must be
+		     wrapped in <providers>: that is what the App Store schema declares
+		     and what Nextcloud's InfoParser reads
+		     ($info['activity']['providers']['provider']). -->
+		<providers>
+			<provider>OCA\LaunchPad\Activity\Extension</provider>
+		</providers>
+	</activity>
+
+	<navigations>
+		<navigation>
+			<name>Launchpad</name>
+			<route>launchpad.page.index</route>
+			<icon>app.svg</icon>
+			<order>-5</order>
+		</navigation>
+	</navigations>
+</info>

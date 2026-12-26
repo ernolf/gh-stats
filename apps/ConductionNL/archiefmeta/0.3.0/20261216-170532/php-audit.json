@@ -1,0 +1,167 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\ArchiefMeta\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Storage/StorageLockRegistration.php:36 OC\\Files\\Filesystem",
+        "lib/Storage/StorageLockWrapper.php:25 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ],
+      "lines": [
+        "2 uses of the private API of the server in 2 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Storage/StorageLockRegistration.php:36 OC\\Files\\Filesystem",
+        "  lib/Storage/StorageLockWrapper.php:25 OC\\Files\\Storage\\Wrapper\\Wrapper"
+      ]
+    },
+    {
+      "id": "legacy-hook",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:77 OC_Filesystem::preSetup: the manual names no replacement event"
+      ],
+      "lines": [
+        "1 connection to a legacy hook of the server. A hook the server removed is never emitted, and the listener never runs; the typed events of OCP\\EventDispatcher replace the hooks.",
+        "OCP\\Util::connectHook() is deprecated since Nextcloud 21: use \\OCP\\EventDispatcher\\IEventDispatcher::addListener. ocp-deprecated leaves these calls to this finding.",
+        "  lib/AppInfo/Application.php:77 OC_Filesystem::preSetup: the manual names no replacement event"
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:76 get()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 1 place. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:76 get()"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Storage/FilesMetadataStore.php:60 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "lib/Storage/FilesMetadataStore.php:76 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "lib/Storage/FilesMetadataStore.php:101 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "lib/Storage/FilesMetadataStore.php:110 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead."
+      ],
+      "lines": [
+        "4 uses in 1 file of the public API that is deprecated in Nextcloud 34 to 36. The text of the tag names the replacement where it has one.",
+        "  lib/Storage/FilesMetadataStore.php:60 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "  lib/Storage/FilesMetadataStore.php:76 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "  lib/Storage/FilesMetadataStore.php:101 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "  lib/Storage/FilesMetadataStore.php:110 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead."
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Retention/DeletionGuard.php:59 getValueBool()",
+        "lib/Retention/DestructionClientFactory.php:52 getValueBool()",
+        "lib/Retention/DestructionClientFactory.php:61 getValueString()",
+        "lib/Service/RecordIdService.php:228 getValueString()",
+        "lib/Service/ResolverExporter.php:97 getValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 5 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Retention/DeletionGuard.php:59 getValueBool()",
+        "  lib/Retention/DestructionClientFactory.php:52 getValueBool()",
+        "  lib/Retention/DestructionClientFactory.php:61 getValueString()",
+        "  lib/Service/RecordIdService.php:228 getValueString()",
+        "  lib/Service/ResolverExporter.php:97 getValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/archiefmeta/r/{recordId}  archiefmeta.redirect.follow  lib/Controller/RedirectController.php:53"
+      ],
+      "lines": [
+        "Nothing in the app names 1 GET route outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/archiefmeta/r/{recordId}  archiefmeta.redirect.follow  lib/Controller/RedirectController.php:53"
+      ]
+    },
+    {
+      "id": "ocs-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /ocs/v2.php/apps/archiefmeta/api/v1/records/{recordId}  ocs.archiefmeta.record.resolve  lib/Controller/RecordController.php:54"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 OCS route. OCS is there for clients outside the app, so this is no defect in itself.",
+        "  GET /ocs/v2.php/apps/archiefmeta/api/v1/records/{recordId}  ocs.archiefmeta.record.resolve  lib/Controller/RecordController.php:54"
+      ]
+    },
+    {
+      "id": "openapi-missing",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "The app has 2 OCS routes and no openapi.json. Clients of OCS are generated from such a specification, and nothing else tells them what these routes take and return."
+      ]
+    }
+  ],
+  "endpoints": 3,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/archiefmeta/r/{recordId}",
+      "target": "OCA\\ArchiefMeta\\Controller\\RedirectController::follow",
+      "openapi": [],
+      "source": "lib/Controller/RedirectController.php:53",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/archiefmeta/api/v1/files/{fileId}",
+      "target": "OCA\\ArchiefMeta\\Controller\\MetadataController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/MetadataController.php:55",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/archiefmeta/api/v1/records/{recordId}",
+      "target": "OCA\\ArchiefMeta\\Controller\\RecordController::resolve",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/RecordController.php:54",
+      "kind": "OCS"
+    }
+  ]
+}
