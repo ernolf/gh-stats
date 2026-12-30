@@ -368,6 +368,8 @@ links_sql="$(jq -r "$release_url"'
 # fjoin joins the halves of a long array and then the two strings: join of jq
 # 1.7 takes over a minute on the 70,000 lines of one finding of
 # integrity-check, fjoin under a second.
+# q drops every NUL: sqlite3 loses the rest of a line of SQL after one, and PHP
+# puts one into the name of an anonymous class, which an error message quotes.
 result_fields='{"build-audit": ["toolchain", "frameworks", "libraries", "defects"], "php-compat": ["range", "next"], "integrity-check": ["state", "certificate", "files"], "l10n-lint": ["strings"], "php-audit": ["endpoints"]}'
 finding_fields='{"deps-audit": {"licence-summary": ["licences"]}, "php-audit": {"route-unreferenced": ["places"], "ocp-missing": ["uses"], "ocp-since-above-min": ["uses"], "ocp-removed-soon": ["uses"]}}'
 tables_jq='
@@ -397,7 +399,7 @@ tables_jq='
 sql_defs='
 	def fjoin($s): if length <= 64 then join($s)
 		else (length / 2 | floor) as $h | (.[:$h] | fjoin($s)) + $s + (.[$h:] | fjoin($s)) end;
-	def q: "'\''" + (split("'\''") | fjoin("'\'''\''")) + "'\''";
+	def q: "'\''" + (split("\u0000") | fjoin("") | split("'\''") | fjoin("'\'''\''")) + "'\''";
 	def v: if . == null then "NULL" elif type == "string" then q
 		elif type == "boolean" then (if . then "1" else "0" end) else tostring end;
 	# A finding of a lint target that checks only the form of a file: every rule
