@@ -58,6 +58,9 @@ STATE_DIR="${GH_STATS_DIR:-/var/lib/gh-stats}"
 DB="${GH_STATS_DB:-${STATE_DIR}/downloads.sqlite}"
 GH="${GH_BIN:-/usr/bin/gh}"
 SQLITE="${SQLITE_BIN:-/usr/bin/sqlite3}"
+# How a request to a host besides GitHub names itself: codeberg.org answers the
+# user agent of curl with 403 and asks for one of its own with contact details.
+FORGE_USER_AGENT="${FORGE_USER_AGENT:-gh-stats (+${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-ernolf/gh-stats})}"
 # Pauses in seconds before each repetition of a request that got a 5xx answer,
 # none, or from GitHub a 401. Once RETRY_GIVE_UP requests failed through all of them, the run
 # repeats no further request: during an outage the pauses would otherwise
@@ -272,7 +275,7 @@ request() {
 	while :; do
 		case "$path" in
 			https://*)
-				status="$(curl -sS -L --max-time 60 "${cond[@]}" -D "$resp" -o "$body" -w '%{http_code}' "$path" 2>/dev/null)" || true
+				status="$(curl -sS -L -A "$FORGE_USER_AGENT" --max-time 60 "${cond[@]}" -D "$resp" -o "$body" -w '%{http_code}' "$path" 2>/dev/null)" || true
 				sed -i 's/\r$//' "$resp"
 				[ "$status" != 000 ] || status=''
 				;;
@@ -498,7 +501,7 @@ slugs="$(collect_slugs)"
 # sampled; its repositories are reported and left out, so the run goes on.
 no_forge=''
 while read -r h; do
-	curl -sS -L --max-time 30 "https://$h/api/v1/version" 2>/dev/null | jq -e '.version | strings' >/dev/null 2>&1 \
+	curl -sS -L -A "$FORGE_USER_AGENT" --max-time 30 "https://$h/api/v1/version" 2>/dev/null | jq -e '.version | strings' >/dev/null 2>&1 \
 		|| no_forge+="$h"$'\n'
 done < <(sed -n 's#^\([^/]*\.[^/]*\)/.*#\1#p' <<<"$slugs" | sort -u)
 if [ -n "$no_forge" ]; then

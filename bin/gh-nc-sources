@@ -57,6 +57,9 @@ SOURCES_RECHECK_DAYS="${SOURCES_RECHECK_DAYS:-7}"
 # them and the day their entries age out together stay within the time of the
 # workflow that calls it.
 SOURCES_CONFIRM_SECONDS="${SOURCES_CONFIRM_SECONDS:-300}"
+# How a request to a host besides GitHub names itself: codeberg.org answers the
+# user agent of curl with 403 and asks for one of its own with contact details.
+FORGE_USER_AGENT="${FORGE_USER_AGENT:-gh-stats (+${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-ernolf/gh-stats})}"
 # How often a request that times out or fails transiently is repeated.
 RETRIES=3
 
@@ -178,6 +181,8 @@ Environment (or /etc/gh-stats/gh-stats.env):
   SOURCES_CONFIRM_SECONDS
                         the seconds a run spends on confirming development
                         repositories (default: 300)
+  FORGE_USER_AGENT      the user agent for hosts besides GitHub, with a contact
+                        (default: gh-stats with the URL of its repository)
 EOF
 }
 
@@ -356,7 +361,7 @@ current_name() {
 	local url="https://$1/$2" f=""
 	f="$tmp/names/$(printf '%s' "${url,,}" | tr -c 'a-z0-9.-' '_')"
 	if [ ! -e "$f" ]; then
-		curl -fsSIL --retry "$RETRIES" --max-time 30 -o /dev/null -w '%{url_effective}\n' "$url" 2>/dev/null \
+		curl -fsSIL -A "$FORGE_USER_AGENT" --retry "$RETRIES" --max-time 30 -o /dev/null -w '%{url_effective}\n' "$url" 2>/dev/null \
 			| sed -E 's|^https?://||; s|[?#].*$||; s|/+$||; s|\.git$||' > "$f" \
 			|| { rm -f "$f"; return 1; }
 	fi
@@ -439,7 +444,7 @@ done < "$tmp/developed"
 # answers as none.
 forge_of() {
 	local host="$1" repo="$2"
-	if curl -fsS --retry "$RETRIES" --max-time 30 "https://$host/api/v1/version" 2>/dev/null \
+	if curl -fsS -A "$FORGE_USER_AGENT" --retry "$RETRIES" --max-time 30 "https://$host/api/v1/version" 2>/dev/null \
 		| "$JQ" -e '.version | strings' >/dev/null 2>&1; then
 		echo gitea
 	elif curl -fsS --retry "$RETRIES" --max-time 30 "https://$host/api/v4/projects/$("$JQ" -rn --arg r "$repo" '$r | @uri')" 2>/dev/null \
