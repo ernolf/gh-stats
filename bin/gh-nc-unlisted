@@ -64,6 +64,9 @@ UNLISTED_JOBS="${UNLISTED_JOBS:-8}"
 UNLISTED_RELEASES="${UNLISTED_RELEASES:-10}"
 # Of the tags of a repository with an app, how many are kept, the newest first.
 UNLISTED_TAGS="${UNLISTED_TAGS:-20}"
+# How a request to a host besides GitHub names itself: codeberg.org answers the
+# user agent of curl with 403 and asks for one of its own with contact details.
+FORGE_USER_AGENT="${FORGE_USER_AGENT:-gh-stats (+${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-ernolf/gh-stats})}"
 # How often a request that times out or fails transiently is repeated.
 RETRIES=3
 # The code search of GitHub: the files it is asked for, the results it gives
@@ -211,6 +214,8 @@ Environment (or /etc/gh-stats/gh-stats.env):
   UNLISTED_JOBS          the listings and reads that run at once (default: 8)
   UNLISTED_RELEASES      the releases looked at for a tarball (default: 10)
   UNLISTED_TAGS          the tags kept of a repository with an app (default: 20)
+  FORGE_USER_AGENT       the user agent for hosts besides GitHub, with a contact
+                         (default: gh-stats with the URL of its repository)
 EOF
 }
 
@@ -349,7 +354,7 @@ search 0 || warn "the code search failed, the owners found so far are scanned: $
 # Forgejo and Gitea do.
 : > "$tmp/hosts"
 while read -r host; do
-	if curl -fsS --retry "$RETRIES" --max-time 20 "https://$host/api/v1/version" 2>/dev/null \
+	if curl -fsS -A "$FORGE_USER_AGENT" --retry "$RETRIES" --max-time 20 "https://$host/api/v1/version" 2>/dev/null \
 		| "$JQ" -e '.version | strings' >/dev/null 2>&1; then
 		printf '%s\n' "$host" >> "$tmp/hosts"
 	fi
@@ -365,7 +370,7 @@ members() {
 		return
 	fi
 	for ((page = 1; ; page++)); do
-		curl -fsS --retry "$RETRIES" --max-time 60 "https://$host/api/v1/orgs/$org/public_members?limit=50&page=$page" > "$tmp/members.page" || return 1
+		curl -fsS -A "$FORGE_USER_AGENT" --retry "$RETRIES" --max-time 60 "https://$host/api/v1/orgs/$org/public_members?limit=50&page=$page" > "$tmp/members.page" || return 1
 		"$JQ" -r '.[].login' "$tmp/members.page"
 		[ "$("$JQ" length "$tmp/members.page")" -ge 50 ] || break
 	done
@@ -443,7 +448,7 @@ list() {
 	fi
 	: > "$out.raw"
 	for ((page = 1; ; page++)); do
-		code="$(curl -sS --retry "$RETRIES" --max-time 60 -o "$out.page" -w '%{http_code}' \
+		code="$(curl -sS -A "$FORGE_USER_AGENT" --retry "$RETRIES" --max-time 60 -o "$out.page" -w '%{http_code}' \
 			"https://$host/api/v1/users/$owner/repos?limit=50&page=$page")" || code=000
 		case "$code" in
 			200) ;;
@@ -528,7 +533,7 @@ read_repo() {
 		if [ "$host" = github.com ]; then
 			"$GH" api "repos/$slug/releases?per_page=$UNLISTED_RELEASES" --jq '.[].assets[].name' > "$dir.rel" 2>/dev/null || :
 		else
-			curl -fsS --retry "$RETRIES" --max-time 60 "https://$host/api/v1/repos/$slug/releases?limit=$UNLISTED_RELEASES" 2>/dev/null \
+			curl -fsS -A "$FORGE_USER_AGENT" --retry "$RETRIES" --max-time 60 "https://$host/api/v1/repos/$slug/releases?limit=$UNLISTED_RELEASES" 2>/dev/null \
 				| "$JQ" -r '.[].assets[].name' > "$dir.rel" 2>/dev/null || :
 		fi
 		! grep -q -E '\.(tar\.gz|tgz)$' "$dir.rel" || tarball=true
@@ -565,7 +570,7 @@ read_repo() {
 }
 
 # shellcheck disable=SC2090 # UTC_JQ is a jq definition, never split as words
-export tmp JQ GIT GH RETRIES UNLISTED_RELEASES UNLISTED_TAGS UTC_JQ majors
+export tmp JQ GIT GH RETRIES FORGE_USER_AGENT UNLISTED_RELEASES UNLISTED_TAGS UTC_JQ majors
 export -f warn trouble list element read_repo
 
 awk 'FILENAME == ARGV[1] { hidden[$0]; next }
@@ -582,7 +587,7 @@ while read -r host slug; do
 				fork: .isFork, mirror: .isMirror, archived: .isArchived, empty: .isEmpty, private: .isPrivate, created: .createdAt, pushed: .pushedAt}]' \
 			> "$tmp/list/$n.json" || { warn "$slug: not found"; rm -f "$tmp/list/$n.json"; }
 	else
-		curl -fsS --retry "$RETRIES" --max-time 60 "https://$host/api/v1/repos/$slug" 2>/dev/null \
+		curl -fsS -A "$FORGE_USER_AGENT" --retry "$RETRIES" --max-time 60 "https://$host/api/v1/repos/$slug" 2>/dev/null \
 			| "$JQ" -c --arg host "$host" "$UTC_JQ"'[{key: ($host + "/" + .full_name | ascii_downcase), host: $host, repo: .full_name,
 				fork, mirror, archived, empty, private, created: (.created_at | utc), pushed: (.updated_at | utc)}]' \
 			> "$tmp/list/$n.json" || { warn "$host/$slug: not found"; rm -f "$tmp/list/$n.json"; }
