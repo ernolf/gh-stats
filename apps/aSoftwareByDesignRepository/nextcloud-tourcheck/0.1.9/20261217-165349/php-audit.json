@@ -1,0 +1,2183 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\TourCheck\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "namespace-mismatch",
+      "level": "warn",
+      "places": [
+        "lib/Vendor/splitbrain/phpQRCode/QRCode.php:33 splitbrain\\phpQRCode\\QRCode, by its path OCA\\TourCheck\\Vendor\\splitbrain\\phpQRCode\\QRCode"
+      ],
+      "lines": [
+        "1 class in lib/ whose name does not follow PSR-4 below OCA\\TourCheck, the namespace the server derives from <namespace> of info.xml. The loader of the server does not find such a class.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  lib/Vendor/splitbrain/phpQRCode/QRCode.php:33 splitbrain\\phpQRCode\\QRCode, by its path OCA\\TourCheck\\Vendor\\splitbrain\\phpQRCode\\QRCode"
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/License/Tck2Codec.php:54 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/License/Tck2Codec.php:174 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Repair/EnsureTourCheckSchema.php:58 sodium_bin2hex() (sodium)",
+        "lib/Service/ClaimBundleService.php:91 sodium_bin2hex() (sodium)",
+        "lib/Service/ClaimBundleService.php:138 sodium_bin2hex() (sodium)",
+        "lib/Service/ClaimBundleService.php:138 sodium_crypto_sign_detached() (sodium)",
+        "lib/Service/ClaimBundleService.php:139 sodium_memzero() (sodium)",
+        "lib/Service/ClaimBundleService.php:158 sodium_bin2hex() (sodium)",
+        "lib/Service/LicenseService.php:125 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Service/SettingsService.php:339 sodium_bin2hex() (sodium)",
+        "lib/Service/SettingsService.php:359 sodium_bin2hex() (sodium)",
+        "lib/Service/SettingsService.php:373 sodium_crypto_generichash() (sodium)",
+        "lib/Service/SettingsService.php:375 sodium_hex2bin() (sodium)",
+        "lib/Service/SettingsService.php:378 sodium_crypto_sign_seed_keypair() (sodium)",
+        "lib/Service/SettingsService.php:379 sodium_memzero() (sodium)",
+        "lib/Service/SettingsService.php:380 sodium_crypto_sign_publickey() (sodium)",
+        "lib/Service/SettingsService.php:380 sodium_crypto_sign_secretkey() (sodium)",
+        "lib/Service/SimplePdfBuilder.php:525 iconv() (iconv)",
+        "lib/Service/TokenService.php:167 sodium_crypto_sign_detached() (sodium)",
+        "lib/Service/TokenService.php:169 sodium_crypto_sign_secretkey() (sodium)",
+        "lib/Service/TokenService.php:169 sodium_crypto_sign_seed_keypair() (sodium)",
+        "lib/Service/TokenService.php:169 sodium_hex2bin() (sodium)",
+        "lib/Service/TokenService.php:197 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Service/TokenService.php:200 sodium_crypto_sign_publickey() (sodium)",
+        "lib/Service/TokenService.php:200 sodium_crypto_sign_seed_keypair() (sodium)",
+        "lib/Service/TokenService.php:200 sodium_hex2bin() (sodium)"
+      ],
+      "lines": [
+        "The code uses PHP extensions that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether they are loaded, and appinfo/info.xml does not list them as <lib>: iconv, sodium.",
+        "  The server checks <lib> before it enables the app. Without <lib>iconv</lib>, <lib>sodium</lib> in <dependencies> the app is enabled anyway, and the first call into a missing one fails at runtime.",
+        "  Where the app runs without one of them, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/License/Tck2Codec.php:54 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/License/Tck2Codec.php:174 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Repair/EnsureTourCheckSchema.php:58 sodium_bin2hex() (sodium)",
+        "  lib/Service/ClaimBundleService.php:91 sodium_bin2hex() (sodium)",
+        "  lib/Service/ClaimBundleService.php:138 sodium_bin2hex() (sodium)",
+        "  lib/Service/ClaimBundleService.php:138 sodium_crypto_sign_detached() (sodium)",
+        "  lib/Service/ClaimBundleService.php:139 sodium_memzero() (sodium)",
+        "  lib/Service/ClaimBundleService.php:158 sodium_bin2hex() (sodium)",
+        "  lib/Service/LicenseService.php:125 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Service/SettingsService.php:339 sodium_bin2hex() (sodium)",
+        "  lib/Service/SettingsService.php:359 sodium_bin2hex() (sodium)",
+        "  lib/Service/SettingsService.php:373 sodium_crypto_generichash() (sodium)",
+        "  lib/Service/SettingsService.php:375 sodium_hex2bin() (sodium)",
+        "  lib/Service/SettingsService.php:378 sodium_crypto_sign_seed_keypair() (sodium)",
+        "  lib/Service/SettingsService.php:379 sodium_memzero() (sodium)",
+        "  lib/Service/SettingsService.php:380 sodium_crypto_sign_publickey() (sodium)",
+        "  lib/Service/SettingsService.php:380 sodium_crypto_sign_secretkey() (sodium)",
+        "  lib/Service/SimplePdfBuilder.php:525 iconv() (iconv)",
+        "  lib/Service/TokenService.php:167 sodium_crypto_sign_detached() (sodium)",
+        "  lib/Service/TokenService.php:169 sodium_crypto_sign_secretkey() (sodium)",
+        "  lib/Service/TokenService.php:169 sodium_crypto_sign_seed_keypair() (sodium)",
+        "  lib/Service/TokenService.php:169 sodium_hex2bin() (sodium)",
+        "  lib/Service/TokenService.php:197 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Service/TokenService.php:200 sodium_crypto_sign_publickey() (sodium)",
+        "  lib/Service/TokenService.php:200 sodium_crypto_sign_seed_keypair() (sodium)",
+        "  lib/Service/TokenService.php:200 sodium_hex2bin() (sodium)"
+      ],
+      "folds": [
+        {
+          "at": 6,
+          "count": 23
+        }
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:121 OC\\Security\\CSRF\\CsrfTokenManager",
+        "lib/Db/SchemaProbe.php:114 OC\\DB\\SchemaWrapper",
+        "lib/Service/CsrfTokenValidator.php:18 OC\\Security\\CSRF\\CsrfTokenManager",
+        "lib/Service/CsrfTokenValidator.php:24 OC\\Security\\CSRF\\CsrfToken",
+        "templates/sheet.php:8 OC::$server"
+      ],
+      "lines": [
+        "5 uses of the private API of the server in 4 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/AppInfo/Application.php:121 OC\\Security\\CSRF\\CsrfTokenManager",
+        "  lib/Db/SchemaProbe.php:114 OC\\DB\\SchemaWrapper",
+        "  lib/Service/CsrfTokenValidator.php:18 OC\\Security\\CSRF\\CsrfTokenManager",
+        "  lib/Service/CsrfTokenValidator.php:24 OC\\Security\\CSRF\\CsrfToken",
+        "  templates/sheet.php:8 OC::$server"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "display-name-lookup",
+      "level": "warn",
+      "places": [
+        "lib/Controller/ApiController.php:100",
+        "lib/Controller/OpsApiController.php:106",
+        "lib/Controller/PageController.php:213"
+      ],
+      "lines": [
+        "3 places load a user with IUserManager::get() only to ask for the display name. IUserManager::getDisplayName(), there since Nextcloud 25, answers from a cache and loads no user.",
+        "  lib/Controller/ApiController.php:100",
+        "  lib/Controller/OpsApiController.php:106",
+        "  lib/Controller/PageController.php:213"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/tourcheck/api/plans/{id}  tourcheck.api.getplan  appinfo/routes.php:59 routes",
+        "PUT /index.php/apps/tourcheck/api/plans/{id}  tourcheck.api.updateplan  appinfo/routes.php:60 routes",
+        "GET /index.php/apps/tourcheck/api/rounds  tourcheck.api.listrounds  appinfo/routes.php:68 routes",
+        "GET /index.php/apps/tourcheck/api/rounds/{id}  tourcheck.api.getround  appinfo/routes.php:69 routes",
+        "POST /index.php/apps/tourcheck/api/journal  tourcheck.api.manualjournal  appinfo/routes.php:73 routes",
+        "POST /index.php/apps/tourcheck/api/stations/{id}/rotate  tourcheck.api.rotatestationtoken  appinfo/routes.php:91 routes",
+        "GET /index.php/apps/tourcheck/api/stations/{id}/members  tourcheck.api.liststationmembers  appinfo/routes.php:94 routes",
+        "PUT /index.php/apps/tourcheck/api/stations/{id}/members  tourcheck.api.upsertstationmember  appinfo/routes.php:95 routes",
+        "POST /index.php/apps/tourcheck/api/station-members/{id}/deactivate  tourcheck.api.deactivatemember  appinfo/routes.php:96 routes",
+        "POST /index.php/apps/tourcheck/api/station-members/{id}/reset-pin  tourcheck.api.resetmemberpin  appinfo/routes.php:97 routes",
+        "GET /index.php/apps/tourcheck/api/dashboard  tourcheck.api.dashboard  appinfo/routes.php:111 routes",
+        "PUT /index.php/apps/tourcheck/api/tasks/{id}  tourcheck.opsapi.updatetask  appinfo/routes.php:143 routes",
+        "PUT /index.php/apps/tourcheck/api/logbook/{id}  tourcheck.opsapi.updatelogbook  appinfo/routes.php:147 routes",
+        "GET /index.php/apps/tourcheck/api/admin/webhooks  tourcheck.opsapi.listwebhooks  appinfo/routes.php:153 routes",
+        "POST /index.php/apps/tourcheck/api/admin/webhooks  tourcheck.opsapi.createwebhook  appinfo/routes.php:154 routes",
+        "POST /index.php/apps/tourcheck/api/admin/webhooks/{id}/rotate  tourcheck.opsapi.rotatewebhooksecret  appinfo/routes.php:155 routes",
+        "DELETE /index.php/apps/tourcheck/api/admin/webhooks/{id}  tourcheck.opsapi.deletewebhook  appinfo/routes.php:156 routes",
+        "GET /index.php/apps/tourcheck/api/admin/webhooks/{id}/deliveries  tourcheck.opsapi.webhookdeliveries  appinfo/routes.php:157 routes",
+        "POST /index.php/apps/tourcheck/api/admin/tile-url  tourcheck.opsapi.savetileurl  appinfo/routes.php:160 routes",
+        "POST /index.php/apps/tourcheck/api/companion/tokens/resolve  tourcheck.companion.resolvetoken  appinfo/routes.php:176 routes",
+        "POST /index.php/apps/tourcheck/api/companion/confirm  tourcheck.companion.confirmtagless  appinfo/routes.php:177 routes",
+        "POST /index.php/apps/tourcheck/api/companion/events  tourcheck.companion.submitevents  appinfo/routes.php:178 routes",
+        "POST /index.php/apps/tourcheck/api/companion/incidents  tourcheck.companion.createincident  appinfo/routes.php:179 routes",
+        "POST /index.php/apps/tourcheck/api/companion/photos  tourcheck.companion.uploadphoto  appinfo/routes.php:180 routes",
+        "POST /index.php/apps/tourcheck/api/companion/audio  tourcheck.companion.uploadaudio  appinfo/routes.php:181 routes",
+        "POST /index.php/apps/tourcheck/api/companion/briefing-shown  tourcheck.companion.briefingshown  appinfo/routes.php:182 routes",
+        "POST /index.php/apps/tourcheck/api/companion/positions  tourcheck.companion.position  appinfo/routes.php:184 routes",
+        "POST /index.php/apps/tourcheck/api/companion/station/confirm  tourcheck.companion.stationconfirm  appinfo/routes.php:186 routes",
+        "POST /index.php/apps/tourcheck/api/companion/station/keys/action  tourcheck.companion.stationkeyaction  appinfo/routes.php:188 routes",
+        "POST /index.php/apps/tourcheck/api/companion/stations/pair  tourcheck.companion.pairstation  appinfo/routes.php:189 routes",
+        "POST /index.php/apps/tourcheck/api/companion/heartbeat  tourcheck.companion.heartbeat  appinfo/routes.php:190 routes",
+        "POST /index.php/apps/tourcheck/api/companion/alarm  tourcheck.companion.alarm  appinfo/routes.php:191 routes",
+        "POST /index.php/apps/tourcheck/api/companion/positions/consent  tourcheck.companion.positionconsent  appinfo/routes.php:192 routes",
+        "POST /index.php/apps/tourcheck/api/companion/tasks/{id}/complete  tourcheck.companion.completeworkertask  appinfo/routes.php:194 routes",
+        "POST /index.php/apps/tourcheck/api/companion/logbook/{id}/ack  tourcheck.companion.ackworkerlogbook  appinfo/routes.php:196 routes",
+        "GET /index.php/apps/tourcheck/api/widget-snapshot  tourcheck.api.widgetsnapshot  appinfo/routes.php:197 routes",
+        "POST /index.php/apps/tourcheck/api/admin/transfer/reconcile  tourcheck.transfer_api.reconcile  appinfo/routes.php:204 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 37 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 13 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/tourcheck/api/plans/{id}  tourcheck.api.getplan  appinfo/routes.php:59 routes",
+        "  PUT /index.php/apps/tourcheck/api/plans/{id}  tourcheck.api.updateplan  appinfo/routes.php:60 routes",
+        "  GET /index.php/apps/tourcheck/api/rounds  tourcheck.api.listrounds  appinfo/routes.php:68 routes",
+        "  GET /index.php/apps/tourcheck/api/rounds/{id}  tourcheck.api.getround  appinfo/routes.php:69 routes",
+        "  POST /index.php/apps/tourcheck/api/journal  tourcheck.api.manualjournal  appinfo/routes.php:73 routes",
+        "  POST /index.php/apps/tourcheck/api/stations/{id}/rotate  tourcheck.api.rotatestationtoken  appinfo/routes.php:91 routes",
+        "  GET /index.php/apps/tourcheck/api/stations/{id}/members  tourcheck.api.liststationmembers  appinfo/routes.php:94 routes",
+        "  PUT /index.php/apps/tourcheck/api/stations/{id}/members  tourcheck.api.upsertstationmember  appinfo/routes.php:95 routes",
+        "  POST /index.php/apps/tourcheck/api/station-members/{id}/deactivate  tourcheck.api.deactivatemember  appinfo/routes.php:96 routes",
+        "  POST /index.php/apps/tourcheck/api/station-members/{id}/reset-pin  tourcheck.api.resetmemberpin  appinfo/routes.php:97 routes",
+        "  GET /index.php/apps/tourcheck/api/dashboard  tourcheck.api.dashboard  appinfo/routes.php:111 routes",
+        "  PUT /index.php/apps/tourcheck/api/tasks/{id}  tourcheck.opsapi.updatetask  appinfo/routes.php:143 routes",
+        "  PUT /index.php/apps/tourcheck/api/logbook/{id}  tourcheck.opsapi.updatelogbook  appinfo/routes.php:147 routes",
+        "  GET /index.php/apps/tourcheck/api/admin/webhooks  tourcheck.opsapi.listwebhooks  appinfo/routes.php:153 routes",
+        "  POST /index.php/apps/tourcheck/api/admin/webhooks  tourcheck.opsapi.createwebhook  appinfo/routes.php:154 routes",
+        "  POST /index.php/apps/tourcheck/api/admin/webhooks/{id}/rotate  tourcheck.opsapi.rotatewebhooksecret  appinfo/routes.php:155 routes",
+        "  DELETE /index.php/apps/tourcheck/api/admin/webhooks/{id}  tourcheck.opsapi.deletewebhook  appinfo/routes.php:156 routes",
+        "  GET /index.php/apps/tourcheck/api/admin/webhooks/{id}/deliveries  tourcheck.opsapi.webhookdeliveries  appinfo/routes.php:157 routes",
+        "  POST /index.php/apps/tourcheck/api/admin/tile-url  tourcheck.opsapi.savetileurl  appinfo/routes.php:160 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/tokens/resolve  tourcheck.companion.resolvetoken  appinfo/routes.php:176 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/confirm  tourcheck.companion.confirmtagless  appinfo/routes.php:177 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/events  tourcheck.companion.submitevents  appinfo/routes.php:178 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/incidents  tourcheck.companion.createincident  appinfo/routes.php:179 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/photos  tourcheck.companion.uploadphoto  appinfo/routes.php:180 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/audio  tourcheck.companion.uploadaudio  appinfo/routes.php:181 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/briefing-shown  tourcheck.companion.briefingshown  appinfo/routes.php:182 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/positions  tourcheck.companion.position  appinfo/routes.php:184 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/station/confirm  tourcheck.companion.stationconfirm  appinfo/routes.php:186 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/station/keys/action  tourcheck.companion.stationkeyaction  appinfo/routes.php:188 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/stations/pair  tourcheck.companion.pairstation  appinfo/routes.php:189 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/heartbeat  tourcheck.companion.heartbeat  appinfo/routes.php:190 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/alarm  tourcheck.companion.alarm  appinfo/routes.php:191 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/positions/consent  tourcheck.companion.positionconsent  appinfo/routes.php:192 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/tasks/{id}/complete  tourcheck.companion.completeworkertask  appinfo/routes.php:194 routes",
+        "  POST /index.php/apps/tourcheck/api/companion/logbook/{id}/ack  tourcheck.companion.ackworkerlogbook  appinfo/routes.php:196 routes",
+        "  GET /index.php/apps/tourcheck/api/widget-snapshot  tourcheck.api.widgetsnapshot  appinfo/routes.php:197 routes",
+        "  POST /index.php/apps/tourcheck/api/admin/transfer/reconcile  tourcheck.transfer_api.reconcile  appinfo/routes.php:204 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 34
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/License/Tck2Codec.php:54 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/License/Tck2Codec.php:174 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Repair/EnsureTourCheckSchema.php:58 sodium_bin2hex() (sodium)",
+        "lib/Service/ClaimBundleService.php:91 sodium_bin2hex() (sodium)",
+        "lib/Service/ClaimBundleService.php:138 sodium_bin2hex() (sodium)",
+        "lib/Service/ClaimBundleService.php:138 sodium_crypto_sign_detached() (sodium)",
+        "lib/Service/ClaimBundleService.php:139 sodium_memzero() (sodium)",
+        "lib/Service/ClaimBundleService.php:158 sodium_bin2hex() (sodium)",
+        "lib/Service/LicenseService.php:125 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Service/SettingsService.php:339 sodium_bin2hex() (sodium)",
+        "lib/Service/SettingsService.php:359 sodium_bin2hex() (sodium)",
+        "lib/Service/SettingsService.php:373 sodium_crypto_generichash() (sodium)",
+        "lib/Service/SettingsService.php:375 sodium_hex2bin() (sodium)",
+        "lib/Service/SettingsService.php:378 sodium_crypto_sign_seed_keypair() (sodium)",
+        "lib/Service/SettingsService.php:379 sodium_memzero() (sodium)",
+        "lib/Service/SettingsService.php:380 sodium_crypto_sign_publickey() (sodium)",
+        "lib/Service/SettingsService.php:380 sodium_crypto_sign_secretkey() (sodium)",
+        "lib/Service/SimplePdfBuilder.php:525 iconv() (iconv)",
+        "lib/Service/TokenService.php:167 sodium_crypto_sign_detached() (sodium)",
+        "lib/Service/TokenService.php:169 sodium_crypto_sign_secretkey() (sodium)",
+        "lib/Service/TokenService.php:169 sodium_crypto_sign_seed_keypair() (sodium)",
+        "lib/Service/TokenService.php:169 sodium_hex2bin() (sodium)",
+        "lib/Service/TokenService.php:197 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Service/TokenService.php:200 sodium_crypto_sign_publickey() (sodium)",
+        "lib/Service/TokenService.php:200 sodium_crypto_sign_seed_keypair() (sodium)",
+        "lib/Service/TokenService.php:200 sodium_hex2bin() (sodium)"
+      ],
+      "lines": [
+        "composer.json does not require 2 PHP extensions the code uses without asking first: ext-iconv, ext-sodium.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/License/Tck2Codec.php:54 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/License/Tck2Codec.php:174 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Repair/EnsureTourCheckSchema.php:58 sodium_bin2hex() (sodium)",
+        "  lib/Service/ClaimBundleService.php:91 sodium_bin2hex() (sodium)",
+        "  lib/Service/ClaimBundleService.php:138 sodium_bin2hex() (sodium)",
+        "  lib/Service/ClaimBundleService.php:138 sodium_crypto_sign_detached() (sodium)",
+        "  lib/Service/ClaimBundleService.php:139 sodium_memzero() (sodium)",
+        "  lib/Service/ClaimBundleService.php:158 sodium_bin2hex() (sodium)",
+        "  lib/Service/LicenseService.php:125 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Service/SettingsService.php:339 sodium_bin2hex() (sodium)",
+        "  lib/Service/SettingsService.php:359 sodium_bin2hex() (sodium)",
+        "  lib/Service/SettingsService.php:373 sodium_crypto_generichash() (sodium)",
+        "  lib/Service/SettingsService.php:375 sodium_hex2bin() (sodium)",
+        "  lib/Service/SettingsService.php:378 sodium_crypto_sign_seed_keypair() (sodium)",
+        "  lib/Service/SettingsService.php:379 sodium_memzero() (sodium)",
+        "  lib/Service/SettingsService.php:380 sodium_crypto_sign_publickey() (sodium)",
+        "  lib/Service/SettingsService.php:380 sodium_crypto_sign_secretkey() (sodium)",
+        "  lib/Service/SimplePdfBuilder.php:525 iconv() (iconv)",
+        "  lib/Service/TokenService.php:167 sodium_crypto_sign_detached() (sodium)",
+        "  lib/Service/TokenService.php:169 sodium_crypto_sign_secretkey() (sodium)",
+        "  lib/Service/TokenService.php:169 sodium_crypto_sign_seed_keypair() (sodium)",
+        "  lib/Service/TokenService.php:169 sodium_hex2bin() (sodium)",
+        "  lib/Service/TokenService.php:197 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Service/TokenService.php:200 sodium_crypto_sign_publickey() (sodium)",
+        "  lib/Service/TokenService.php:200 sodium_crypto_sign_seed_keypair() (sodium)",
+        "  lib/Service/TokenService.php:200 sodium_hex2bin() (sodium)"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 23
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferReceiptStore.php:44 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:86 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:94 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:104 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1252 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/ConfigTransfer/TransferService.php:1829 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1850 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1890 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1914 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Controller/ApiController.php:1114 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Controller/PageController.php:799 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "lib/Controller/PageController.php:815 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/PageController.php:840 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Flow/TourCheckEntity.php:60 OCP\\EventDispatcher\\GenericEvent: deprecated since Nextcloud 22; use \\OCP\\EventDispatcher\\Event",
+        "lib/Repair/EnsureTourCheckSchema.php:51 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/EnsureTourCheckSchema.php:54 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:117 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:149 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/FlowEmitter.php:43 OCP\\EventDispatcher\\GenericEvent: deprecated since Nextcloud 22; use \\OCP\\EventDispatcher\\Event",
+        "lib/Service/FlowEmitter.php:43 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "lib/Service/SettingsService.php:53 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:54 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:55 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:61 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:67 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:72 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:77 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:82 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:88 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:93 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:98 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:104 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:110 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:116 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:121 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:127 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:132 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:133 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:135 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:141 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:147 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:153 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:159 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:164 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:171 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:176 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:177 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:210 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:225 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:231 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:237 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:306 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:312 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:318 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:323 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:139 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:321 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:519 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:523 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:766 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:770 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:777 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:839 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25"
+      ],
+      "lines": [
+        "67 uses in 11 files of the public API that is deprecated in Nextcloud 32 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:44 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:86 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:94 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:104 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1252 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/ConfigTransfer/TransferService.php:1829 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1850 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1890 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1914 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Controller/ApiController.php:1114 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Controller/PageController.php:799 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "  lib/Controller/PageController.php:815 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/PageController.php:840 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Flow/TourCheckEntity.php:60 OCP\\EventDispatcher\\GenericEvent: deprecated since Nextcloud 22; use \\OCP\\EventDispatcher\\Event",
+        "  lib/Repair/EnsureTourCheckSchema.php:51 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/EnsureTourCheckSchema.php:54 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:117 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:149 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/FlowEmitter.php:43 OCP\\EventDispatcher\\GenericEvent: deprecated since Nextcloud 22; use \\OCP\\EventDispatcher\\Event",
+        "  lib/Service/FlowEmitter.php:43 OCP\\EventDispatcher\\IEventDispatcher::dispatch(): deprecated since Nextcloud 21; use \\OCP\\EventDispatcher\\IEventDispatcher::dispatchTyped",
+        "  lib/Service/SettingsService.php:53 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:54 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:55 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:61 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:67 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:72 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:77 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:82 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:88 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:93 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:98 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:104 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:110 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:116 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:121 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:127 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:132 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:133 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:135 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:141 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:147 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:153 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:159 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:164 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:171 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:176 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:177 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:210 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:225 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:231 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:237 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:306 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:312 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:318 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:323 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:139 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:321 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:519 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:523 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:766 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:770 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:777 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:839 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 64
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/common/license-page.php:364 style= attribute",
+        "templates/common/license-page.php:384 style= attribute",
+        "templates/sheet.php:12 <style> with content"
+      ],
+      "lines": [
+        "3 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/common/license-page.php:364 style= attribute",
+        "  templates/common/license-page.php:384 style= attribute",
+        "  templates/sheet.php:12 <style> with content"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferService.php:408",
+        "lib/ConfigTransfer/TransferService.php:1492",
+        "lib/Controller/OpsApiController.php:584",
+        "lib/Service/AlertService.php:102",
+        "lib/Service/AlertService.php:141",
+        "lib/Service/CheckpointService.php:94",
+        "lib/Service/CheckpointService.php:141",
+        "lib/Service/CheckpointService.php:221",
+        "lib/Service/ErasureService.php:48",
+        "lib/Service/ErasureService.php:216",
+        "lib/Service/EventService.php:300",
+        "lib/Service/GeofenceService.php:200",
+        "lib/Service/IncidentService.php:178",
+        "lib/Service/IncidentService.php:258",
+        "lib/Service/IncidentService.php:354",
+        "lib/Service/IncidentService.php:397",
+        "lib/Service/IncidentService.php:444",
+        "lib/Service/KeyService.php:117",
+        "lib/Service/KeyService.php:157",
+        "lib/Service/KeyService.php:187",
+        "lib/Service/KeyService.php:210",
+        "lib/Service/MaintenanceHandoffService.php:145",
+        "lib/Service/ManDownService.php:80",
+        "lib/Service/ManDownService.php:143",
+        "lib/Service/MissedService.php:34",
+        "lib/Service/PlanService.php:81",
+        "lib/Service/PlanService.php:123",
+        "lib/Service/RoundService.php:313",
+        "lib/Service/RoundService.php:360",
+        "lib/Service/RoundService.php:488",
+        "lib/Service/SchedulingService.php:157",
+        "lib/Service/SiteService.php:104",
+        "lib/Service/SiteService.php:134",
+        "lib/Service/SiteService.php:201",
+        "lib/Service/TaskService.php:85",
+        "lib/Service/TaskService.php:142",
+        "lib/Service/TemplateService.php:153",
+        "lib/Service/TokenService.php:58",
+        "lib/Service/UpgradeBackupService.php:259"
+      ],
+      "lines": [
+        "39 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/ConfigTransfer/TransferService.php:408",
+        "  lib/ConfigTransfer/TransferService.php:1492",
+        "  lib/Controller/OpsApiController.php:584",
+        "  lib/Service/AlertService.php:102",
+        "  lib/Service/AlertService.php:141",
+        "  lib/Service/CheckpointService.php:94",
+        "  lib/Service/CheckpointService.php:141",
+        "  lib/Service/CheckpointService.php:221",
+        "  lib/Service/ErasureService.php:48",
+        "  lib/Service/ErasureService.php:216",
+        "  lib/Service/EventService.php:300",
+        "  lib/Service/GeofenceService.php:200",
+        "  lib/Service/IncidentService.php:178",
+        "  lib/Service/IncidentService.php:258",
+        "  lib/Service/IncidentService.php:354",
+        "  lib/Service/IncidentService.php:397",
+        "  lib/Service/IncidentService.php:444",
+        "  lib/Service/KeyService.php:117",
+        "  lib/Service/KeyService.php:157",
+        "  lib/Service/KeyService.php:187",
+        "  lib/Service/KeyService.php:210",
+        "  lib/Service/MaintenanceHandoffService.php:145",
+        "  lib/Service/ManDownService.php:80",
+        "  lib/Service/ManDownService.php:143",
+        "  lib/Service/MissedService.php:34",
+        "  lib/Service/PlanService.php:81",
+        "  lib/Service/PlanService.php:123",
+        "  lib/Service/RoundService.php:313",
+        "  lib/Service/RoundService.php:360",
+        "  lib/Service/RoundService.php:488",
+        "  lib/Service/SchedulingService.php:157",
+        "  lib/Service/SiteService.php:104",
+        "  lib/Service/SiteService.php:134",
+        "  lib/Service/SiteService.php:201",
+        "  lib/Service/TaskService.php:85",
+        "  lib/Service/TaskService.php:142",
+        "  lib/Service/TemplateService.php:153",
+        "  lib/Service/TokenService.php:58",
+        "  lib/Service/UpgradeBackupService.php:259"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 36
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/Cron/AnchorSenderJob.php OCA\\TourCheck\\Cron\\AnchorSenderJob",
+        "lib/Cron/EscalationSweepJob.php OCA\\TourCheck\\Cron\\EscalationSweepJob",
+        "lib/Cron/GenerateOccurrencesJob.php OCA\\TourCheck\\Cron\\GenerateOccurrencesJob",
+        "lib/Cron/ImportantDigestJob.php OCA\\TourCheck\\Cron\\ImportantDigestJob",
+        "lib/Cron/ManDownSweepJob.php OCA\\TourCheck\\Cron\\ManDownSweepJob",
+        "lib/Cron/MissedDetectionJob.php OCA\\TourCheck\\Cron\\MissedDetectionJob",
+        "lib/Cron/PositionPurgeJob.php OCA\\TourCheck\\Cron\\PositionPurgeJob",
+        "lib/Cron/ReportScheduleJob.php OCA\\TourCheck\\Cron\\ReportScheduleJob",
+        "lib/Cron/RetentionPurgeJob.php OCA\\TourCheck\\Cron\\RetentionPurgeJob",
+        "lib/Cron/WebhookDeliveryJob.php OCA\\TourCheck\\Cron\\WebhookDeliveryJob"
+      ],
+      "lines": [
+        "10 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/Cron/AnchorSenderJob.php OCA\\TourCheck\\Cron\\AnchorSenderJob",
+        "  lib/Cron/EscalationSweepJob.php OCA\\TourCheck\\Cron\\EscalationSweepJob",
+        "  lib/Cron/GenerateOccurrencesJob.php OCA\\TourCheck\\Cron\\GenerateOccurrencesJob",
+        "  lib/Cron/ImportantDigestJob.php OCA\\TourCheck\\Cron\\ImportantDigestJob",
+        "  lib/Cron/ManDownSweepJob.php OCA\\TourCheck\\Cron\\ManDownSweepJob",
+        "  lib/Cron/MissedDetectionJob.php OCA\\TourCheck\\Cron\\MissedDetectionJob",
+        "  lib/Cron/PositionPurgeJob.php OCA\\TourCheck\\Cron\\PositionPurgeJob",
+        "  lib/Cron/ReportScheduleJob.php OCA\\TourCheck\\Cron\\ReportScheduleJob",
+        "  lib/Cron/RetentionPurgeJob.php OCA\\TourCheck\\Cron\\RetentionPurgeJob",
+        "  lib/Cron/WebhookDeliveryJob.php OCA\\TourCheck\\Cron\\WebhookDeliveryJob"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferPendingStore.php:47 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:79 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:126 time()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 time()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:84 time()",
+        "lib/ConfigTransfer/TransferService.php:373 time()",
+        "lib/ConfigTransfer/TransferService.php:1784 time()",
+        "lib/Controller/ApiController.php:1395 new DateTimeImmutable()",
+        "lib/Controller/CaptureController.php:236 new DateTimeImmutable()",
+        "lib/Controller/CompanionController.php:105 new DateTime()",
+        "lib/Controller/CompanionController.php:139 new DateTimeImmutable()",
+        "lib/Controller/CompanionController.php:250 new DateTimeImmutable()",
+        "lib/Controller/CompanionController.php:571 new DateTime()",
+        "lib/Controller/CompanionController.php:761 new DateTime()",
+        "lib/Controller/CompanionController.php:764 new DateTime()",
+        "lib/Controller/CompanionController.php:797 new DateTimeImmutable()",
+        "lib/Controller/KioskController.php:119 new DateTimeImmutable()",
+        "lib/Controller/OpsApiController.php:93 new DateTime()",
+        "lib/Controller/OpsApiController.php:123 new DateTime()",
+        "lib/Controller/PageController.php:400 new DateTime()",
+        "lib/Cron/ImportantDigestJob.php:64 new DateTimeImmutable()",
+        "lib/Db/PushOutboxMapper.php:76 time()",
+        "lib/Db/RoundMapper.php:57 new DateTime()",
+        "lib/Db/RoundMapper.php:58 new DateTime()",
+        "lib/Db/RoundMapper.php:80 new DateTime()",
+        "lib/Db/RoundMapper.php:81 new DateTime()",
+        "lib/Db/RoundMapper.php:107 new DateTime()",
+        "lib/Service/ClientPortalService.php:96 new DateTimeImmutable()",
+        "lib/Service/DashboardService.php:52 new DateTime()",
+        "lib/Service/KpiService.php:79 new DateTimeImmutable()",
+        "lib/Service/NotificationService.php:56 new DateTime()",
+        "lib/Service/PositionService.php:104 new DateTime()",
+        "lib/Service/ReportService.php:77 new DateTimeImmutable()",
+        "lib/Service/RoundService.php:415 new DateTime()",
+        "lib/Service/RoundService.php:416 new DateTime()",
+        "lib/Service/TokenAnomalyService.php:174 new DateTime()",
+        "lib/Service/UpgradeBackupService.php:131 new DateTimeImmutable()",
+        "lib/Service/WebhookService.php:131 new DateTime()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 38 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/ConfigTransfer/TransferPendingStore.php:47 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:79 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:126 time()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 time()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:84 time()",
+        "  lib/ConfigTransfer/TransferService.php:373 time()",
+        "  lib/ConfigTransfer/TransferService.php:1784 time()",
+        "  lib/Controller/ApiController.php:1395 new DateTimeImmutable()",
+        "  lib/Controller/CaptureController.php:236 new DateTimeImmutable()",
+        "  lib/Controller/CompanionController.php:105 new DateTime()",
+        "  lib/Controller/CompanionController.php:139 new DateTimeImmutable()",
+        "  lib/Controller/CompanionController.php:250 new DateTimeImmutable()",
+        "  lib/Controller/CompanionController.php:571 new DateTime()",
+        "  lib/Controller/CompanionController.php:761 new DateTime()",
+        "  lib/Controller/CompanionController.php:764 new DateTime()",
+        "  lib/Controller/CompanionController.php:797 new DateTimeImmutable()",
+        "  lib/Controller/KioskController.php:119 new DateTimeImmutable()",
+        "  lib/Controller/OpsApiController.php:93 new DateTime()",
+        "  lib/Controller/OpsApiController.php:123 new DateTime()",
+        "  lib/Controller/PageController.php:400 new DateTime()",
+        "  lib/Cron/ImportantDigestJob.php:64 new DateTimeImmutable()",
+        "  lib/Db/PushOutboxMapper.php:76 time()",
+        "  lib/Db/RoundMapper.php:57 new DateTime()",
+        "  lib/Db/RoundMapper.php:58 new DateTime()",
+        "  lib/Db/RoundMapper.php:80 new DateTime()",
+        "  lib/Db/RoundMapper.php:81 new DateTime()",
+        "  lib/Db/RoundMapper.php:107 new DateTime()",
+        "  lib/Service/ClientPortalService.php:96 new DateTimeImmutable()",
+        "  lib/Service/DashboardService.php:52 new DateTime()",
+        "  lib/Service/KpiService.php:79 new DateTimeImmutable()",
+        "  lib/Service/NotificationService.php:56 new DateTime()",
+        "  lib/Service/PositionService.php:104 new DateTime()",
+        "  lib/Service/ReportService.php:77 new DateTimeImmutable()",
+        "  lib/Service/RoundService.php:415 new DateTime()",
+        "  lib/Service/RoundService.php:416 new DateTime()",
+        "  lib/Service/TokenAnomalyService.php:174 new DateTime()",
+        "  lib/Service/UpgradeBackupService.php:131 new DateTimeImmutable()",
+        "  lib/Service/WebhookService.php:131 new DateTime()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 35
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferReceiptStore.php:44 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:55 getAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:70 getAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:86 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:94 getAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1850 getAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1890 setAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1895 setValueString()",
+        "lib/ConfigTransfer/TransferService.php:1912 setValueString()",
+        "lib/ConfigTransfer/TransferService.php:1915 setValueString()",
+        "lib/Repair/EnsureTourCheckSchema.php:51 setAppValue()",
+        "lib/Service/SettingsService.php:53 setAppValue()",
+        "lib/Service/SettingsService.php:54 setAppValue()",
+        "lib/Service/SettingsService.php:55 setAppValue()",
+        "lib/Service/SettingsService.php:61 setAppValue()",
+        "lib/Service/SettingsService.php:67 getAppValue()",
+        "lib/Service/SettingsService.php:72 getAppValue()",
+        "lib/Service/SettingsService.php:77 setAppValue()",
+        "lib/Service/SettingsService.php:82 setAppValue()",
+        "lib/Service/SettingsService.php:88 getAppValue()",
+        "lib/Service/SettingsService.php:93 setAppValue()",
+        "lib/Service/SettingsService.php:98 getAppValue()",
+        "lib/Service/SettingsService.php:104 getAppValue()",
+        "lib/Service/SettingsService.php:110 getAppValue()",
+        "lib/Service/SettingsService.php:116 getAppValue()",
+        "lib/Service/SettingsService.php:121 getAppValue()",
+        "lib/Service/SettingsService.php:127 getAppValue()",
+        "lib/Service/SettingsService.php:132 setAppValue()",
+        "lib/Service/SettingsService.php:133 setAppValue()",
+        "lib/Service/SettingsService.php:135 setAppValue()",
+        "lib/Service/SettingsService.php:141 getAppValue()",
+        "lib/Service/SettingsService.php:147 getAppValue()",
+        "lib/Service/SettingsService.php:153 getAppValue()",
+        "lib/Service/SettingsService.php:159 getAppValue()",
+        "lib/Service/SettingsService.php:164 getAppValue()",
+        "lib/Service/SettingsService.php:171 setAppValue()",
+        "lib/Service/SettingsService.php:176 setAppValue()",
+        "lib/Service/SettingsService.php:177 setAppValue()",
+        "lib/Service/SettingsService.php:210 getAppValue()",
+        "lib/Service/SettingsService.php:225 setAppValue()",
+        "lib/Service/SettingsService.php:231 getAppValue()",
+        "lib/Service/SettingsService.php:237 setAppValue()",
+        "lib/Service/SettingsService.php:306 getAppValue()",
+        "lib/Service/SettingsService.php:312 getAppValue()",
+        "lib/Service/SettingsService.php:318 setAppValue()",
+        "lib/Service/SettingsService.php:323 getAppValue()",
+        "lib/Service/UpgradeBackupService.php:139 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:321 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:523 getAppValue()",
+        "lib/Service/UpgradeBackupService.php:777 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:839 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 52 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:44 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:55 getAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:70 getAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:86 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:94 getAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1850 getAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1890 setAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1895 setValueString()",
+        "  lib/ConfigTransfer/TransferService.php:1912 setValueString()",
+        "  lib/ConfigTransfer/TransferService.php:1915 setValueString()",
+        "  lib/Repair/EnsureTourCheckSchema.php:51 setAppValue()",
+        "  lib/Service/SettingsService.php:53 setAppValue()",
+        "  lib/Service/SettingsService.php:54 setAppValue()",
+        "  lib/Service/SettingsService.php:55 setAppValue()",
+        "  lib/Service/SettingsService.php:61 setAppValue()",
+        "  lib/Service/SettingsService.php:67 getAppValue()",
+        "  lib/Service/SettingsService.php:72 getAppValue()",
+        "  lib/Service/SettingsService.php:77 setAppValue()",
+        "  lib/Service/SettingsService.php:82 setAppValue()",
+        "  lib/Service/SettingsService.php:88 getAppValue()",
+        "  lib/Service/SettingsService.php:93 setAppValue()",
+        "  lib/Service/SettingsService.php:98 getAppValue()",
+        "  lib/Service/SettingsService.php:104 getAppValue()",
+        "  lib/Service/SettingsService.php:110 getAppValue()",
+        "  lib/Service/SettingsService.php:116 getAppValue()",
+        "  lib/Service/SettingsService.php:121 getAppValue()",
+        "  lib/Service/SettingsService.php:127 getAppValue()",
+        "  lib/Service/SettingsService.php:132 setAppValue()",
+        "  lib/Service/SettingsService.php:133 setAppValue()",
+        "  lib/Service/SettingsService.php:135 setAppValue()",
+        "  lib/Service/SettingsService.php:141 getAppValue()",
+        "  lib/Service/SettingsService.php:147 getAppValue()",
+        "  lib/Service/SettingsService.php:153 getAppValue()",
+        "  lib/Service/SettingsService.php:159 getAppValue()",
+        "  lib/Service/SettingsService.php:164 getAppValue()",
+        "  lib/Service/SettingsService.php:171 setAppValue()",
+        "  lib/Service/SettingsService.php:176 setAppValue()",
+        "  lib/Service/SettingsService.php:177 setAppValue()",
+        "  lib/Service/SettingsService.php:210 getAppValue()",
+        "  lib/Service/SettingsService.php:225 setAppValue()",
+        "  lib/Service/SettingsService.php:231 getAppValue()",
+        "  lib/Service/SettingsService.php:237 setAppValue()",
+        "  lib/Service/SettingsService.php:306 getAppValue()",
+        "  lib/Service/SettingsService.php:312 getAppValue()",
+        "  lib/Service/SettingsService.php:318 setAppValue()",
+        "  lib/Service/SettingsService.php:323 getAppValue()",
+        "  lib/Service/UpgradeBackupService.php:139 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:321 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:523 getAppValue()",
+        "  lib/Service/UpgradeBackupService.php:777 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:839 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 49
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/tourcheck/capture/scan/{token}  tourcheck.capture.scan  appinfo/routes.php:25 routes",
+        "GET /index.php/apps/tourcheck/ops/{siteId}  tourcheck.page.opssite  appinfo/routes.php:35 routes",
+        "GET /index.php/apps/tourcheck/api/companion/entitlement  tourcheck.companion.entitlement  appinfo/routes.php:174 routes",
+        "GET /index.php/apps/tourcheck/api/companion/rounds  tourcheck.companion.rounds  appinfo/routes.php:175 routes",
+        "GET /index.php/apps/tourcheck/api/companion/practice  tourcheck.companion.practiceround  appinfo/routes.php:183 routes",
+        "GET /index.php/apps/tourcheck/api/companion/station/members  tourcheck.companion.stationmembers  appinfo/routes.php:185 routes",
+        "GET /index.php/apps/tourcheck/api/companion/station/keys  tourcheck.companion.stationkeys  appinfo/routes.php:187 routes",
+        "GET /index.php/apps/tourcheck/api/companion/tasks  tourcheck.companion.workertasks  appinfo/routes.php:193 routes",
+        "GET /index.php/apps/tourcheck/api/companion/sites/{siteId}/logbook  tourcheck.companion.workerlogbook  appinfo/routes.php:195 routes"
+      ],
+      "lines": [
+        "Nothing in the app names 9 GET routes outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/tourcheck/capture/scan/{token}  tourcheck.capture.scan  appinfo/routes.php:25 routes",
+        "  GET /index.php/apps/tourcheck/ops/{siteId}  tourcheck.page.opssite  appinfo/routes.php:35 routes",
+        "  GET /index.php/apps/tourcheck/api/companion/entitlement  tourcheck.companion.entitlement  appinfo/routes.php:174 routes",
+        "  GET /index.php/apps/tourcheck/api/companion/rounds  tourcheck.companion.rounds  appinfo/routes.php:175 routes",
+        "  GET /index.php/apps/tourcheck/api/companion/practice  tourcheck.companion.practiceround  appinfo/routes.php:183 routes",
+        "  GET /index.php/apps/tourcheck/api/companion/station/members  tourcheck.companion.stationmembers  appinfo/routes.php:185 routes",
+        "  GET /index.php/apps/tourcheck/api/companion/station/keys  tourcheck.companion.stationkeys  appinfo/routes.php:187 routes",
+        "  GET /index.php/apps/tourcheck/api/companion/tasks  tourcheck.companion.workertasks  appinfo/routes.php:193 routes",
+        "  GET /index.php/apps/tourcheck/api/companion/sites/{siteId}/logbook  tourcheck.companion.workerlogbook  appinfo/routes.php:195 routes"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 6
+        }
+      ]
+    }
+  ],
+  "endpoints": 168,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/",
+      "target": "OCA\\TourCheck\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:8 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/actions/{id}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::updateCorrective",
+      "openapi": [],
+      "source": "appinfo/routes.php:85 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/actions/{id}/verify",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::verifyCorrective",
+      "openapi": [],
+      "source": "appinfo/routes.php:86 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/admin/groups/search",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::searchGroups",
+      "openapi": [],
+      "source": "appinfo/routes.php:118 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/tourcheck/api/admin/license",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::clearLicense",
+      "openapi": [],
+      "source": "appinfo/routes.php:123 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/license",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::applyLicense",
+      "openapi": [],
+      "source": "appinfo/routes.php:122 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/push-outbox/retry",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::retryPushOutbox",
+      "openapi": [],
+      "source": "appinfo/routes.php:119 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/admin/settings",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::getSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:121 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/settings",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::saveSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:120 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/tile-url",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::saveTileUrl",
+      "openapi": [],
+      "source": "appinfo/routes.php:160 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/transfer/apply",
+      "target": "OCA\\TourCheck\\Controller\\TransferApiController::apply",
+      "openapi": [],
+      "source": "appinfo/routes.php:203 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/transfer/export",
+      "target": "OCA\\TourCheck\\Controller\\TransferApiController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:201 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/transfer/preview",
+      "target": "OCA\\TourCheck\\Controller\\TransferApiController::preview",
+      "openapi": [],
+      "source": "appinfo/routes.php:202 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/transfer/reconcile",
+      "target": "OCA\\TourCheck\\Controller\\TransferApiController::reconcile",
+      "openapi": [],
+      "source": "appinfo/routes.php:204 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/admin/transfer/status",
+      "target": "OCA\\TourCheck\\Controller\\TransferApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:200 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/admin/users/search",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::searchUsers",
+      "openapi": [],
+      "source": "appinfo/routes.php:117 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/admin/webhooks",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::listWebhooks",
+      "openapi": [],
+      "source": "appinfo/routes.php:153 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/webhooks",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::createWebhook",
+      "openapi": [],
+      "source": "appinfo/routes.php:154 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/tourcheck/api/admin/webhooks/{id}",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::deleteWebhook",
+      "openapi": [],
+      "source": "appinfo/routes.php:156 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/admin/webhooks/{id}/deliveries",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::webhookDeliveries",
+      "openapi": [],
+      "source": "appinfo/routes.php:157 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/admin/webhooks/{id}/rotate",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::rotateWebhookSecret",
+      "openapi": [],
+      "source": "appinfo/routes.php:155 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/alerts/{id}/ack",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::ackAlert",
+      "openapi": [],
+      "source": "appinfo/routes.php:151 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/alerts/{id}/resolve",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::resolveAlert",
+      "openapi": [],
+      "source": "appinfo/routes.php:152 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/capture/close",
+      "target": "OCA\\TourCheck\\Controller\\CaptureController::close",
+      "openapi": [],
+      "source": "appinfo/routes.php:114 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/capture/confirm",
+      "target": "OCA\\TourCheck\\Controller\\CaptureController::confirm",
+      "openapi": [],
+      "source": "appinfo/routes.php:113 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/capture/resolve",
+      "target": "OCA\\TourCheck\\Controller\\CaptureController::resolve",
+      "openapi": [],
+      "source": "appinfo/routes.php:112 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/capture/signal",
+      "target": "OCA\\TourCheck\\Controller\\CaptureController::signal",
+      "openapi": [],
+      "source": "appinfo/routes.php:115 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/tourcheck/api/checkpoints/{id}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::archiveCheckpoint",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/checkpoints/{id}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::updateCheckpoint",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/checkpoints/{id}/rotate-token",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::rotateCheckpointToken",
+      "openapi": [],
+      "source": "appinfo/routes.php:53 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/checkpoints/{id}/sheet",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::checkpointSheet",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/checkpoints/{id}/sign-nfc",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::signNfcTag",
+      "openapi": [],
+      "source": "appinfo/routes.php:54 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/alarm",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::alarm",
+      "openapi": [],
+      "source": "appinfo/routes.php:191 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/audio",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::uploadAudio",
+      "openapi": [],
+      "source": "appinfo/routes.php:181 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/briefing-shown",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::briefingShown",
+      "openapi": [],
+      "source": "appinfo/routes.php:182 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/confirm",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::confirmTagless",
+      "openapi": [],
+      "source": "appinfo/routes.php:177 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/companion/entitlement",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::entitlement",
+      "openapi": [],
+      "source": "appinfo/routes.php:174 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/events",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::submitEvents",
+      "openapi": [],
+      "source": "appinfo/routes.php:178 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/heartbeat",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::heartbeat",
+      "openapi": [],
+      "source": "appinfo/routes.php:190 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/incidents",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::createIncident",
+      "openapi": [],
+      "source": "appinfo/routes.php:179 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/logbook/{id}/ack",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::ackWorkerLogbook",
+      "openapi": [],
+      "source": "appinfo/routes.php:196 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/photos",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::uploadPhoto",
+      "openapi": [],
+      "source": "appinfo/routes.php:180 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/positions",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::position",
+      "openapi": [],
+      "source": "appinfo/routes.php:184 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/positions/consent",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::positionConsent",
+      "openapi": [],
+      "source": "appinfo/routes.php:192 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/companion/practice",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::practiceRound",
+      "openapi": [],
+      "source": "appinfo/routes.php:183 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/companion/rounds",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::rounds",
+      "openapi": [],
+      "source": "appinfo/routes.php:175 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/companion/sites/{siteId}/logbook",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::workerLogbook",
+      "openapi": [],
+      "source": "appinfo/routes.php:195 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/station/confirm",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::stationConfirm",
+      "openapi": [],
+      "source": "appinfo/routes.php:186 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/companion/station/keys",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::stationKeys",
+      "openapi": [],
+      "source": "appinfo/routes.php:187 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/station/keys/action",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::stationKeyAction",
+      "openapi": [],
+      "source": "appinfo/routes.php:188 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/companion/station/members",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::stationMembers",
+      "openapi": [],
+      "source": "appinfo/routes.php:185 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/stations/pair",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::pairStation",
+      "openapi": [],
+      "source": "appinfo/routes.php:189 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/companion/tasks",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::workerTasks",
+      "openapi": [],
+      "source": "appinfo/routes.php:193 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/tasks/{id}/complete",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::completeWorkerTask",
+      "openapi": [],
+      "source": "appinfo/routes.php:194 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/companion/tokens/resolve",
+      "target": "OCA\\TourCheck\\Controller\\CompanionController::resolveToken",
+      "openapi": [],
+      "source": "appinfo/routes.php:176 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/dashboard",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::dashboard",
+      "openapi": [],
+      "source": "appinfo/routes.php:111 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/drive-segments",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::driveSegments",
+      "openapi": [],
+      "source": "appinfo/routes.php:127 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/events/attest",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::attestEvent",
+      "openapi": [],
+      "source": "appinfo/routes.php:72 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/tourcheck/api/geofences/{id}",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::deleteGeofence",
+      "openapi": [],
+      "source": "appinfo/routes.php:140 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/geofences/{id}",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::updateGeofence",
+      "openapi": [],
+      "source": "appinfo/routes.php:139 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/incidents",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listIncidents",
+      "openapi": [],
+      "source": "appinfo/routes.php:76 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/incidents",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createIncident",
+      "openapi": [],
+      "source": "appinfo/routes.php:77 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/incidents/{id}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::getIncident",
+      "openapi": [],
+      "source": "appinfo/routes.php:78 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/incidents/{id}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::updateIncident",
+      "openapi": [],
+      "source": "appinfo/routes.php:79 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/incidents/{id}/actions",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createCorrective",
+      "openapi": [],
+      "source": "appinfo/routes.php:83 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/incidents/{id}/maintenance-draft",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::handoffIncidentToMaintenance",
+      "openapi": [],
+      "source": "appinfo/routes.php:84 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/incidents/{id}/send",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::sendIncident",
+      "openapi": [],
+      "source": "appinfo/routes.php:80 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/journal",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::manualJournal",
+      "openapi": [],
+      "source": "appinfo/routes.php:73 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/keys/{id}/return",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::returnKey",
+      "openapi": [],
+      "source": "appinfo/routes.php:131 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/keys/{id}/take",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::takeKey",
+      "openapi": [],
+      "source": "appinfo/routes.php:130 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/kiosk/confirm",
+      "target": "OCA\\TourCheck\\Controller\\KioskController::confirm",
+      "openapi": [],
+      "source": "appinfo/routes.php:116 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/live-links/{id}/revoke",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::revokeLiveLink",
+      "openapi": [],
+      "source": "appinfo/routes.php:109 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/logbook/{id}",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::updateLogbook",
+      "openapi": [],
+      "source": "appinfo/routes.php:147 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/logbook/{id}/ack",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::ackLogbook",
+      "openapi": [],
+      "source": "appinfo/routes.php:148 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/logbook/{id}/send",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::sendLogbook",
+      "openapi": [],
+      "source": "appinfo/routes.php:81 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/ops",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::opsBoard",
+      "openapi": [],
+      "source": "appinfo/routes.php:134 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/ops/{siteId}/map",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::opsMap",
+      "openapi": [],
+      "source": "appinfo/routes.php:135 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/plans/{id}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::getPlan",
+      "openapi": [],
+      "source": "appinfo/routes.php:59 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/plans/{id}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::updatePlan",
+      "openapi": [],
+      "source": "appinfo/routes.php:60 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/plans/{id}/activate",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::activatePlan",
+      "openapi": [],
+      "source": "appinfo/routes.php:61 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/plans/{id}/deactivate",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::deactivatePlan",
+      "openapi": [],
+      "source": "appinfo/routes.php:62 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/portal/reports/{id}/download",
+      "target": "OCA\\TourCheck\\Controller\\PortalController::downloadReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:171 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/portal/sites",
+      "target": "OCA\\TourCheck\\Controller\\PortalController::sites",
+      "openapi": [],
+      "source": "appinfo/routes.php:166 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/portal/sites/{siteId}/incidents",
+      "target": "OCA\\TourCheck\\Controller\\PortalController::incidents",
+      "openapi": [],
+      "source": "appinfo/routes.php:168 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/portal/sites/{siteId}/kpis",
+      "target": "OCA\\TourCheck\\Controller\\PortalController::kpis",
+      "openapi": [],
+      "source": "appinfo/routes.php:169 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/portal/sites/{siteId}/overview",
+      "target": "OCA\\TourCheck\\Controller\\PortalController::overview",
+      "openapi": [],
+      "source": "appinfo/routes.php:167 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/portal/sites/{siteId}/reports",
+      "target": "OCA\\TourCheck\\Controller\\PortalController::reports",
+      "openapi": [],
+      "source": "appinfo/routes.php:170 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/reports/{id}/client-visible",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::setReportClientVisible",
+      "openapi": [],
+      "source": "appinfo/routes.php:102 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/reports/{id}/download",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::downloadReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:101 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/rounds",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listRounds",
+      "openapi": [],
+      "source": "appinfo/routes.php:68 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/rounds/{id}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::getRound",
+      "openapi": [],
+      "source": "appinfo/routes.php:69 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/rounds/{id}/skip",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::skipRound",
+      "openapi": [],
+      "source": "appinfo/routes.php:70 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/rounds/{id}/trail",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::roundTrail",
+      "openapi": [],
+      "source": "appinfo/routes.php:136 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listSites",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createSite",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::archiveSite",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::getSite",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::updateSite",
+      "openapi": [],
+      "source": "appinfo/routes.php:45 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/alerts",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::listAlerts",
+      "openapi": [],
+      "source": "appinfo/routes.php:150 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/anchor",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::anchorNow",
+      "openapi": [],
+      "source": "appinfo/routes.php:125 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/checkpoints",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listCheckpoints",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/checkpoints",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createCheckpoint",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/claim-bundle",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::claimBundle",
+      "openapi": [],
+      "source": "appinfo/routes.php:103 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/client-grants",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::listClientGrants",
+      "openapi": [],
+      "source": "appinfo/routes.php:161 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/client-grants",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::grantClient",
+      "openapi": [],
+      "source": "appinfo/routes.php:162 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/client-grants/{uid}",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::revokeClient",
+      "openapi": [],
+      "source": "appinfo/routes.php:163 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/erase",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::eraseUid",
+      "openapi": [],
+      "source": "appinfo/routes.php:71 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/escalation",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::getEscalationLegs",
+      "openapi": [],
+      "source": "appinfo/routes.php:158 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/escalation",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::setEscalationLegs",
+      "openapi": [],
+      "source": "appinfo/routes.php:159 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/export",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::exportCsv",
+      "openapi": [],
+      "source": "appinfo/routes.php:126 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/geofences",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::listGeofences",
+      "openapi": [],
+      "source": "appinfo/routes.php:137 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/geofences",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::createGeofence",
+      "openapi": [],
+      "source": "appinfo/routes.php:138 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/journal",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listJournal",
+      "openapi": [],
+      "source": "appinfo/routes.php:74 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/keys",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::keys",
+      "openapi": [],
+      "source": "appinfo/routes.php:128 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/keys",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createKey",
+      "openapi": [],
+      "source": "appinfo/routes.php:129 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/kpis",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::siteKpis",
+      "openapi": [],
+      "source": "appinfo/routes.php:149 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/live-links",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listLiveLinks",
+      "openapi": [],
+      "source": "appinfo/routes.php:107 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/live-links",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createLiveLink",
+      "openapi": [],
+      "source": "appinfo/routes.php:108 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/logbook",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::listLogbook",
+      "openapi": [],
+      "source": "appinfo/routes.php:145 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/logbook",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::createLogbook",
+      "openapi": [],
+      "source": "appinfo/routes.php:146 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/members",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listMembers",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/members",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::setMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:65 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/members/{uid}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::removeMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:66 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/plans",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listPlans",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/plans",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createPlan",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/report-schedules",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listSchedules",
+      "openapi": [],
+      "source": "appinfo/routes.php:104 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/report-schedules",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::upsertSchedule",
+      "openapi": [],
+      "source": "appinfo/routes.php:105 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/reports",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listReports",
+      "openapi": [],
+      "source": "appinfo/routes.php:100 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/reports",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::generateReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:99 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/rounds",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createAdhocRound",
+      "openapi": [],
+      "source": "appinfo/routes.php:82 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/stations",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listStations",
+      "openapi": [],
+      "source": "appinfo/routes.php:88 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/stations",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::createStation",
+      "openapi": [],
+      "source": "appinfo/routes.php:89 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/tasks",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::listTasks",
+      "openapi": [],
+      "source": "appinfo/routes.php:141 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/tasks",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::createTask",
+      "openapi": [],
+      "source": "appinfo/routes.php:142 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/template/{templateKey}",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::applyTemplate",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/sites/{siteId}/verify-chain",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::verifyChain",
+      "openapi": [],
+      "source": "appinfo/routes.php:124 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/station-members/{id}/deactivate",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::deactivateMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:96 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/station-members/{id}/reset-pin",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::resetMemberPin",
+      "openapi": [],
+      "source": "appinfo/routes.php:97 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/stations/{id}/checkpoint",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::bindStationCheckpoint",
+      "openapi": [],
+      "source": "appinfo/routes.php:92 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/stations/{id}/members",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::listStationMembers",
+      "openapi": [],
+      "source": "appinfo/routes.php:94 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/stations/{id}/members",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::upsertStationMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:95 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/stations/{id}/pairing-code",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::pairingCode",
+      "openapi": [],
+      "source": "appinfo/routes.php:93 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/stations/{id}/revoke",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::revokeStation",
+      "openapi": [],
+      "source": "appinfo/routes.php:90 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/stations/{id}/rotate",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::rotateStationToken",
+      "openapi": [],
+      "source": "appinfo/routes.php:91 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/tourcheck/api/tasks/{id}",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::updateTask",
+      "openapi": [],
+      "source": "appinfo/routes.php:143 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/api/tasks/{id}/complete",
+      "target": "OCA\\TourCheck\\Controller\\OpsApiController::completeTask",
+      "openapi": [],
+      "source": "appinfo/routes.php:144 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/api/widget-snapshot",
+      "target": "OCA\\TourCheck\\Controller\\ApiController::widgetSnapshot",
+      "openapi": [],
+      "source": "appinfo/routes.php:197 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/tourcheck/attention-teacher/dismiss",
+      "target": "OCA\\TourCheck\\Controller\\PageController::dismissAttentionTeacher",
+      "openapi": [],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/capture",
+      "target": "OCA\\TourCheck\\Controller\\CaptureController::today",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/capture/scan/{token}",
+      "target": "OCA\\TourCheck\\Controller\\CaptureController::scan",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/dashboard",
+      "target": "OCA\\TourCheck\\Controller\\PageController::dashboard",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/incidents",
+      "target": "OCA\\TourCheck\\Controller\\PageController::incidents",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/journal",
+      "target": "OCA\\TourCheck\\Controller\\PageController::journal",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/kiosk",
+      "target": "OCA\\TourCheck\\Controller\\KioskController::home",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/live/{token}",
+      "target": "OCA\\TourCheck\\Controller\\PublicPageController::live",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/ops",
+      "target": "OCA\\TourCheck\\Controller\\PageController::ops",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/ops/{siteId}",
+      "target": "OCA\\TourCheck\\Controller\\PageController::opsSite",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/portal",
+      "target": "OCA\\TourCheck\\Controller\\PortalController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/portal/sites/{siteId}",
+      "target": "OCA\\TourCheck\\Controller\\PortalController::site",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/reports",
+      "target": "OCA\\TourCheck\\Controller\\PageController::reports",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/rounds",
+      "target": "OCA\\TourCheck\\Controller\\PageController::rounds",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/rounds/{roundId}",
+      "target": "OCA\\TourCheck\\Controller\\PageController::round",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/settings",
+      "target": "OCA\\TourCheck\\Controller\\PageController::settingsIndex",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/settings/{section}",
+      "target": "OCA\\TourCheck\\Controller\\PageController::settings",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/sites",
+      "target": "OCA\\TourCheck\\Controller\\PageController::sites",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/sites/{siteId}",
+      "target": "OCA\\TourCheck\\Controller\\PageController::site",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/tourcheck/sites/{siteId}/qr-sheet",
+      "target": "OCA\\TourCheck\\Controller\\PageController::qrSheet",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\TourCheck\\Capabilities",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:139",
+      "kind": "capability"
+    }
+  ]
+}

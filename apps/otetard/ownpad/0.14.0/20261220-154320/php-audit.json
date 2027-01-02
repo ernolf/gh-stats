@@ -1,0 +1,156 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Ownpad\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Migration/RegisterMimeType.php:31 OC\\Core\\Command\\Maintenance\\Mimetype\\UpdateJS",
+        "lib/Migration/RegisterMimeType.php:73 OC",
+        "lib/Migration/UnregisterMimeType.php:31 OC\\Core\\Command\\Maintenance\\Mimetype\\UpdateJS",
+        "lib/Migration/UnregisterMimeType.php:73 OC"
+      ],
+      "lines": [
+        "4 uses of the private API of the server in 2 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Migration/RegisterMimeType.php:31 OC\\Core\\Command\\Maintenance\\Mimetype\\UpdateJS",
+        "  lib/Migration/RegisterMimeType.php:73 OC",
+        "  lib/Migration/UnregisterMimeType.php:31 OC\\Core\\Command\\Maintenance\\Mimetype\\UpdateJS",
+        "  lib/Migration/UnregisterMimeType.php:73 OC"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/PublicDisplayController.php:106 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Listeners/CSPListener.php:35 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Service/ConfigService.php:41 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "lines": [
+        "3 uses in 3 files of the public API that is deprecated in Nextcloud 33 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/PublicDisplayController.php:106 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Listeners/CSPListener.php:35 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Service/ConfigService.php:41 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/noviewer.php:11 style= attribute",
+        "templates/noviewer.php:15 style= attribute",
+        "templates/noviewer.php:19 style= attribute",
+        "templates/viewer.php:10 style= attribute",
+        "templates/viewer.php:14 style= attribute",
+        "templates/viewer.php:18 style= attribute"
+      ],
+      "lines": [
+        "6 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/noviewer.php:11 style= attribute",
+        "  templates/noviewer.php:15 style= attribute",
+        "  templates/noviewer.php:19 style= attribute",
+        "  templates/viewer.php:10 style= attribute",
+        "  templates/viewer.php:14 style= attribute",
+        "  templates/viewer.php:18 style= attribute"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/OwnpadService.php:243 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 1 place. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/OwnpadService.php:243 time()"
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/ConfigService.php:33 getValueString()",
+        "lib/Service/ConfigService.php:37 setValueString()",
+        "lib/Service/ConfigService.php:45 hasKey()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 3 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/ConfigService.php:33 getValueString()",
+        "  lib/Service/ConfigService.php:37 setValueString()",
+        "  lib/Service/ConfigService.php:45 hasKey()"
+      ]
+    }
+  ],
+  "endpoints": 5,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/ownpad/",
+      "target": "OCA\\Ownpad\\Controller\\DisplayController::showPad",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/ownpad/ajax/v1.0/getconfig",
+      "target": "OCA\\Ownpad\\Controller\\AjaxController::getconfig",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/ownpad/ajax/v1.0/newpad",
+      "target": "OCA\\Ownpad\\Controller\\AjaxController::newpad",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/ownpad/ajax/v1.0/testetherpadtoken",
+      "target": "OCA\\Ownpad\\Controller\\AjaxController::testetherpadtoken",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/ownpad/public/{token}",
+      "target": "OCA\\Ownpad\\Controller\\PublicDisplayController::showPad",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    }
+  ]
+}

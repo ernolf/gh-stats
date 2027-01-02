@@ -1,0 +1,620 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\CRM\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Controller/SettingsController.php:129 OC",
+        "lib/Controller/SettingsController.php:150 OC::$server",
+        "lib/Flow/MarkdownMetadataCheck.php:55 OC::$server",
+        "lib/Flow/MarkdownMetadataCheck.php:81 OC::$server",
+        "lib/Listener/MarkdownListener.php:482 OC::$server",
+        "lib/Listener/MarkdownListener.php:511 OC::$server",
+        "lib/Listener/MarkdownListener.php:655 OC::$server",
+        "lib/Listener/MarkdownListener.php:770 OC::$server",
+        "lib/Listener/MarkdownListener.php:875 OC::$server",
+        "lib/Listener/MarkdownListener.php:1112 OC::$server",
+        "lib/Listener/MarkdownListener.php:1185 OC::$server",
+        "lib/Listener/MarkdownListener.php:1194 OC::$server",
+        "lib/Listener/MarkdownListener.php:1424 OC::$server"
+      ],
+      "lines": [
+        "13 uses of the private API of the server in 3 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Controller/SettingsController.php:129 OC",
+        "  lib/Controller/SettingsController.php:150 OC::$server",
+        "  lib/Flow/MarkdownMetadataCheck.php:55 OC::$server",
+        "  lib/Flow/MarkdownMetadataCheck.php:81 OC::$server",
+        "  lib/Listener/MarkdownListener.php:482 OC::$server",
+        "  lib/Listener/MarkdownListener.php:511 OC::$server",
+        "  lib/Listener/MarkdownListener.php:655 OC::$server",
+        "  lib/Listener/MarkdownListener.php:770 OC::$server",
+        "  lib/Listener/MarkdownListener.php:875 OC::$server",
+        "  lib/Listener/MarkdownListener.php:1112 OC::$server",
+        "  lib/Listener/MarkdownListener.php:1185 OC::$server",
+        "  lib/Listener/MarkdownListener.php:1194 OC::$server",
+        "  lib/Listener/MarkdownListener.php:1424 OC::$server"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "template-inline-script",
+      "level": "warn",
+      "places": [
+        "templates/admin-settings-multi.php:156 <script> with content",
+        "templates/admin-settings.php:11 <script> with content"
+      ],
+      "lines": [
+        "2 inline scripts in templates/. The Content Security Policy of the server runs neither a <script> without a source or the nonce of the response nor an event handler attribute, so the browser does not run them. A script added with OCP\\Util::addScript() or addInitScript() runs.",
+        "  templates/admin-settings-multi.php:156 <script> with content",
+        "  templates/admin-settings.php:11 <script> with content"
+      ]
+    },
+    {
+      "id": "route-duplicate",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/crm/: crm.page.index at appinfo/routes.php:4 routes, crm.page.index at lib/Controller/PageController.php:22",
+        "crm.page.index: crm.page.index at appinfo/routes.php:4 routes, crm.page.index at lib/Controller/PageController.php:22"
+      ],
+      "lines": [
+        "2 verbs and paths or route names are declared more than once. The server keeps one route per name and takes the first that matches a request, so the other one is never reached.",
+        "ncmake's lint-routes workflow fails on this.",
+        "  GET /index.php/apps/crm/: crm.page.index at appinfo/routes.php:4 routes, crm.page.index at lib/Controller/PageController.php:22",
+        "  crm.page.index: crm.page.index at appinfo/routes.php:4 routes, crm.page.index at lib/Controller/PageController.php:22"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/crm/settings/save  crm.settings.save  appinfo/routes.php:37 routes",
+        "GET /index.php/apps/crm/settings/md-files  crm.settings.listmdfiles  appinfo/routes.php:85 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 2 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 8 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/crm/settings/save  crm.settings.save  appinfo/routes.php:37 routes",
+        "  GET /index.php/apps/crm/settings/md-files  crm.settings.listmdfiles  appinfo/routes.php:85 routes"
+      ]
+    },
+    {
+      "id": "frontend-url-without-route",
+      "level": "warn",
+      "places": [
+        "src/settings/MultiSyncSettings_fixed.ts:298 /index.php/apps/crm/admin/save-sync-settings"
+      ],
+      "lines": [
+        "The frontend or a template builds 1 URL below /apps/crm/ that no route of the app matches. The request fails at run time.",
+        "ncmake's lint-routes workflow fails on this.",
+        "  src/settings/MultiSyncSettings_fixed.ts:298 /index.php/apps/crm/admin/save-sync-settings"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/FileController.php:138 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/FileController.php:180 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/PageController.php:28 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Controller/SettingsController.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:55 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:56 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:67 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:96 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:97 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:98 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:99 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:101 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:102 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:103 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:104 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:110 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:113 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:116 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:194 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:202 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:235 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/SettingsController.php:273 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:87 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:93 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:341 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:360 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:375 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:390 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:391 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:393 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:417 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:418 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:419 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:420 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:421 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:443 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:468 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:491 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:665 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:683 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:684 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:789 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:822 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:1023 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:1028 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/MarkdownListener.php:1449 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:30 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Settings/AdminSettings.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:67 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:68 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:72 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:73 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:74 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:75 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:76 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:78 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:79 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:80 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:81 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:82 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:83 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Settings/AdminSettings.php:86 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly"
+      ],
+      "lines": [
+        "63 uses in 5 files of the public API that is deprecated in Nextcloud 29 to 32. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/FileController.php:138 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/FileController.php:180 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/PageController.php:28 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Controller/SettingsController.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:55 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:56 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:67 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:96 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:97 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:98 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:99 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:101 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:102 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:103 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:104 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:110 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:113 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:116 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:194 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:202 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:235 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/SettingsController.php:273 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:87 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:93 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:341 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:360 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:375 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:390 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:391 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:393 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:417 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:418 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:419 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:420 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:421 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:443 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:468 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:491 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:665 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:683 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:684 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:789 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:822 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:1023 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:1028 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/MarkdownListener.php:1449 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:30 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Settings/AdminSettings.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:67 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:68 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:72 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:73 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:74 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:75 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:76 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:78 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:79 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:80 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:81 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:82 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:83 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Settings/AdminSettings.php:86 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 60
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/admin-settings-multi.php:25 style= attribute",
+        "templates/admin-settings-multi.php:38 style= attribute",
+        "templates/admin-settings-multi.php:47 style= attribute",
+        "templates/admin-settings-multi.php:74 style= attribute",
+        "templates/admin-settings-multi.php:85 style= attribute",
+        "templates/admin-settings-multi.php:121 style= attribute",
+        "templates/admin-settings-multi.php:132 style= attribute",
+        "templates/admin-settings-multi.php:144 style= attribute",
+        "templates/admin-settings-multi.php:147 style= attribute",
+        "templates/admin-settings-multi.php:149 style= attribute",
+        "templates/admin-settings-multi.php:152 style= attribute",
+        "templates/admin-settings-multi.php:163 <style> with content",
+        "templates/admin-settings.php:49 style= attribute",
+        "templates/admin-settings.php:62 style= attribute",
+        "templates/admin-settings.php:71 style= attribute",
+        "templates/admin-settings.php:98 style= attribute",
+        "templates/admin-settings.php:113 style= attribute",
+        "templates/admin-settings.php:152 style= attribute",
+        "templates/admin-settings.php:174 style= attribute",
+        "templates/admin-settings.php:177 style= attribute",
+        "templates/admin-settings.php:180 style= attribute",
+        "templates/admin-settings.php:188 <style> with content"
+      ],
+      "lines": [
+        "22 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/admin-settings-multi.php:25 style= attribute",
+        "  templates/admin-settings-multi.php:38 style= attribute",
+        "  templates/admin-settings-multi.php:47 style= attribute",
+        "  templates/admin-settings-multi.php:74 style= attribute",
+        "  templates/admin-settings-multi.php:85 style= attribute",
+        "  templates/admin-settings-multi.php:121 style= attribute",
+        "  templates/admin-settings-multi.php:132 style= attribute",
+        "  templates/admin-settings-multi.php:144 style= attribute",
+        "  templates/admin-settings-multi.php:147 style= attribute",
+        "  templates/admin-settings-multi.php:149 style= attribute",
+        "  templates/admin-settings-multi.php:152 style= attribute",
+        "  templates/admin-settings-multi.php:163 <style> with content",
+        "  templates/admin-settings.php:49 style= attribute",
+        "  templates/admin-settings.php:62 style= attribute",
+        "  templates/admin-settings.php:71 style= attribute",
+        "  templates/admin-settings.php:98 style= attribute",
+        "  templates/admin-settings.php:113 style= attribute",
+        "  templates/admin-settings.php:152 style= attribute",
+        "  templates/admin-settings.php:174 style= attribute",
+        "  templates/admin-settings.php:177 style= attribute",
+        "  templates/admin-settings.php:180 style= attribute",
+        "  templates/admin-settings.php:188 <style> with content"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 19
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Listener/MarkdownListener.php:723 new DateTime()",
+        "lib/Listener/MarkdownListener.php:1355 new DateTime()",
+        "lib/Listener/MarkdownListener.php:1490 new DateTime()",
+        "lib/Listener/MarkdownListener.php:1671 new DateTime()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 4 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Listener/MarkdownListener.php:723 new DateTime()",
+        "  lib/Listener/MarkdownListener.php:1355 new DateTime()",
+        "  lib/Listener/MarkdownListener.php:1490 new DateTime()",
+        "  lib/Listener/MarkdownListener.php:1671 new DateTime()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Controller/FileController.php:138 getAppValue()",
+        "lib/Controller/FileController.php:180 getAppValue()",
+        "lib/Controller/SettingsController.php:46 setAppValue()",
+        "lib/Controller/SettingsController.php:55 setAppValue()",
+        "lib/Controller/SettingsController.php:56 setAppValue()",
+        "lib/Controller/SettingsController.php:66 getAppValue()",
+        "lib/Controller/SettingsController.php:67 getAppValue()",
+        "lib/Controller/SettingsController.php:96 setAppValue()",
+        "lib/Controller/SettingsController.php:97 setAppValue()",
+        "lib/Controller/SettingsController.php:98 setAppValue()",
+        "lib/Controller/SettingsController.php:99 setAppValue()",
+        "lib/Controller/SettingsController.php:101 setAppValue()",
+        "lib/Controller/SettingsController.php:102 setAppValue()",
+        "lib/Controller/SettingsController.php:103 setAppValue()",
+        "lib/Controller/SettingsController.php:104 setAppValue()",
+        "lib/Controller/SettingsController.php:110 setAppValue()",
+        "lib/Controller/SettingsController.php:113 setAppValue()",
+        "lib/Controller/SettingsController.php:116 setAppValue()",
+        "lib/Controller/SettingsController.php:194 getAppValue()",
+        "lib/Controller/SettingsController.php:202 getAppValue()",
+        "lib/Controller/SettingsController.php:235 setAppValue()",
+        "lib/Controller/SettingsController.php:273 setAppValue()",
+        "lib/Listener/MarkdownListener.php:87 getAppValue()",
+        "lib/Listener/MarkdownListener.php:93 getAppValue()",
+        "lib/Listener/MarkdownListener.php:341 getAppValue()",
+        "lib/Listener/MarkdownListener.php:360 getAppValue()",
+        "lib/Listener/MarkdownListener.php:375 getAppValue()",
+        "lib/Listener/MarkdownListener.php:390 getAppValue()",
+        "lib/Listener/MarkdownListener.php:391 getAppValue()",
+        "lib/Listener/MarkdownListener.php:393 getAppValue()",
+        "lib/Listener/MarkdownListener.php:417 getAppValue()",
+        "lib/Listener/MarkdownListener.php:418 getAppValue()",
+        "lib/Listener/MarkdownListener.php:419 getAppValue()",
+        "lib/Listener/MarkdownListener.php:420 getAppValue()",
+        "lib/Listener/MarkdownListener.php:421 getAppValue()",
+        "lib/Listener/MarkdownListener.php:443 getAppValue()",
+        "lib/Listener/MarkdownListener.php:468 getAppValue()",
+        "lib/Listener/MarkdownListener.php:491 getAppValue()",
+        "lib/Listener/MarkdownListener.php:665 getAppValue()",
+        "lib/Listener/MarkdownListener.php:683 getAppValue()",
+        "lib/Listener/MarkdownListener.php:684 getAppValue()",
+        "lib/Listener/MarkdownListener.php:789 getAppValue()",
+        "lib/Listener/MarkdownListener.php:822 getAppValue()",
+        "lib/Listener/MarkdownListener.php:1023 getAppValue()",
+        "lib/Listener/MarkdownListener.php:1028 setAppValue()",
+        "lib/Listener/MarkdownListener.php:1449 getAppValue()",
+        "lib/Settings/AdminSettings.php:66 getAppValue()",
+        "lib/Settings/AdminSettings.php:67 getAppValue()",
+        "lib/Settings/AdminSettings.php:68 getAppValue()",
+        "lib/Settings/AdminSettings.php:72 getAppValue()",
+        "lib/Settings/AdminSettings.php:73 getAppValue()",
+        "lib/Settings/AdminSettings.php:74 getAppValue()",
+        "lib/Settings/AdminSettings.php:75 getAppValue()",
+        "lib/Settings/AdminSettings.php:76 getAppValue()",
+        "lib/Settings/AdminSettings.php:78 getAppValue()",
+        "lib/Settings/AdminSettings.php:79 getAppValue()",
+        "lib/Settings/AdminSettings.php:80 getAppValue()",
+        "lib/Settings/AdminSettings.php:81 getAppValue()",
+        "lib/Settings/AdminSettings.php:82 getAppValue()",
+        "lib/Settings/AdminSettings.php:83 getAppValue()",
+        "lib/Settings/AdminSettings.php:86 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 61 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Controller/FileController.php:138 getAppValue()",
+        "  lib/Controller/FileController.php:180 getAppValue()",
+        "  lib/Controller/SettingsController.php:46 setAppValue()",
+        "  lib/Controller/SettingsController.php:55 setAppValue()",
+        "  lib/Controller/SettingsController.php:56 setAppValue()",
+        "  lib/Controller/SettingsController.php:66 getAppValue()",
+        "  lib/Controller/SettingsController.php:67 getAppValue()",
+        "  lib/Controller/SettingsController.php:96 setAppValue()",
+        "  lib/Controller/SettingsController.php:97 setAppValue()",
+        "  lib/Controller/SettingsController.php:98 setAppValue()",
+        "  lib/Controller/SettingsController.php:99 setAppValue()",
+        "  lib/Controller/SettingsController.php:101 setAppValue()",
+        "  lib/Controller/SettingsController.php:102 setAppValue()",
+        "  lib/Controller/SettingsController.php:103 setAppValue()",
+        "  lib/Controller/SettingsController.php:104 setAppValue()",
+        "  lib/Controller/SettingsController.php:110 setAppValue()",
+        "  lib/Controller/SettingsController.php:113 setAppValue()",
+        "  lib/Controller/SettingsController.php:116 setAppValue()",
+        "  lib/Controller/SettingsController.php:194 getAppValue()",
+        "  lib/Controller/SettingsController.php:202 getAppValue()",
+        "  lib/Controller/SettingsController.php:235 setAppValue()",
+        "  lib/Controller/SettingsController.php:273 setAppValue()",
+        "  lib/Listener/MarkdownListener.php:87 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:93 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:341 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:360 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:375 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:390 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:391 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:393 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:417 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:418 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:419 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:420 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:421 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:443 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:468 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:491 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:665 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:683 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:684 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:789 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:822 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:1023 getAppValue()",
+        "  lib/Listener/MarkdownListener.php:1028 setAppValue()",
+        "  lib/Listener/MarkdownListener.php:1449 getAppValue()",
+        "  lib/Settings/AdminSettings.php:66 getAppValue()",
+        "  lib/Settings/AdminSettings.php:67 getAppValue()",
+        "  lib/Settings/AdminSettings.php:68 getAppValue()",
+        "  lib/Settings/AdminSettings.php:72 getAppValue()",
+        "  lib/Settings/AdminSettings.php:73 getAppValue()",
+        "  lib/Settings/AdminSettings.php:74 getAppValue()",
+        "  lib/Settings/AdminSettings.php:75 getAppValue()",
+        "  lib/Settings/AdminSettings.php:76 getAppValue()",
+        "  lib/Settings/AdminSettings.php:78 getAppValue()",
+        "  lib/Settings/AdminSettings.php:79 getAppValue()",
+        "  lib/Settings/AdminSettings.php:80 getAppValue()",
+        "  lib/Settings/AdminSettings.php:81 getAppValue()",
+        "  lib/Settings/AdminSettings.php:82 getAppValue()",
+        "  lib/Settings/AdminSettings.php:83 getAppValue()",
+        "  lib/Settings/AdminSettings.php:86 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 58
+        }
+      ]
+    },
+    {
+      "id": "ocs-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /ocs/v2.php/apps/crm/api  ocs.crm.api.index  lib/Controller/ApiController.php:25"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 OCS route. OCS is there for clients outside the app, so this is no defect in itself.",
+        "  GET /ocs/v2.php/apps/crm/api  ocs.crm.api.index  lib/Controller/ApiController.php:25"
+      ]
+    }
+  ],
+  "endpoints": 17,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/",
+      "target": "OCA\\CRM\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:4 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/",
+      "target": "OCA\\CRM\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:22",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/config/{name}",
+      "target": "OCA\\CRM\\Controller\\FileController::getConfig",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/config/list",
+      "target": "OCA\\CRM\\Controller\\FileController::listConfigs",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/files/md",
+      "target": "OCA\\CRM\\Controller\\FileController::listMarkdownFiles",
+      "openapi": [],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/files/md/{name}",
+      "target": "OCA\\CRM\\Controller\\FileController::getMarkdownFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/crm/files/md/save",
+      "target": "OCA\\CRM\\Controller\\FileController::saveMarkdownFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/settings/export",
+      "target": "OCA\\CRM\\Controller\\SettingsController::exportConfig",
+      "openapi": [],
+      "source": "appinfo/routes.php:61 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/settings/general",
+      "target": "OCA\\CRM\\Controller\\SettingsController::getGeneralSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/crm/settings/general",
+      "target": "OCA\\CRM\\Controller\\SettingsController::saveGeneralSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/settings/getUserCalendars/{userId}",
+      "target": "OCA\\CRM\\Controller\\SettingsController::getUserCalendars",
+      "openapi": [],
+      "source": "appinfo/routes.php:79 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/crm/settings/import",
+      "target": "OCA\\CRM\\Controller\\SettingsController::importConfig",
+      "openapi": [],
+      "source": "appinfo/routes.php:67 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crm/settings/md-files",
+      "target": "OCA\\CRM\\Controller\\SettingsController::listMdFiles",
+      "openapi": [],
+      "source": "appinfo/routes.php:85 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/crm/settings/save",
+      "target": "OCA\\CRM\\Controller\\SettingsController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/crm/settings/saveAnimationConfigs",
+      "target": "OCA\\CRM\\Controller\\SettingsController::saveAnimationConfigs",
+      "openapi": [],
+      "source": "appinfo/routes.php:73 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/crm/settings/sync",
+      "target": "OCA\\CRM\\Controller\\SettingsController::saveSyncSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crm/api",
+      "target": "OCA\\CRM\\Controller\\ApiController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApiController.php:25",
+      "kind": "OCS"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<!--
+  SPDX-FileCopyrightText: 2026 VentumPhoenix
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>nctier</id>
+	<name>nctier (Beta)</name>
+	<summary>Beta: hot/cold storage tiering — keep recent files local, move long-unused files to a NAS</summary>
+	<description><![CDATA[
+**⚠️ Beta.** nctier is tested extensively against Nextcloud 31 to 35, but it is new. Use it only with data that has an independent backup, and keep snapshots of the NAS dataset.
+
+**Before you disable or remove nctier**, run `occ nctier:recall --all`: it brings every cold file back to the server. Without nctier, Nextcloud cannot open cold files, and removing the app does not bring them back.
+
+**nctier** keeps the files your users work with on the server's fast local disk and moves files that have not been used for a long time to cheaper storage — typically a NAS at home, reachable via SFTP or S3.
+
+Nextcloud, its apps and all sync clients keep seeing every file exactly where it was: same name, size, date and sharing. Opening a cold file streams it from the NAS and keeps a local copy for a while.
+
+- Users see which files are cold (a cloud in the file list) and can keep files and folders local
+- Folders and previews stay local: photo libraries remain browsable, also while the NAS is offline, and a cold picture is fetched only when someone opens the original
+- You choose which kinds of files move; by default the storage hogs: pictures, videos, archives and disk images
+- Uploads always go to the local disk, even while the NAS is offline
+- Every transfer is verified with checksums on both ends before anything local is replaced
+- Nothing is deleted from the NAS until two independent scans prove it is no longer used, plus a retention period and a remote trash
+
+Set it up under Administration settings → Cold storage, in a simple view with sensible defaults or an advanced one with every setting. Start in dry-run mode to see what would move. In English and German.
+
+Update nctier before updating Nextcloud: while the app is disabled, cold files cannot be opened.
+	]]></description>
+	<version>0.1.0-beta.6</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author homepage="https://github.com/VentumPhoenix">VentumPhoenix</author>
+	<namespace>NcTier</namespace>
+	<types>
+		<filesystem/>
+	</types>
+	<documentation>
+		<user>https://github.com/VentumPhoenix/nctier/blob/main/docs/user-guide.md</user>
+		<admin>https://github.com/VentumPhoenix/nctier/blob/main/docs/admin-guide.md</admin>
+		<developer>https://github.com/VentumPhoenix/nctier/blob/main/docs/design.md</developer>
+	</documentation>
+	<category>files</category>
+	<website>https://github.com/VentumPhoenix/nctier</website>
+	<bugs>https://github.com/VentumPhoenix/nctier/issues</bugs>
+	<repository type="git">https://github.com/VentumPhoenix/nctier.git</repository>
+	<screenshot>https://raw.githubusercontent.com/VentumPhoenix/nctier/main/docs/screenshots/files.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/VentumPhoenix/nctier/main/docs/screenshots/admin.png</screenshot>
+	<dependencies>
+		<php min-version="8.1"/>
+		<lib>openssl</lib>
+		<nextcloud min-version="31" max-version="35"/>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\NcTier\BackgroundJob\TierJob</job>
+		<job>OCA\NcTier\BackgroundJob\RecallJob</job>
+		<job>OCA\NcTier\BackgroundJob\MaintenanceJob</job>
+		<job>OCA\NcTier\BackgroundJob\HealthJob</job>
+	</background-jobs>
+	<commands>
+		<command>OCA\NcTier\Command\Status</command>
+		<command>OCA\NcTier\Command\StoreConfigure</command>
+		<command>OCA\NcTier\Command\StoreInit</command>
+		<command>OCA\NcTier\Command\StoreTest</command>
+		<command>OCA\NcTier\Command\Tier</command>
+		<command>OCA\NcTier\Command\Evict</command>
+		<command>OCA\NcTier\Command\Recall</command>
+		<command>OCA\NcTier\Command\Inspect</command>
+		<command>OCA\NcTier\Command\Sweep</command>
+		<command>OCA\NcTier\Command\Audit</command>
+	</commands>
+	<settings>
+		<admin>OCA\NcTier\Settings\Admin</admin>
+		<admin-section>OCA\NcTier\Settings\AdminSection</admin-section>
+	</settings>
+</info>

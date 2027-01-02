@@ -1,0 +1,170 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\BetterComments\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/better_comments/s/{token}/comments  better_comments.publicreview.index  lib/Controller/PublicReviewController.php:76",
+        "POST /index.php/apps/better_comments/s/{token}/comments  better_comments.publicreview.create  lib/Controller/PublicReviewController.php:94",
+        "PUT /index.php/apps/better_comments/s/{token}/status  better_comments.publicreview.setstatus  lib/Controller/PublicReviewController.php:110",
+        "GET /index.php/apps/better_comments/comments  better_comments.review.index  lib/Controller/ReviewController.php:49",
+        "POST /index.php/apps/better_comments/comments  better_comments.review.create  lib/Controller/ReviewController.php:68",
+        "PUT /index.php/apps/better_comments/status  better_comments.review.setstatus  lib/Controller/ReviewController.php:84",
+        "PUT /index.php/apps/better_comments/comments/{id}  better_comments.review.update  lib/Controller/ReviewController.php:99",
+        "DELETE /index.php/apps/better_comments/comments/{id}  better_comments.review.destroy  lib/Controller/ReviewController.php:119"
+      ],
+      "lines": [
+        "Nothing in the app calls 8 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 1 file of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/better_comments/s/{token}/comments  better_comments.publicreview.index  lib/Controller/PublicReviewController.php:76",
+        "  POST /index.php/apps/better_comments/s/{token}/comments  better_comments.publicreview.create  lib/Controller/PublicReviewController.php:94",
+        "  PUT /index.php/apps/better_comments/s/{token}/status  better_comments.publicreview.setstatus  lib/Controller/PublicReviewController.php:110",
+        "  GET /index.php/apps/better_comments/comments  better_comments.review.index  lib/Controller/ReviewController.php:49",
+        "  POST /index.php/apps/better_comments/comments  better_comments.review.create  lib/Controller/ReviewController.php:68",
+        "  PUT /index.php/apps/better_comments/status  better_comments.review.setstatus  lib/Controller/ReviewController.php:84",
+        "  PUT /index.php/apps/better_comments/comments/{id}  better_comments.review.update  lib/Controller/ReviewController.php:99",
+        "  DELETE /index.php/apps/better_comments/comments/{id}  better_comments.review.destroy  lib/Controller/ReviewController.php:119"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/PublicReviewController.php:52 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead"
+      ],
+      "lines": [
+        "1 use in 1 file of the public API that is deprecated in Nextcloud 33 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/PublicReviewController.php:52 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/NotificationService.php:68 new DateTime()",
+        "lib/Service/ReviewService.php:142 new DateTime()",
+        "lib/Service/WebhookService.php:68 new DateTimeImmutable()",
+        "lib/Service/WebhookService.php:128 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 4 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/NotificationService.php:68 new DateTime()",
+        "  lib/Service/ReviewService.php:142 new DateTime()",
+        "  lib/Service/WebhookService.php:68 new DateTimeImmutable()",
+        "  lib/Service/WebhookService.php:128 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/WebhookService.php:31 getAppValueString()",
+        "lib/Service/WebhookService.php:105 getAppValueString()",
+        "lib/Settings/WebhookSettings.php:58 getAppValueString()",
+        "lib/Settings/WebhookSettings.php:63 setAppValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 4 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/WebhookService.php:31 getAppValueString()",
+        "  lib/Service/WebhookService.php:105 getAppValueString()",
+        "  lib/Settings/WebhookSettings.php:58 getAppValueString()",
+        "  lib/Settings/WebhookSettings.php:63 setAppValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "endpoints": 8,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/better_comments/comments",
+      "target": "OCA\\BetterComments\\Controller\\ReviewController::index",
+      "openapi": [],
+      "source": "lib/Controller/ReviewController.php:49",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/better_comments/comments",
+      "target": "OCA\\BetterComments\\Controller\\ReviewController::create",
+      "openapi": [],
+      "source": "lib/Controller/ReviewController.php:68",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/better_comments/comments/{id}",
+      "target": "OCA\\BetterComments\\Controller\\ReviewController::destroy",
+      "openapi": [],
+      "source": "lib/Controller/ReviewController.php:119",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/better_comments/comments/{id}",
+      "target": "OCA\\BetterComments\\Controller\\ReviewController::update",
+      "openapi": [],
+      "source": "lib/Controller/ReviewController.php:99",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/better_comments/s/{token}/comments",
+      "target": "OCA\\BetterComments\\Controller\\PublicReviewController::index",
+      "openapi": [],
+      "source": "lib/Controller/PublicReviewController.php:76",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/better_comments/s/{token}/comments",
+      "target": "OCA\\BetterComments\\Controller\\PublicReviewController::create",
+      "openapi": [],
+      "source": "lib/Controller/PublicReviewController.php:94",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/better_comments/s/{token}/status",
+      "target": "OCA\\BetterComments\\Controller\\PublicReviewController::setStatus",
+      "openapi": [],
+      "source": "lib/Controller/PublicReviewController.php:110",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/better_comments/status",
+      "target": "OCA\\BetterComments\\Controller\\ReviewController::setStatus",
+      "openapi": [],
+      "source": "lib/Controller/ReviewController.php:84",
+      "kind": "route"
+    }
+  ]
+}

@@ -1,0 +1,999 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\VaultCheck\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/License/Vck2Codec.php:69 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Service/VaultKeyService.php:601 sodium_crypto_box_seal() (sodium)"
+      ],
+      "lines": [
+        "The code uses a PHP extension that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether it is loaded, and appinfo/info.xml does not list it as <lib>: sodium.",
+        "  The server checks <lib> before it enables the app. Without <lib>sodium</lib> in <dependencies> the app is enabled anyway, and the first call into the extension fails at runtime.",
+        "  Where the app runs without it, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/License/Vck2Codec.php:69 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Service/VaultKeyService.php:601 sodium_crypto_box_seal() (sodium)"
+      ]
+    },
+    {
+      "id": "ocp-since-above-min",
+      "level": "warn",
+      "uses": [
+        {
+          "place": "lib/Middleware/CompanionLicenseMiddleware.php:209",
+          "symbol": "OCP\\Authentication\\Token\\IToken::getType()",
+          "majors": [
+            33,
+            36
+          ],
+          "missing": [
+            32
+          ]
+        }
+      ],
+      "places": [
+        "lib/Middleware/CompanionLicenseMiddleware.php:209 OCP\\Authentication\\Token\\IToken::getType(): there since Nextcloud 33, the app declares from 32"
+      ],
+      "lines": [
+        "1 use in 1 file of the public API that the oldest majors of Nextcloud 32 to 35 do not have yet. Either min-version in appinfo/info.xml goes up, or the app does without it there.",
+        "ncmake's lint-ocp workflow fails on this.",
+        "  lib/Middleware/CompanionLicenseMiddleware.php:209 OCP\\Authentication\\Token\\IToken::getType(): there since Nextcloud 33, the app declares from 32"
+      ]
+    },
+    {
+      "id": "display-name-lookup",
+      "level": "warn",
+      "places": [
+        "lib/Service/AgentService.php:617",
+        "lib/Service/DmsNotificationService.php:187",
+        "lib/Service/DmsService.php:674",
+        "lib/Service/LicenseService.php:426",
+        "lib/Service/LicenseService.php:558"
+      ],
+      "lines": [
+        "5 places load a user with IUserManager::get() only to ask for the display name. IUserManager::getDisplayName(), there since Nextcloud 25, answers from a cache and loads no user.",
+        "  lib/Service/AgentService.php:617",
+        "  lib/Service/DmsNotificationService.php:187",
+        "  lib/Service/DmsService.php:674",
+        "  lib/Service/LicenseService.php:426",
+        "  lib/Service/LicenseService.php:558"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/vaultcheck/api/v1/vault  vaultcheck.vault.init  appinfo/routes.php:17 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/vault  vaultcheck.vault.get  appinfo/routes.php:18 routes",
+        "PUT /index.php/apps/vaultcheck/api/v1/vault  vaultcheck.vault.rotate  appinfo/routes.php:19 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/vault/lockdown  vaultcheck.vault.lockdown  appinfo/routes.php:21 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/vault/unlock-challenge  vaultcheck.vault.unlockchallenge  appinfo/routes.php:22 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/vault/unlock  vaultcheck.vault.unlock  appinfo/routes.php:23 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/vault/alive-challenge  vaultcheck.dms.alivechallenge  appinfo/routes.php:24 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/vault/alive  vaultcheck.dms.alive  appinfo/routes.php:25 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/dms  vaultcheck.dms.state  appinfo/routes.php:28 routes",
+        "PUT /index.php/apps/vaultcheck/api/v1/dms  vaultcheck.dms.putconfig  appinfo/routes.php:29 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/dms/veto  vaultcheck.dms.veto  appinfo/routes.php:30 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/dms/trustees  vaultcheck.dms.addtrustee  appinfo/routes.php:31 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/dms/handovers  vaultcheck.dms.incoming  appinfo/routes.php:33 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/collections  vaultcheck.collection.create  appinfo/routes.php:46 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/collections  vaultcheck.collection.index  appinfo/routes.php:47 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/claims  vaultcheck.claim.create  appinfo/routes.php:63 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/claims  vaultcheck.claim.listmine  appinfo/routes.php:64 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/agents  vaultcheck.agent.create  appinfo/routes.php:72 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/agents  vaultcheck.agent.listmine  appinfo/routes.php:73 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/export  vaultcheck.export.export  appinfo/routes.php:84 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/export/backup  vaultcheck.export.backup  appinfo/routes.php:85 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/settings  vaultcheck.settings.get  appinfo/routes.php:86 routes",
+        "PUT /index.php/apps/vaultcheck/api/v1/settings  vaultcheck.settings.put  appinfo/routes.php:87 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/access  vaultcheck.accesssettings.get  appinfo/routes.php:90 routes",
+        "PUT /index.php/apps/vaultcheck/api/v1/access  vaultcheck.accesssettings.put  appinfo/routes.php:91 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/license/status  vaultcheck.license.seatstatus  appinfo/routes.php:96 routes",
+        "POST /index.php/apps/vaultcheck/api/v1/license/seats  vaultcheck.license.assignseat  appinfo/routes.php:100 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/directory/users  vaultcheck.directory.users  appinfo/routes.php:106 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 28 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 16 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/vaultcheck/api/v1/vault  vaultcheck.vault.init  appinfo/routes.php:17 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/vault  vaultcheck.vault.get  appinfo/routes.php:18 routes",
+        "  PUT /index.php/apps/vaultcheck/api/v1/vault  vaultcheck.vault.rotate  appinfo/routes.php:19 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/vault/lockdown  vaultcheck.vault.lockdown  appinfo/routes.php:21 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/vault/unlock-challenge  vaultcheck.vault.unlockchallenge  appinfo/routes.php:22 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/vault/unlock  vaultcheck.vault.unlock  appinfo/routes.php:23 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/vault/alive-challenge  vaultcheck.dms.alivechallenge  appinfo/routes.php:24 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/vault/alive  vaultcheck.dms.alive  appinfo/routes.php:25 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/dms  vaultcheck.dms.state  appinfo/routes.php:28 routes",
+        "  PUT /index.php/apps/vaultcheck/api/v1/dms  vaultcheck.dms.putconfig  appinfo/routes.php:29 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/dms/veto  vaultcheck.dms.veto  appinfo/routes.php:30 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/dms/trustees  vaultcheck.dms.addtrustee  appinfo/routes.php:31 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/dms/handovers  vaultcheck.dms.incoming  appinfo/routes.php:33 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/collections  vaultcheck.collection.create  appinfo/routes.php:46 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/collections  vaultcheck.collection.index  appinfo/routes.php:47 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/claims  vaultcheck.claim.create  appinfo/routes.php:63 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/claims  vaultcheck.claim.listmine  appinfo/routes.php:64 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/agents  vaultcheck.agent.create  appinfo/routes.php:72 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/agents  vaultcheck.agent.listmine  appinfo/routes.php:73 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/export  vaultcheck.export.export  appinfo/routes.php:84 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/export/backup  vaultcheck.export.backup  appinfo/routes.php:85 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/settings  vaultcheck.settings.get  appinfo/routes.php:86 routes",
+        "  PUT /index.php/apps/vaultcheck/api/v1/settings  vaultcheck.settings.put  appinfo/routes.php:87 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/access  vaultcheck.accesssettings.get  appinfo/routes.php:90 routes",
+        "  PUT /index.php/apps/vaultcheck/api/v1/access  vaultcheck.accesssettings.put  appinfo/routes.php:91 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/license/status  vaultcheck.license.seatstatus  appinfo/routes.php:96 routes",
+        "  POST /index.php/apps/vaultcheck/api/v1/license/seats  vaultcheck.license.assignseat  appinfo/routes.php:100 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/directory/users  vaultcheck.directory.users  appinfo/routes.php:106 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 25
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/DirectoryController.php:98 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Controller/PageController.php:117 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "lib/Controller/PageController.php:151 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "lib/Controller/PageController.php:209 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/PageController.php:210 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/SettingsController.php:86 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/SettingsController.php:93 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Repair/EnsureVaultCheckDefaults.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/EnsureVaultCheckDefaults.php:84 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:94 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:126 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/AccessControlService.php:43 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/AccessControlService.php:72 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/AccessControlService.php:171 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/AccessControlService.php:188 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/CollectionSeatGate.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/CollectionSeatGate.php:128 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/CollectionSeatGate.php:129 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/DmsNotificationService.php:140 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DmsNotificationService.php:148 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DmsNotificationService.php:152 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DmsNotificationService.php:153 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DmsNotificationService.php:166 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DmsNotificationService.php:170 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DmsNotificationService.php:178 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/DmsNotificationService.php:223 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/ExportService.php:65 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/LicenseService.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/LicenseService.php:515 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "templates/parts/license-panel.php:86 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead"
+      ],
+      "lines": [
+        "31 uses in 12 files of the public API that is deprecated in Nextcloud 32 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/DirectoryController.php:98 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Controller/PageController.php:117 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "  lib/Controller/PageController.php:151 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "  lib/Controller/PageController.php:209 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/PageController.php:210 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/SettingsController.php:86 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/SettingsController.php:93 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Repair/EnsureVaultCheckDefaults.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/EnsureVaultCheckDefaults.php:84 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:94 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:126 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/AccessControlService.php:43 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/AccessControlService.php:72 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/AccessControlService.php:171 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/AccessControlService.php:188 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/CollectionSeatGate.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/CollectionSeatGate.php:128 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/CollectionSeatGate.php:129 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/DmsNotificationService.php:140 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DmsNotificationService.php:148 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DmsNotificationService.php:152 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DmsNotificationService.php:153 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DmsNotificationService.php:166 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DmsNotificationService.php:170 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DmsNotificationService.php:178 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/DmsNotificationService.php:223 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/ExportService.php:65 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/LicenseService.php:66 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/LicenseService.php:515 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25",
+        "  templates/parts/license-panel.php:86 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 28
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/common/license-page.php:364 style= attribute",
+        "templates/common/license-page.php:384 style= attribute"
+      ],
+      "lines": [
+        "2 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/common/license-page.php:364 style= attribute",
+        "  templates/common/license-page.php:384 style= attribute"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Db/ItemMapper.php:43",
+        "lib/Service/LicenseService.php:341",
+        "lib/Service/LicenseService.php:364"
+      ],
+      "lines": [
+        "3 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Db/ItemMapper.php:43",
+        "  lib/Service/LicenseService.php:341",
+        "  lib/Service/LicenseService.php:364"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/DmsTransitionJob.php OCA\\VaultCheck\\BackgroundJob\\DmsTransitionJob",
+        "lib/BackgroundJob/RetentionPurgeJob.php OCA\\VaultCheck\\BackgroundJob\\RetentionPurgeJob"
+      ],
+      "lines": [
+        "2 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/DmsTransitionJob.php OCA\\VaultCheck\\BackgroundJob\\DmsTransitionJob",
+        "  lib/BackgroundJob/RetentionPurgeJob.php OCA\\VaultCheck\\BackgroundJob\\RetentionPurgeJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/RetentionPurgeJob.php:57 new DateTime()",
+        "lib/Db/AgentMapper.php:82 new DateTimeImmutable()",
+        "lib/Db/AgentMapper.php:115 new DateTimeImmutable()",
+        "lib/Repair/EnsureVaultCheckDefaults.php:83 time()",
+        "lib/Service/AgentService.php:64 new DateTime()",
+        "lib/Service/AuditService.php:93 new DateTime()",
+        "lib/Service/ClaimService.php:68 new DateTime()",
+        "lib/Service/ClaimService.php:611 time()",
+        "lib/Service/ClaimService.php:633 time()",
+        "lib/Service/CollectionService.php:66 new DateTime()",
+        "lib/Service/DmsNotificationService.php:138 time()",
+        "lib/Service/DmsNotificationService.php:164 time()",
+        "lib/Service/DmsNotificationService.php:202 new DateTime()",
+        "lib/Service/DmsService.php:73 new DateTime()",
+        "lib/Service/ExportService.php:106 new DateTime()",
+        "lib/Service/ExportService.php:170 new DateTime()",
+        "lib/Service/ItemService.php:120 new DateTime()",
+        "lib/Service/ItemService.php:171 new DateTime()",
+        "lib/Service/ItemService.php:299 new DateTime()",
+        "lib/Service/ItemService.php:330 new DateTime()",
+        "lib/Service/ItemService.php:348 new DateTime()",
+        "lib/Service/VaultKeyService.php:350 new DateTime()",
+        "lib/Service/VaultKeyService.php:494 new DateTime()",
+        "lib/Service/VaultKeyService.php:539 new DateTime()",
+        "lib/Service/VaultKeyService.php:552 new DateTime()",
+        "lib/Service/VaultKeyService.php:554 new DateTime()",
+        "lib/Service/VaultKeyService.php:608 new DateTime()",
+        "lib/Service/VaultKeyService.php:662 new DateTime()",
+        "lib/Service/VaultKeyService.php:722 new DateTime()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 29 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/BackgroundJob/RetentionPurgeJob.php:57 new DateTime()",
+        "  lib/Db/AgentMapper.php:82 new DateTimeImmutable()",
+        "  lib/Db/AgentMapper.php:115 new DateTimeImmutable()",
+        "  lib/Repair/EnsureVaultCheckDefaults.php:83 time()",
+        "  lib/Service/AgentService.php:64 new DateTime()",
+        "  lib/Service/AuditService.php:93 new DateTime()",
+        "  lib/Service/ClaimService.php:68 new DateTime()",
+        "  lib/Service/ClaimService.php:611 time()",
+        "  lib/Service/ClaimService.php:633 time()",
+        "  lib/Service/CollectionService.php:66 new DateTime()",
+        "  lib/Service/DmsNotificationService.php:138 time()",
+        "  lib/Service/DmsNotificationService.php:164 time()",
+        "  lib/Service/DmsNotificationService.php:202 new DateTime()",
+        "  lib/Service/DmsService.php:73 new DateTime()",
+        "  lib/Service/ExportService.php:106 new DateTime()",
+        "  lib/Service/ExportService.php:170 new DateTime()",
+        "  lib/Service/ItemService.php:120 new DateTime()",
+        "  lib/Service/ItemService.php:171 new DateTime()",
+        "  lib/Service/ItemService.php:299 new DateTime()",
+        "  lib/Service/ItemService.php:330 new DateTime()",
+        "  lib/Service/ItemService.php:348 new DateTime()",
+        "  lib/Service/VaultKeyService.php:350 new DateTime()",
+        "  lib/Service/VaultKeyService.php:494 new DateTime()",
+        "  lib/Service/VaultKeyService.php:539 new DateTime()",
+        "  lib/Service/VaultKeyService.php:552 new DateTime()",
+        "  lib/Service/VaultKeyService.php:554 new DateTime()",
+        "  lib/Service/VaultKeyService.php:608 new DateTime()",
+        "  lib/Service/VaultKeyService.php:662 new DateTime()",
+        "  lib/Service/VaultKeyService.php:722 new DateTime()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 26
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Repair/EnsureVaultCheckDefaults.php:70 getAppValue()",
+        "lib/Repair/EnsureVaultCheckDefaults.php:84 setAppValue()",
+        "lib/Service/AccessControlService.php:43 getAppValue()",
+        "lib/Service/AccessControlService.php:72 setAppValue()",
+        "lib/Service/AccessControlService.php:171 getAppValue()",
+        "lib/Service/AccessControlService.php:188 setAppValue()",
+        "lib/Service/CollectionSeatGate.php:70 getAppValue()",
+        "lib/Service/DmsNotificationService.php:140 getAppValue()",
+        "lib/Service/DmsNotificationService.php:148 getAppValue()",
+        "lib/Service/DmsNotificationService.php:152 setAppValue()",
+        "lib/Service/DmsNotificationService.php:153 setAppValue()",
+        "lib/Service/DmsNotificationService.php:170 getAppValue()",
+        "lib/Service/LicenseService.php:66 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 13 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Repair/EnsureVaultCheckDefaults.php:70 getAppValue()",
+        "  lib/Repair/EnsureVaultCheckDefaults.php:84 setAppValue()",
+        "  lib/Service/AccessControlService.php:43 getAppValue()",
+        "  lib/Service/AccessControlService.php:72 setAppValue()",
+        "  lib/Service/AccessControlService.php:171 getAppValue()",
+        "  lib/Service/AccessControlService.php:188 setAppValue()",
+        "  lib/Service/CollectionSeatGate.php:70 getAppValue()",
+        "  lib/Service/DmsNotificationService.php:140 getAppValue()",
+        "  lib/Service/DmsNotificationService.php:148 getAppValue()",
+        "  lib/Service/DmsNotificationService.php:152 setAppValue()",
+        "  lib/Service/DmsNotificationService.php:153 setAppValue()",
+        "  lib/Service/DmsNotificationService.php:170 getAppValue()",
+        "  lib/Service/LicenseService.php:66 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/vaultcheck/api/v1/agent/grants/pending  vaultcheck.agent.pending  appinfo/routes.php:77 routes",
+        "GET /index.php/apps/vaultcheck/api/v1/companion/bootstrap  vaultcheck.companion.bootstrap  appinfo/routes.php:94 routes"
+      ],
+      "lines": [
+        "Nothing in the app names 2 GET routes outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/vaultcheck/api/v1/agent/grants/pending  vaultcheck.agent.pending  appinfo/routes.php:77 routes",
+        "  GET /index.php/apps/vaultcheck/api/v1/companion/bootstrap  vaultcheck.companion.bootstrap  appinfo/routes.php:94 routes"
+      ]
+    }
+  ],
+  "endpoints": 75,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/",
+      "target": "OCA\\VaultCheck\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/agent/vaultcheck-agent",
+      "target": "OCA\\VaultCheck\\Controller\\AgentController::binary",
+      "openapi": [],
+      "source": "appinfo/routes.php:81 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/access",
+      "target": "OCA\\VaultCheck\\Controller\\AccessSettingsController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:90 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/vaultcheck/api/v1/access",
+      "target": "OCA\\VaultCheck\\Controller\\AccessSettingsController::put",
+      "openapi": [],
+      "source": "appinfo/routes.php:91 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/agent/grants/pending",
+      "target": "OCA\\VaultCheck\\Controller\\AgentController::pending",
+      "openapi": [],
+      "source": "appinfo/routes.php:77 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/agent/items",
+      "target": "OCA\\VaultCheck\\Controller\\AgentController::items",
+      "openapi": [],
+      "source": "appinfo/routes.php:78 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/agents",
+      "target": "OCA\\VaultCheck\\Controller\\AgentController::listMine",
+      "openapi": [],
+      "source": "appinfo/routes.php:73 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/agents",
+      "target": "OCA\\VaultCheck\\Controller\\AgentController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:72 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/agents/{id}",
+      "target": "OCA\\VaultCheck\\Controller\\AgentController::revoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:74 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/vaultcheck/api/v1/agents/{id}",
+      "target": "OCA\\VaultCheck\\Controller\\AgentController::rescore",
+      "openapi": [],
+      "source": "appinfo/routes.php:75 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/claims",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimController::listMine",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/claims",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:63 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/claims/{id}",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimController::revoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:67 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/claims/{id}",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimController::fetch",
+      "openapi": [],
+      "source": "appinfo/routes.php:66 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/claims/{id}/info",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimController::info",
+      "openapi": [],
+      "source": "appinfo/routes.php:68 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/claims/{id}/landed",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimController::landed",
+      "openapi": [],
+      "source": "appinfo/routes.php:70 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/claims/{id}/submit",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimController::submit",
+      "openapi": [],
+      "source": "appinfo/routes.php:69 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/claims/inbox",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimController::inbox",
+      "openapi": [],
+      "source": "appinfo/routes.php:65 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::rename",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/ack",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::ack",
+      "openapi": [],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/audit",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::audit",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/groups",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::linkGroup",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/groups/{gid}",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::unlinkGroup",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/members",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::members",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/members",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::addMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/members/{uid}",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::removeMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:54 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/members/{uid}",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::updateMember",
+      "openapi": [],
+      "source": "appinfo/routes.php:53 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/rotate",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::rotate",
+      "openapi": [],
+      "source": "appinfo/routes.php:59 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/collections/{id}/wraps",
+      "target": "OCA\\VaultCheck\\Controller\\CollectionController::submitWrap",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/companion/bootstrap",
+      "target": "OCA\\VaultCheck\\Controller\\CompanionController::bootstrap",
+      "openapi": [],
+      "source": "appinfo/routes.php:94 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/directory/groups",
+      "target": "OCA\\VaultCheck\\Controller\\DirectoryController::groups",
+      "openapi": [],
+      "source": "appinfo/routes.php:107 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/directory/groups/{gid}/members",
+      "target": "OCA\\VaultCheck\\Controller\\DirectoryController::groupMembers",
+      "openapi": [],
+      "source": "appinfo/routes.php:108 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/directory/users",
+      "target": "OCA\\VaultCheck\\Controller\\DirectoryController::users",
+      "openapi": [],
+      "source": "appinfo/routes.php:106 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/dms",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::state",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/vaultcheck/api/v1/dms",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::putConfig",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/dms/handovers",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::incoming",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/dms/handovers/{handoverId}/claim",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::claim",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/dms/handovers/{handoverId}/items",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::items",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/dms/trustees",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::addTrustee",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/dms/trustees/{handoverId}",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::removeTrustee",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/dms/veto",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::veto",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/export",
+      "target": "OCA\\VaultCheck\\Controller\\ExportController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:84 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/export/backup",
+      "target": "OCA\\VaultCheck\\Controller\\ExportController::backup",
+      "openapi": [],
+      "source": "appinfo/routes.php:85 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/items",
+      "target": "OCA\\VaultCheck\\Controller\\ItemController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/items",
+      "target": "OCA\\VaultCheck\\Controller\\ItemController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/items/{id}",
+      "target": "OCA\\VaultCheck\\Controller\\ItemController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/vaultcheck/api/v1/items/{id}",
+      "target": "OCA\\VaultCheck\\Controller\\ItemController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/items/{id}/revisions",
+      "target": "OCA\\VaultCheck\\Controller\\ItemController::revisions",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/items/{id}/trust",
+      "target": "OCA\\VaultCheck\\Controller\\ItemController::trust",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/license",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::remove",
+      "openapi": [],
+      "source": "appinfo/routes.php:98 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/license",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:95 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/license",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::apply",
+      "openapi": [],
+      "source": "appinfo/routes.php:97 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/license/search/users",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::searchUsers",
+      "openapi": [],
+      "source": "appinfo/routes.php:103 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/license/seats",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::seats",
+      "openapi": [],
+      "source": "appinfo/routes.php:99 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/license/seats",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::assignSeat",
+      "openapi": [],
+      "source": "appinfo/routes.php:100 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/vaultcheck/api/v1/license/seats/{uid}",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::removeSeat",
+      "openapi": [],
+      "source": "appinfo/routes.php:101 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/license/seats/remove",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::removeSeatPost",
+      "openapi": [],
+      "source": "appinfo/routes.php:102 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/license/status",
+      "target": "OCA\\VaultCheck\\Controller\\LicenseController::seatStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:96 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/settings",
+      "target": "OCA\\VaultCheck\\Controller\\SettingsController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:86 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/vaultcheck/api/v1/settings",
+      "target": "OCA\\VaultCheck\\Controller\\SettingsController::put",
+      "openapi": [],
+      "source": "appinfo/routes.php:87 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/users/{uid}/pubkey",
+      "target": "OCA\\VaultCheck\\Controller\\VaultController::pubkey",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/vault",
+      "target": "OCA\\VaultCheck\\Controller\\VaultController::get",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/vault",
+      "target": "OCA\\VaultCheck\\Controller\\VaultController::init",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/vaultcheck/api/v1/vault",
+      "target": "OCA\\VaultCheck\\Controller\\VaultController::rotate",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/vault/alive",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::alive",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/vault/alive-challenge",
+      "target": "OCA\\VaultCheck\\Controller\\DmsController::aliveChallenge",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/vault/lockdown",
+      "target": "OCA\\VaultCheck\\Controller\\VaultController::lockdown",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vaultcheck/api/v1/vault/unlock",
+      "target": "OCA\\VaultCheck\\Controller\\VaultController::unlock",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/api/v1/vault/unlock-challenge",
+      "target": "OCA\\VaultCheck\\Controller\\VaultController::unlockChallenge",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/claim/{claimId}",
+      "target": "OCA\\VaultCheck\\Controller\\ClaimPageController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:62 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/license",
+      "target": "OCA\\VaultCheck\\Controller\\PageController::license",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vaultcheck/support-us",
+      "target": "OCA\\VaultCheck\\Controller\\PageController::supportUs",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    }
+  ]
+}

@@ -1,0 +1,1608 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\MemoCheck\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/License/Mmc2Codec.php:57 sodium_crypto_sign_verify_detached() (sodium)"
+      ],
+      "lines": [
+        "The code uses a PHP extension that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether it is loaded, and appinfo/info.xml does not list it as <lib>: sodium.",
+        "  The server checks <lib> before it enables the app. Without <lib>sodium</lib> in <dependencies> the app is enabled anyway, and the first call into the extension fails at runtime.",
+        "  Where the app runs without it, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/License/Mmc2Codec.php:57 sodium_crypto_sign_verify_detached() (sodium)"
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Repair/EnsureAgentTables.php:43 OC\\DB\\SchemaWrapper",
+        "lib/Repair/EnsureAgentTables.php:46 OC\\DB\\ConnectionAdapter",
+        "lib/Repair/EnsureAgentTables.php:49 OC\\DB\\Connection",
+        "lib/Repair/EnsureAiTables.php:33 OC\\DB\\SchemaWrapper",
+        "lib/Repair/EnsureAiTables.php:35 OC\\DB\\ConnectionAdapter",
+        "lib/Repair/EnsureImportTables.php:33 OC\\DB\\SchemaWrapper",
+        "lib/Repair/EnsureImportTables.php:35 OC\\DB\\ConnectionAdapter"
+      ],
+      "lines": [
+        "7 uses of the private API of the server in 3 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Repair/EnsureAgentTables.php:43 OC\\DB\\SchemaWrapper",
+        "  lib/Repair/EnsureAgentTables.php:46 OC\\DB\\ConnectionAdapter",
+        "  lib/Repair/EnsureAgentTables.php:49 OC\\DB\\Connection",
+        "  lib/Repair/EnsureAiTables.php:33 OC\\DB\\SchemaWrapper",
+        "  lib/Repair/EnsureAiTables.php:35 OC\\DB\\ConnectionAdapter",
+        "  lib/Repair/EnsureImportTables.php:33 OC\\DB\\SchemaWrapper",
+        "  lib/Repair/EnsureImportTables.php:35 OC\\DB\\ConnectionAdapter"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/memocheck/api/v1/bootstrap  memocheck.api.bootstrap  appinfo/routes.php:17 routes",
+        "GET /index.php/apps/memocheck/api/v1/notebooks  memocheck.api.listnotebooks  appinfo/routes.php:18 routes",
+        "POST /index.php/apps/memocheck/api/v1/notebooks  memocheck.api.createnotebook  appinfo/routes.php:19 routes",
+        "GET /index.php/apps/memocheck/api/v1/pages  memocheck.api.listpages  appinfo/routes.php:27 routes",
+        "GET /index.php/apps/memocheck/api/v1/pages/picker  memocheck.api.pagepicker  appinfo/routes.php:28 routes",
+        "POST /index.php/apps/memocheck/api/v1/pages  memocheck.api.createpage  appinfo/routes.php:29 routes",
+        "GET /index.php/apps/memocheck/api/v1/search  memocheck.api.search  appinfo/routes.php:43 routes",
+        "POST /index.php/apps/memocheck/api/v1/daily  memocheck.api.dailynote  appinfo/routes.php:44 routes",
+        "GET /index.php/apps/memocheck/api/v1/graph  memocheck.api.graph  appinfo/routes.php:47 routes",
+        "POST /index.php/apps/memocheck/api/v1/exports/account  memocheck.api.exportaccount  appinfo/routes.php:55 routes",
+        "GET /index.php/apps/memocheck/api/v1/calendars  memocheck.api.listcalendars  appinfo/routes.php:59 routes",
+        "GET /index.php/apps/memocheck/api/v1/preferences  memocheck.api.getpreferences  appinfo/routes.php:60 routes",
+        "PUT /index.php/apps/memocheck/api/v1/preferences  memocheck.api.savepreferences  appinfo/routes.php:61 routes",
+        "GET /index.php/apps/memocheck/api/v1/templates  memocheck.api.listtemplates  appinfo/routes.php:62 routes",
+        "POST /index.php/apps/memocheck/api/v1/reindex  memocheck.api.reindex  appinfo/routes.php:72 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/markdown  memocheck.api.importmarkdown  appinfo/routes.php:73 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/mmx  memocheck.api.importmmx  appinfo/routes.php:74 routes",
+        "GET /index.php/apps/memocheck/api/v1/unfiled  memocheck.api.unfiledpages  appinfo/routes.php:75 routes",
+        "GET /index.php/apps/memocheck/api/v1/admin/access  memocheck.api.getaccessdoor  appinfo/routes.php:78 routes",
+        "PUT /index.php/apps/memocheck/api/v1/admin/access  memocheck.api.saveaccessdoor  appinfo/routes.php:79 routes",
+        "GET /index.php/apps/memocheck/api/v1/admin/license  memocheck.api.getlicense  appinfo/routes.php:80 routes",
+        "POST /index.php/apps/memocheck/api/v1/admin/license/seats  memocheck.api.assignseat  appinfo/routes.php:84 routes",
+        "GET /index.php/apps/memocheck/api/v1/admin/groups  memocheck.api.searchdirectorygroups  appinfo/routes.php:89 routes",
+        "GET /index.php/apps/memocheck/agent/v1/audit  memocheck.agent_token.audit  appinfo/routes.php:98 routes",
+        "POST /index.php/apps/memocheck/agent/v1/tools/capture  memocheck.agent_tools.capturenote  appinfo/routes.php:111 routes",
+        "POST /index.php/apps/memocheck/agent/v1/tools/pages  memocheck.agent_tools.createpage  appinfo/routes.php:112 routes",
+        "POST /index.php/apps/memocheck/api/mobile/v1/pages  memocheck.mobile_api.createpage  appinfo/routes.php:124 routes",
+        "GET /index.php/apps/memocheck/api/v1/ai/status  memocheck.ai_api.status  appinfo/routes.php:135 routes",
+        "PUT /index.php/apps/memocheck/api/v1/admin/ai  memocheck.ai_api.updatesettings  appinfo/routes.php:136 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/mmx/dry-run  memocheck.import_api.dryrunmmx  appinfo/routes.php:139 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/mmx/commit  memocheck.import_api.commitmmx  appinfo/routes.php:140 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/markdown/dry-run  memocheck.import_api.dryrunmarkdown  appinfo/routes.php:141 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/markdown/commit  memocheck.import_api.commitmarkdown  appinfo/routes.php:142 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/notion/dry-run  memocheck.import_api.dryrunnotion  appinfo/routes.php:143 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/notion/commit  memocheck.import_api.commitnotion  appinfo/routes.php:144 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/bundle/dry-run  memocheck.import_api.dryrunbundle  appinfo/routes.php:145 routes",
+        "POST /index.php/apps/memocheck/api/v1/imports/bundle/commit  memocheck.import_api.commitbundle  appinfo/routes.php:146 routes",
+        "POST /index.php/apps/memocheck/api/v1/ai/jobs  memocheck.ai_api.submitjob  appinfo/routes.php:149 routes",
+        "POST /index.php/apps/memocheck/api/mobile/v1/ai/jobs  memocheck.mobile_api.submitaijob  appinfo/routes.php:152 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 39 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 23 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/memocheck/api/v1/bootstrap  memocheck.api.bootstrap  appinfo/routes.php:17 routes",
+        "  GET /index.php/apps/memocheck/api/v1/notebooks  memocheck.api.listnotebooks  appinfo/routes.php:18 routes",
+        "  POST /index.php/apps/memocheck/api/v1/notebooks  memocheck.api.createnotebook  appinfo/routes.php:19 routes",
+        "  GET /index.php/apps/memocheck/api/v1/pages  memocheck.api.listpages  appinfo/routes.php:27 routes",
+        "  GET /index.php/apps/memocheck/api/v1/pages/picker  memocheck.api.pagepicker  appinfo/routes.php:28 routes",
+        "  POST /index.php/apps/memocheck/api/v1/pages  memocheck.api.createpage  appinfo/routes.php:29 routes",
+        "  GET /index.php/apps/memocheck/api/v1/search  memocheck.api.search  appinfo/routes.php:43 routes",
+        "  POST /index.php/apps/memocheck/api/v1/daily  memocheck.api.dailynote  appinfo/routes.php:44 routes",
+        "  GET /index.php/apps/memocheck/api/v1/graph  memocheck.api.graph  appinfo/routes.php:47 routes",
+        "  POST /index.php/apps/memocheck/api/v1/exports/account  memocheck.api.exportaccount  appinfo/routes.php:55 routes",
+        "  GET /index.php/apps/memocheck/api/v1/calendars  memocheck.api.listcalendars  appinfo/routes.php:59 routes",
+        "  GET /index.php/apps/memocheck/api/v1/preferences  memocheck.api.getpreferences  appinfo/routes.php:60 routes",
+        "  PUT /index.php/apps/memocheck/api/v1/preferences  memocheck.api.savepreferences  appinfo/routes.php:61 routes",
+        "  GET /index.php/apps/memocheck/api/v1/templates  memocheck.api.listtemplates  appinfo/routes.php:62 routes",
+        "  POST /index.php/apps/memocheck/api/v1/reindex  memocheck.api.reindex  appinfo/routes.php:72 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/markdown  memocheck.api.importmarkdown  appinfo/routes.php:73 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/mmx  memocheck.api.importmmx  appinfo/routes.php:74 routes",
+        "  GET /index.php/apps/memocheck/api/v1/unfiled  memocheck.api.unfiledpages  appinfo/routes.php:75 routes",
+        "  GET /index.php/apps/memocheck/api/v1/admin/access  memocheck.api.getaccessdoor  appinfo/routes.php:78 routes",
+        "  PUT /index.php/apps/memocheck/api/v1/admin/access  memocheck.api.saveaccessdoor  appinfo/routes.php:79 routes",
+        "  GET /index.php/apps/memocheck/api/v1/admin/license  memocheck.api.getlicense  appinfo/routes.php:80 routes",
+        "  POST /index.php/apps/memocheck/api/v1/admin/license/seats  memocheck.api.assignseat  appinfo/routes.php:84 routes",
+        "  GET /index.php/apps/memocheck/api/v1/admin/groups  memocheck.api.searchdirectorygroups  appinfo/routes.php:89 routes",
+        "  GET /index.php/apps/memocheck/agent/v1/audit  memocheck.agent_token.audit  appinfo/routes.php:98 routes",
+        "  POST /index.php/apps/memocheck/agent/v1/tools/capture  memocheck.agent_tools.capturenote  appinfo/routes.php:111 routes",
+        "  POST /index.php/apps/memocheck/agent/v1/tools/pages  memocheck.agent_tools.createpage  appinfo/routes.php:112 routes",
+        "  POST /index.php/apps/memocheck/api/mobile/v1/pages  memocheck.mobile_api.createpage  appinfo/routes.php:124 routes",
+        "  GET /index.php/apps/memocheck/api/v1/ai/status  memocheck.ai_api.status  appinfo/routes.php:135 routes",
+        "  PUT /index.php/apps/memocheck/api/v1/admin/ai  memocheck.ai_api.updatesettings  appinfo/routes.php:136 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/mmx/dry-run  memocheck.import_api.dryrunmmx  appinfo/routes.php:139 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/mmx/commit  memocheck.import_api.commitmmx  appinfo/routes.php:140 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/markdown/dry-run  memocheck.import_api.dryrunmarkdown  appinfo/routes.php:141 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/markdown/commit  memocheck.import_api.commitmarkdown  appinfo/routes.php:142 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/notion/dry-run  memocheck.import_api.dryrunnotion  appinfo/routes.php:143 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/notion/commit  memocheck.import_api.commitnotion  appinfo/routes.php:144 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/bundle/dry-run  memocheck.import_api.dryrunbundle  appinfo/routes.php:145 routes",
+        "  POST /index.php/apps/memocheck/api/v1/imports/bundle/commit  memocheck.import_api.commitbundle  appinfo/routes.php:146 routes",
+        "  POST /index.php/apps/memocheck/api/v1/ai/jobs  memocheck.ai_api.submitjob  appinfo/routes.php:149 routes",
+        "  POST /index.php/apps/memocheck/api/mobile/v1/ai/jobs  memocheck.mobile_api.submitaijob  appinfo/routes.php:152 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 36
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/License/Mmc2Codec.php:57 sodium_crypto_sign_verify_detached() (sodium)"
+      ],
+      "lines": [
+        "composer.json does not require 1 PHP extension the code uses without asking first: ext-sodium.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/License/Mmc2Codec.php:57 sodium_crypto_sign_verify_detached() (sodium)"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Agent/AgentSettingsPayload.php:81 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Agent/WebhookUrlGuard.php:84 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/AgentTokenController.php:190 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/AgentTokenController.php:207 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/AiApiController.php:62 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/AiApiController.php:65 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/AiApiController.php:70 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/AiApiController.php:76 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Controller/ApiController.php:1048 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Controller/MobileApiController.php:139 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "lib/Controller/PageController.php:272 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/PageController.php:273 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Controller/PageController.php:321 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "lib/Db/AiJobMapper.php:50 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Repair/UninstallDropTables.php:89 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:121 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/AiService.php:51 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/ImportService.php:80 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Service/ImportService.php:462 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Service/ImportService.php:556 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Service/ImportService.php:600 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Service/ImportService.php:975 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Service/ImportService.php:1336 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "lib/Service/LicenseService.php:45 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/LicenseService.php:115 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/LicenseService.php:125 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/NotebookService.php:171 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "lib/Service/NotebookService.php:1617 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/NotebookService.php:3038 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/ReminderService.php:128 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/ReminderService.php:243 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/ReminderService.php:247 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/SettingsService.php:41 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:89 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:90 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:91 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:92 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:108 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SettingsService.php:116 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/ShareService.php:29 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Service/ShareService.php:30 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Service/ShareService.php:30 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Service/ShareService.php:30 OCP\\Constants::PERMISSION_CREATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_CREATE instead",
+        "lib/Service/ShareService.php:30 OCP\\Constants::PERMISSION_DELETE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_DELETE instead",
+        "lib/Service/ShareService.php:72 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "lib/Service/ShareService.php:83 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "lib/Service/ShareService.php:85 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Service/ShareService.php:88 OCP\\Constants::PERMISSION_ALL: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_ALL instead",
+        "lib/Service/ShareService.php:137 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "lib/Service/ShareService.php:220 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Service/ShareService.php:220 OCP\\Constants::PERMISSION_CREATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_CREATE instead",
+        "lib/Service/ShareService.php:220 OCP\\Constants::PERMISSION_DELETE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_DELETE instead",
+        "lib/Service/ShareService.php:244 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "lib/Service/UpgradeBackupService.php:139 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:321 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:519 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:523 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:766 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:770 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:777 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:839 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25"
+      ],
+      "lines": [
+        "62 uses in 18 files of the public API that is deprecated in Nextcloud 32 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Agent/AgentSettingsPayload.php:81 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Agent/WebhookUrlGuard.php:84 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/AgentTokenController.php:190 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/AgentTokenController.php:207 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/AiApiController.php:62 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/AiApiController.php:65 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/AiApiController.php:70 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/AiApiController.php:76 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Controller/ApiController.php:1048 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Controller/MobileApiController.php:139 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "  lib/Controller/PageController.php:272 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/PageController.php:273 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Controller/PageController.php:321 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "  lib/Db/AiJobMapper.php:50 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Repair/UninstallDropTables.php:89 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:121 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/AiService.php:51 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/ImportService.php:80 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Service/ImportService.php:462 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Service/ImportService.php:556 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Service/ImportService.php:600 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Service/ImportService.php:975 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Service/ImportService.php:1336 OCP\\DB\\QueryBuilder\\IQueryBuilder::PARAM_DATE: deprecated since Nextcloud 31; use PARAM_DATETIME_MUTABLE instead",
+        "  lib/Service/LicenseService.php:45 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/LicenseService.php:115 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/LicenseService.php:125 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/NotebookService.php:171 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "  lib/Service/NotebookService.php:1617 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/NotebookService.php:3038 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/ReminderService.php:128 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/ReminderService.php:243 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/ReminderService.php:247 OCP\\IConfig::setUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/SettingsService.php:41 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:89 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:90 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:91 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:92 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:108 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SettingsService.php:116 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/ShareService.php:29 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Service/ShareService.php:30 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Service/ShareService.php:30 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Service/ShareService.php:30 OCP\\Constants::PERMISSION_CREATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_CREATE instead",
+        "  lib/Service/ShareService.php:30 OCP\\Constants::PERMISSION_DELETE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_DELETE instead",
+        "  lib/Service/ShareService.php:72 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "  lib/Service/ShareService.php:83 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "  lib/Service/ShareService.php:85 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Service/ShareService.php:88 OCP\\Constants::PERMISSION_ALL: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_ALL instead",
+        "  lib/Service/ShareService.php:137 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "  lib/Service/ShareService.php:220 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Service/ShareService.php:220 OCP\\Constants::PERMISSION_CREATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_CREATE instead",
+        "  lib/Service/ShareService.php:220 OCP\\Constants::PERMISSION_DELETE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_DELETE instead",
+        "  lib/Service/ShareService.php:244 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "  lib/Service/UpgradeBackupService.php:139 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:321 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:519 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:523 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:766 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:770 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:777 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:839 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 59
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/common/license-page.php:364 style= attribute",
+        "templates/common/license-page.php:384 style= attribute"
+      ],
+      "lines": [
+        "2 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/common/license-page.php:364 style= attribute",
+        "  templates/common/license-page.php:384 style= attribute"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/OpLogService.php:27",
+        "lib/Service/OpLogService.php:75",
+        "lib/Service/UpgradeBackupService.php:259"
+      ],
+      "lines": [
+        "3 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/OpLogService.php:27",
+        "  lib/Service/OpLogService.php:75",
+        "  lib/Service/UpgradeBackupService.php:259"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/IndexerJob.php OCA\\MemoCheck\\BackgroundJob\\IndexerJob",
+        "lib/BackgroundJob/ReminderJob.php OCA\\MemoCheck\\BackgroundJob\\ReminderJob",
+        "lib/BackgroundJob/RetentionJob.php OCA\\MemoCheck\\BackgroundJob\\RetentionJob",
+        "lib/BackgroundJob/SnapshotJob.php OCA\\MemoCheck\\BackgroundJob\\SnapshotJob"
+      ],
+      "lines": [
+        "4 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/IndexerJob.php OCA\\MemoCheck\\BackgroundJob\\IndexerJob",
+        "  lib/BackgroundJob/ReminderJob.php OCA\\MemoCheck\\BackgroundJob\\ReminderJob",
+        "  lib/BackgroundJob/RetentionJob.php OCA\\MemoCheck\\BackgroundJob\\RetentionJob",
+        "  lib/BackgroundJob/SnapshotJob.php OCA\\MemoCheck\\BackgroundJob\\SnapshotJob"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Agent/AgentSettingsPayload.php:44 time()",
+        "lib/Agent/AgentWebhookDispatcher.php:97 time()",
+        "lib/BackgroundJob/AgentWebhookDeliverJob.php:106 time()",
+        "lib/BackgroundJob/AgentWebhookDeliverJob.php:118 time()",
+        "lib/BackgroundJob/RetentionJob.php:62 new DateTimeImmutable()",
+        "lib/BackgroundJob/RetentionJob.php:71 new DateTimeImmutable()",
+        "lib/Controller/AgentTokenController.php:70 time()",
+        "lib/Controller/AgentTokenController.php:98 time()",
+        "lib/Controller/AgentTokenController.php:102 time()",
+        "lib/Controller/AgentTokenController.php:114 time()",
+        "lib/Controller/AgentTokenController.php:128 time()",
+        "lib/Controller/AgentTokenController.php:131 time()",
+        "lib/Controller/AgentWebhookController.php:113 time()",
+        "lib/Controller/AgentWebhookController.php:138 time()",
+        "lib/Controller/AiApiController.php:65 new DateTime()",
+        "lib/Middleware/AgentAuthMiddleware.php:117 time()",
+        "lib/Middleware/AgentAuthMiddleware.php:407 time()",
+        "lib/Middleware/AgentAuthMiddleware.php:436 time()",
+        "lib/Service/ActivityEventService.php:71 new DateTime()",
+        "lib/Service/ActivityEventService.php:94 new DateTime()",
+        "lib/Service/ActivityEventService.php:117 new DateTime()",
+        "lib/Service/ActivityEventService.php:140 new DateTime()",
+        "lib/Service/AiService.php:110 new DateTime()",
+        "lib/Service/AiService.php:191 new DateTime()",
+        "lib/Service/AiService.php:274 new DateTime()",
+        "lib/Service/ImportService.php:80 new DateTime()",
+        "lib/Service/ImportService.php:462 new DateTime()",
+        "lib/Service/ImportService.php:556 new DateTime()",
+        "lib/Service/ImportService.php:600 new DateTime()",
+        "lib/Service/ImportService.php:975 new DateTime()",
+        "lib/Service/ImportService.php:1336 new DateTime()",
+        "lib/Service/IndexService.php:115 new DateTimeImmutable()",
+        "lib/Service/IndexService.php:161 new DateTimeImmutable()",
+        "lib/Service/IndexService.php:199 new DateTimeImmutable()",
+        "lib/Service/IndexService.php:268 new DateTimeImmutable()",
+        "lib/Service/NotebookService.php:1622 new DateTimeImmutable()",
+        "lib/Service/NotebookService.php:2825 time()",
+        "lib/Service/NotebookService.php:3044 time()",
+        "lib/Service/OpLogService.php:466 time()",
+        "lib/Service/OpLogService.php:485 time()",
+        "lib/Service/ReminderService.php:115 new DateTimeImmutable()",
+        "lib/Service/ReminderService.php:218 new DateTimeImmutable()",
+        "lib/Service/SnapshotService.php:107 time()",
+        "lib/Service/SnapshotService.php:156 time()",
+        "lib/Service/UpgradeBackupService.php:131 new DateTimeImmutable()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 45 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Agent/AgentSettingsPayload.php:44 time()",
+        "  lib/Agent/AgentWebhookDispatcher.php:97 time()",
+        "  lib/BackgroundJob/AgentWebhookDeliverJob.php:106 time()",
+        "  lib/BackgroundJob/AgentWebhookDeliverJob.php:118 time()",
+        "  lib/BackgroundJob/RetentionJob.php:62 new DateTimeImmutable()",
+        "  lib/BackgroundJob/RetentionJob.php:71 new DateTimeImmutable()",
+        "  lib/Controller/AgentTokenController.php:70 time()",
+        "  lib/Controller/AgentTokenController.php:98 time()",
+        "  lib/Controller/AgentTokenController.php:102 time()",
+        "  lib/Controller/AgentTokenController.php:114 time()",
+        "  lib/Controller/AgentTokenController.php:128 time()",
+        "  lib/Controller/AgentTokenController.php:131 time()",
+        "  lib/Controller/AgentWebhookController.php:113 time()",
+        "  lib/Controller/AgentWebhookController.php:138 time()",
+        "  lib/Controller/AiApiController.php:65 new DateTime()",
+        "  lib/Middleware/AgentAuthMiddleware.php:117 time()",
+        "  lib/Middleware/AgentAuthMiddleware.php:407 time()",
+        "  lib/Middleware/AgentAuthMiddleware.php:436 time()",
+        "  lib/Service/ActivityEventService.php:71 new DateTime()",
+        "  lib/Service/ActivityEventService.php:94 new DateTime()",
+        "  lib/Service/ActivityEventService.php:117 new DateTime()",
+        "  lib/Service/ActivityEventService.php:140 new DateTime()",
+        "  lib/Service/AiService.php:110 new DateTime()",
+        "  lib/Service/AiService.php:191 new DateTime()",
+        "  lib/Service/AiService.php:274 new DateTime()",
+        "  lib/Service/ImportService.php:80 new DateTime()",
+        "  lib/Service/ImportService.php:462 new DateTime()",
+        "  lib/Service/ImportService.php:556 new DateTime()",
+        "  lib/Service/ImportService.php:600 new DateTime()",
+        "  lib/Service/ImportService.php:975 new DateTime()",
+        "  lib/Service/ImportService.php:1336 new DateTime()",
+        "  lib/Service/IndexService.php:115 new DateTimeImmutable()",
+        "  lib/Service/IndexService.php:161 new DateTimeImmutable()",
+        "  lib/Service/IndexService.php:199 new DateTimeImmutable()",
+        "  lib/Service/IndexService.php:268 new DateTimeImmutable()",
+        "  lib/Service/NotebookService.php:1622 new DateTimeImmutable()",
+        "  lib/Service/NotebookService.php:2825 time()",
+        "  lib/Service/NotebookService.php:3044 time()",
+        "  lib/Service/OpLogService.php:466 time()",
+        "  lib/Service/OpLogService.php:485 time()",
+        "  lib/Service/ReminderService.php:115 new DateTimeImmutable()",
+        "  lib/Service/ReminderService.php:218 new DateTimeImmutable()",
+        "  lib/Service/SnapshotService.php:107 time()",
+        "  lib/Service/SnapshotService.php:156 time()",
+        "  lib/Service/UpgradeBackupService.php:131 new DateTimeImmutable()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 42
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Agent/AgentSettingsPayload.php:81 getAppValue()",
+        "lib/Agent/WebhookUrlGuard.php:84 getAppValue()",
+        "lib/Controller/AgentTokenController.php:190 setAppValue()",
+        "lib/Controller/AgentTokenController.php:207 getAppValue()",
+        "lib/Controller/AiApiController.php:62 setAppValue()",
+        "lib/Controller/AiApiController.php:65 setAppValue()",
+        "lib/Controller/AiApiController.php:70 setAppValue()",
+        "lib/Controller/AiApiController.php:76 setAppValue()",
+        "lib/Service/AiService.php:51 getAppValue()",
+        "lib/Service/LicenseService.php:45 getAppValue()",
+        "lib/Service/LicenseService.php:115 setAppValue()",
+        "lib/Service/OpLogService.php:65 getValueString()",
+        "lib/Service/OpLogService.php:68 setValueString()",
+        "lib/Service/SettingsService.php:41 getAppValue()",
+        "lib/Service/SettingsService.php:89 setAppValue()",
+        "lib/Service/SettingsService.php:90 setAppValue()",
+        "lib/Service/SettingsService.php:91 setAppValue()",
+        "lib/Service/SettingsService.php:92 setAppValue()",
+        "lib/Service/SettingsService.php:108 getAppValue()",
+        "lib/Service/SettingsService.php:116 getAppValue()",
+        "lib/Service/SnapshotService.php:193 getValueInt()",
+        "lib/Service/UpgradeBackupService.php:139 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:321 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:523 getAppValue()",
+        "lib/Service/UpgradeBackupService.php:777 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:839 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 26 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Agent/AgentSettingsPayload.php:81 getAppValue()",
+        "  lib/Agent/WebhookUrlGuard.php:84 getAppValue()",
+        "  lib/Controller/AgentTokenController.php:190 setAppValue()",
+        "  lib/Controller/AgentTokenController.php:207 getAppValue()",
+        "  lib/Controller/AiApiController.php:62 setAppValue()",
+        "  lib/Controller/AiApiController.php:65 setAppValue()",
+        "  lib/Controller/AiApiController.php:70 setAppValue()",
+        "  lib/Controller/AiApiController.php:76 setAppValue()",
+        "  lib/Service/AiService.php:51 getAppValue()",
+        "  lib/Service/LicenseService.php:45 getAppValue()",
+        "  lib/Service/LicenseService.php:115 setAppValue()",
+        "  lib/Service/OpLogService.php:65 getValueString()",
+        "  lib/Service/OpLogService.php:68 setValueString()",
+        "  lib/Service/SettingsService.php:41 getAppValue()",
+        "  lib/Service/SettingsService.php:89 setAppValue()",
+        "  lib/Service/SettingsService.php:90 setAppValue()",
+        "  lib/Service/SettingsService.php:91 setAppValue()",
+        "  lib/Service/SettingsService.php:92 setAppValue()",
+        "  lib/Service/SettingsService.php:108 getAppValue()",
+        "  lib/Service/SettingsService.php:116 getAppValue()",
+        "  lib/Service/SnapshotService.php:193 getValueInt()",
+        "  lib/Service/UpgradeBackupService.php:139 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:321 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:523 getAppValue()",
+        "  lib/Service/UpgradeBackupService.php:777 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:839 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 23
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/memocheck/agent/v1/manifest  memocheck.agent_manifest.show  appinfo/routes.php:95 routes",
+        "GET /index.php/apps/memocheck/agent/v1/tools/notebooks  memocheck.agent_tools.listnotebooks  appinfo/routes.php:106 routes",
+        "GET /index.php/apps/memocheck/agent/v1/tools/pages  memocheck.agent_tools.listpages  appinfo/routes.php:107 routes",
+        "GET /index.php/apps/memocheck/agent/v1/tools/search  memocheck.agent_tools.searchpages  appinfo/routes.php:108 routes",
+        "GET /index.php/apps/memocheck/api/mobile/v1/capabilities  memocheck.mobile_api.capabilities  appinfo/routes.php:119 routes",
+        "GET /index.php/apps/memocheck/api/mobile/v1/bootstrap  memocheck.mobile_api.bootstrap  appinfo/routes.php:120 routes",
+        "GET /index.php/apps/memocheck/api/mobile/v1/changes  memocheck.mobile_api.changes  appinfo/routes.php:121 routes",
+        "GET /index.php/apps/memocheck/api/mobile/v1/notebooks  memocheck.mobile_api.listnotebooks  appinfo/routes.php:122 routes",
+        "GET /index.php/apps/memocheck/api/mobile/v1/pages  memocheck.mobile_api.listpages  appinfo/routes.php:123 routes"
+      ],
+      "lines": [
+        "Nothing in the app names 9 GET routes outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/memocheck/agent/v1/manifest  memocheck.agent_manifest.show  appinfo/routes.php:95 routes",
+        "  GET /index.php/apps/memocheck/agent/v1/tools/notebooks  memocheck.agent_tools.listnotebooks  appinfo/routes.php:106 routes",
+        "  GET /index.php/apps/memocheck/agent/v1/tools/pages  memocheck.agent_tools.listpages  appinfo/routes.php:107 routes",
+        "  GET /index.php/apps/memocheck/agent/v1/tools/search  memocheck.agent_tools.searchpages  appinfo/routes.php:108 routes",
+        "  GET /index.php/apps/memocheck/api/mobile/v1/capabilities  memocheck.mobile_api.capabilities  appinfo/routes.php:119 routes",
+        "  GET /index.php/apps/memocheck/api/mobile/v1/bootstrap  memocheck.mobile_api.bootstrap  appinfo/routes.php:120 routes",
+        "  GET /index.php/apps/memocheck/api/mobile/v1/changes  memocheck.mobile_api.changes  appinfo/routes.php:121 routes",
+        "  GET /index.php/apps/memocheck/api/mobile/v1/notebooks  memocheck.mobile_api.listnotebooks  appinfo/routes.php:122 routes",
+        "  GET /index.php/apps/memocheck/api/mobile/v1/pages  memocheck.mobile_api.listpages  appinfo/routes.php:123 routes"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 6
+        }
+      ]
+    }
+  ],
+  "endpoints": 130,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/",
+      "target": "OCA\\MemoCheck\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:5 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/audit",
+      "target": "OCA\\MemoCheck\\Controller\\AgentTokenController::audit",
+      "openapi": [],
+      "source": "appinfo/routes.php:98 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/manifest",
+      "target": "OCA\\MemoCheck\\Controller\\AgentManifestController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:95 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/policy",
+      "target": "OCA\\MemoCheck\\Controller\\AgentTokenController::updatePolicy",
+      "openapi": [],
+      "source": "appinfo/routes.php:99 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/tokens",
+      "target": "OCA\\MemoCheck\\Controller\\AgentTokenController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:96 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/tokens",
+      "target": "OCA\\MemoCheck\\Controller\\AgentTokenController::mint",
+      "openapi": [],
+      "source": "appinfo/routes.php:97 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/tokens/{id}/revoke",
+      "target": "OCA\\MemoCheck\\Controller\\AgentTokenController::revoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:100 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/tokens/{id}/rotate",
+      "target": "OCA\\MemoCheck\\Controller\\AgentTokenController::rotate",
+      "openapi": [],
+      "source": "appinfo/routes.php:101 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/capture",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::captureNote",
+      "openapi": [],
+      "source": "appinfo/routes.php:111 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/notebooks",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::listNotebooks",
+      "openapi": [],
+      "source": "appinfo/routes.php:106 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/pages",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::listPages",
+      "openapi": [],
+      "source": "appinfo/routes.php:107 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/pages",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::createPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:112 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/pages/{pageUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::readPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:109 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/pages/{pageUuid}/backlinks",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::listBacklinks",
+      "openapi": [],
+      "source": "appinfo/routes.php:110 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/pages/{pageUuid}/blocks",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::appendBlocks",
+      "openapi": [],
+      "source": "appinfo/routes.php:113 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/pages/{pageUuid}/meta",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::updatePageMeta",
+      "openapi": [],
+      "source": "appinfo/routes.php:114 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/tools/search",
+      "target": "OCA\\MemoCheck\\Controller\\AgentToolsController::searchPages",
+      "openapi": [],
+      "source": "appinfo/routes.php:108 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/agent/v1/webhooks",
+      "target": "OCA\\MemoCheck\\Controller\\AgentWebhookController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:102 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/webhooks",
+      "target": "OCA\\MemoCheck\\Controller\\AgentWebhookController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:103 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/memocheck/agent/v1/webhooks/{id}",
+      "target": "OCA\\MemoCheck\\Controller\\AgentWebhookController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:104 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/agent/v1/webhooks/{id}/test",
+      "target": "OCA\\MemoCheck\\Controller\\AgentWebhookController::test",
+      "openapi": [],
+      "source": "appinfo/routes.php:105 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/ai/jobs",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::submitAiJob",
+      "openapi": [],
+      "source": "appinfo/routes.php:152 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/ai/jobs/{id}",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::aiJobStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:153 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/bootstrap",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::bootstrap",
+      "openapi": [],
+      "source": "appinfo/routes.php:120 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/capabilities",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::capabilities",
+      "openapi": [],
+      "source": "appinfo/routes.php:119 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/changes",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::changes",
+      "openapi": [],
+      "source": "appinfo/routes.php:121 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/notebooks",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::listNotebooks",
+      "openapi": [],
+      "source": "appinfo/routes.php:122 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::listPages",
+      "openapi": [],
+      "source": "appinfo/routes.php:123 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::createPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:124 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages/{pageUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::getPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:126 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages/{pageUuid}/attachments",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::uploadAttachment",
+      "openapi": [],
+      "source": "appinfo/routes.php:130 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages/{pageUuid}/attachments/{attachmentId}/content",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::getAttachment",
+      "openapi": [],
+      "source": "appinfo/routes.php:132 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages/{pageUuid}/attachments/from-file",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::copyAttachmentFromFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:131 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages/{pageUuid}/operations",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::listOperations",
+      "openapi": [],
+      "source": "appinfo/routes.php:128 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages/{pageUuid}/operations",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::applyOperations",
+      "openapi": [],
+      "source": "appinfo/routes.php:127 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/pages/{pageUuid}/versions",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::versions",
+      "openapi": [],
+      "source": "appinfo/routes.php:129 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/mobile/v1/sections/{sectionUuid}/pages",
+      "target": "OCA\\MemoCheck\\Controller\\MobileApiController::createPageInSection",
+      "openapi": [],
+      "source": "appinfo/routes.php:125 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/admin/access",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::getAccessDoor",
+      "openapi": [],
+      "source": "appinfo/routes.php:78 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/memocheck/api/v1/admin/access",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::saveAccessDoor",
+      "openapi": [],
+      "source": "appinfo/routes.php:79 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/memocheck/api/v1/admin/ai",
+      "target": "OCA\\MemoCheck\\Controller\\AiApiController::updateSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:136 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/admin/groups",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::searchDirectoryGroups",
+      "openapi": [],
+      "source": "appinfo/routes.php:89 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/memocheck/api/v1/admin/license",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::removeLicense",
+      "openapi": [],
+      "source": "appinfo/routes.php:82 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/admin/license",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::getLicense",
+      "openapi": [],
+      "source": "appinfo/routes.php:80 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/admin/license",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::applyLicense",
+      "openapi": [],
+      "source": "appinfo/routes.php:81 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/admin/license/seats",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listSeats",
+      "openapi": [],
+      "source": "appinfo/routes.php:83 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/admin/license/seats",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::assignSeat",
+      "openapi": [],
+      "source": "appinfo/routes.php:84 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/memocheck/api/v1/admin/license/seats/{uid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::removeSeat",
+      "openapi": [],
+      "source": "appinfo/routes.php:87 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/admin/license/seats/batch",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::assignSeatsBatch",
+      "openapi": [],
+      "source": "appinfo/routes.php:85 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/admin/license/seats/remove",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::removeSeatPost",
+      "openapi": [],
+      "source": "appinfo/routes.php:86 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/admin/users",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::searchDirectoryUsers",
+      "openapi": [],
+      "source": "appinfo/routes.php:88 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/ai/jobs",
+      "target": "OCA\\MemoCheck\\Controller\\AiApiController::submitJob",
+      "openapi": [],
+      "source": "appinfo/routes.php:149 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/ai/jobs/{id}",
+      "target": "OCA\\MemoCheck\\Controller\\AiApiController::jobStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:150 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/ai/status",
+      "target": "OCA\\MemoCheck\\Controller\\AiApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:135 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/bootstrap",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::bootstrap",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/calendars",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listCalendars",
+      "openapi": [],
+      "source": "appinfo/routes.php:59 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/daily",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::dailyNote",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/exports/account",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::exportAccount",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/graph",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::graph",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/imports/{batchUuid}/report",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::batchReport",
+      "openapi": [],
+      "source": "appinfo/routes.php:147 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/{batchUuid}/undo",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::undoBatch",
+      "openapi": [],
+      "source": "appinfo/routes.php:148 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/bundle/commit",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::commitBundle",
+      "openapi": [],
+      "source": "appinfo/routes.php:146 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/bundle/dry-run",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::dryRunBundle",
+      "openapi": [],
+      "source": "appinfo/routes.php:145 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/markdown",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::importMarkdown",
+      "openapi": [],
+      "source": "appinfo/routes.php:73 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/markdown/commit",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::commitMarkdown",
+      "openapi": [],
+      "source": "appinfo/routes.php:142 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/markdown/dry-run",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::dryRunMarkdown",
+      "openapi": [],
+      "source": "appinfo/routes.php:141 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/mmx",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::importMmx",
+      "openapi": [],
+      "source": "appinfo/routes.php:74 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/mmx/commit",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::commitMmx",
+      "openapi": [],
+      "source": "appinfo/routes.php:140 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/mmx/dry-run",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::dryRunMmx",
+      "openapi": [],
+      "source": "appinfo/routes.php:139 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/notion/commit",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::commitNotion",
+      "openapi": [],
+      "source": "appinfo/routes.php:144 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/imports/notion/dry-run",
+      "target": "OCA\\MemoCheck\\Controller\\ImportApiController::dryRunNotion",
+      "openapi": [],
+      "source": "appinfo/routes.php:143 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/links/{pageUuid}/resolve",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::resolveLink",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listNotebooks",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::createNotebook",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::deleteNotebook",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::renameNotebook",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}/export",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::exportNotebookMmx",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}/export-html",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::exportNotebookHtml",
+      "openapi": [],
+      "source": "appinfo/routes.php:53 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}/sections",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listSections",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}/sections",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::createSection",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}/shares",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listShares",
+      "openapi": [],
+      "source": "appinfo/routes.php:69 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}/shares",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::createShare",
+      "openapi": [],
+      "source": "appinfo/routes.php:70 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}/shares/{shareId}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::deleteShare",
+      "openapi": [],
+      "source": "appinfo/routes.php:71 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/notebooks/{notebookUuid}/startpage",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::setStartPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listPages",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::createPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::deletePage",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::getPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::renamePage",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::savePage",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/attachments",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::uploadAttachment",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/attachments/{attachmentId}/content",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::getAttachment",
+      "openapi": [],
+      "source": "appinfo/routes.php:66 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/attachments/from-file",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::copyAttachmentFromFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:65 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/backlinks",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::backlinks",
+      "openapi": [],
+      "source": "appinfo/routes.php:45 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/calendar",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::sendPageToCalendar",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/conflicts",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listConflicts",
+      "openapi": [],
+      "source": "appinfo/routes.php:77 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/export.md",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::exportMarkdown",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/export.mmx",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::exportMmx",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/file-links",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::linkFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:67 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/file-links/{objectUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::getFileLink",
+      "openapi": [],
+      "source": "appinfo/routes.php:68 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/mentions",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::mentions",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/move",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::movePage",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/operations",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listOperations",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/operations",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::applyOperations",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/refcards",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::createRefCard",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/refcards/{objectUuid}/state",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::refCardState",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/restore",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::restore",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/state",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::state",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/task",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::sendPageToTasks",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/template",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::saveAsTemplate",
+      "openapi": [],
+      "source": "appinfo/routes.php:63 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/{pageUuid}/versions",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::versions",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/pages/picker",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::pagePicker",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/preferences",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::getPreferences",
+      "openapi": [],
+      "source": "appinfo/routes.php:60 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/memocheck/api/v1/preferences",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::savePreferences",
+      "openapi": [],
+      "source": "appinfo/routes.php:61 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/reindex",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::reindex",
+      "openapi": [],
+      "source": "appinfo/routes.php:72 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/search",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::search",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/memocheck/api/v1/sections/{sectionUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::deleteSection",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/index.php/apps/memocheck/api/v1/sections/{sectionUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::renameSection",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/sections/{sectionUuid}/move",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::moveSection",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/sections/{sectionUuid}/pages",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::createPageInSection",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/templates",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::listTemplates",
+      "openapi": [],
+      "source": "appinfo/routes.php:62 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/unfiled",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::unfiledPages",
+      "openapi": [],
+      "source": "appinfo/routes.php:75 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/memocheck/api/v1/unfiled/{pageUuid}/adopt",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::adoptUnfiledPage",
+      "openapi": [],
+      "source": "appinfo/routes.php:76 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/api/v1/upcoming",
+      "target": "OCA\\MemoCheck\\Controller\\ApiController::upcoming",
+      "openapi": [],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/file/{fileId}",
+      "target": "OCA\\MemoCheck\\Controller\\PageController::openFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/inbox",
+      "target": "OCA\\MemoCheck\\Controller\\PageController::inbox",
+      "openapi": [],
+      "source": "appinfo/routes.php:6 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/map",
+      "target": "OCA\\MemoCheck\\Controller\\PageController::map",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/notebook/{notebookUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\PageController::notebook",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/page/{pageUuid}",
+      "target": "OCA\\MemoCheck\\Controller\\PageController::pageView",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/settings/{section}",
+      "target": "OCA\\MemoCheck\\Controller\\PageController::settings",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/memocheck/upcoming",
+      "target": "OCA\\MemoCheck\\Controller\\PageController::upcoming",
+      "openapi": [],
+      "source": "appinfo/routes.php:7 routes",
+      "kind": "route"
+    }
+  ]
+}

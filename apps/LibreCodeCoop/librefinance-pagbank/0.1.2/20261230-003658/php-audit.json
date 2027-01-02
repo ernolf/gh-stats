@@ -1,0 +1,99 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\LibreFinancePagBank\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/librefinance_pagbank/webhook/{token}/pix  librefinance_pagbank.webhook.receivepix  lib/Controller/WebhookController.php:68"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 route outside OCS. Looked for: a route name or a path in the PHP source and the templates and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/librefinance_pagbank/webhook/{token}/pix  librefinance_pagbank.webhook.receivepix  lib/Controller/WebhookController.php:68"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Provider/PagBankBalance.php:73 time()",
+        "lib/Provider/PagBankCharges.php:166 time()",
+        "lib/Provider/PagBankStatements.php:104 time()",
+        "lib/Provider/TransfersMapper.php:43 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 4 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Provider/PagBankBalance.php:73 time()",
+        "  lib/Provider/PagBankCharges.php:166 time()",
+        "  lib/Provider/PagBankStatements.php:104 time()",
+        "  lib/Provider/TransfersMapper.php:43 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Controller/WebhookController.php:76 getValueInt()",
+        "lib/Controller/WebhookController.php:79 setValueInt()",
+        "lib/Webhook/WebhookUrls.php:60 getValueString()",
+        "lib/Webhook/WebhookUrls.php:64 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 4 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Controller/WebhookController.php:76 getValueInt()",
+        "  lib/Controller/WebhookController.php:79 setValueInt()",
+        "  lib/Webhook/WebhookUrls.php:60 getValueString()",
+        "  lib/Webhook/WebhookUrls.php:64 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "endpoints": 2,
+  "endpointList": [
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_pagbank/webhook/{token}",
+      "target": "OCA\\LibreFinancePagBank\\Controller\\WebhookController::receive",
+      "openapi": [],
+      "source": "lib/Controller/WebhookController.php:53",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/librefinance_pagbank/webhook/{token}/pix",
+      "target": "OCA\\LibreFinancePagBank\\Controller\\WebhookController::receivePix",
+      "openapi": [],
+      "source": "lib/Controller/WebhookController.php:68",
+      "kind": "route"
+    }
+  ]
+}

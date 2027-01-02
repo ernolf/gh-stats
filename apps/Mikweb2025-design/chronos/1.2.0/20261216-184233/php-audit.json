@@ -1,0 +1,987 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Chronos\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/Crypto/KeyEnvelope.php:27 sodium_crypto_secretbox() (sodium)",
+        "lib/Crypto/KeyEnvelope.php:38 sodium_crypto_secretbox_open() (sodium)",
+        "lib/Crypto/SecretStream.php:39 sodium_crypto_secretstream_xchacha20poly1305_init_push() (sodium)",
+        "lib/Crypto/SecretStream.php:49 sodium_crypto_secretstream_xchacha20poly1305_push() (sodium)",
+        "lib/Crypto/SecretStream.php:62 sodium_crypto_secretstream_xchacha20poly1305_push() (sodium)",
+        "lib/Crypto/SecretStream.php:96 sodium_crypto_secretstream_xchacha20poly1305_init_pull() (sodium)",
+        "lib/Crypto/SecretStream.php:105 sodium_crypto_secretstream_xchacha20poly1305_pull() (sodium)"
+      ],
+      "lines": [
+        "The code uses a PHP extension that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether it is loaded, and appinfo/info.xml does not list it as <lib>: sodium.",
+        "  The server checks <lib> before it enables the app. Without <lib>sodium</lib> in <dependencies> the app is enabled anyway, and the first call into the extension fails at runtime.",
+        "  Where the app runs without it, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/Crypto/KeyEnvelope.php:27 sodium_crypto_secretbox() (sodium)",
+        "  lib/Crypto/KeyEnvelope.php:38 sodium_crypto_secretbox_open() (sodium)",
+        "  lib/Crypto/SecretStream.php:39 sodium_crypto_secretstream_xchacha20poly1305_init_push() (sodium)",
+        "  lib/Crypto/SecretStream.php:49 sodium_crypto_secretstream_xchacha20poly1305_push() (sodium)",
+        "  lib/Crypto/SecretStream.php:62 sodium_crypto_secretstream_xchacha20poly1305_push() (sodium)",
+        "  lib/Crypto/SecretStream.php:96 sodium_crypto_secretstream_xchacha20poly1305_init_pull() (sodium)",
+        "  lib/Crypto/SecretStream.php:105 sodium_crypto_secretstream_xchacha20poly1305_pull() (sodium)"
+      ],
+      "folds": [
+        {
+          "at": 6,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:57 injectFn()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 1 place. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:57 injectFn()"
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "psalm/phar, phpunit/phpunit are in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/Crypto/KeyEnvelope.php:27 sodium_crypto_secretbox() (sodium)",
+        "lib/Crypto/KeyEnvelope.php:38 sodium_crypto_secretbox_open() (sodium)",
+        "lib/Crypto/SecretStream.php:39 sodium_crypto_secretstream_xchacha20poly1305_init_push() (sodium)",
+        "lib/Crypto/SecretStream.php:49 sodium_crypto_secretstream_xchacha20poly1305_push() (sodium)",
+        "lib/Crypto/SecretStream.php:62 sodium_crypto_secretstream_xchacha20poly1305_push() (sodium)",
+        "lib/Crypto/SecretStream.php:96 sodium_crypto_secretstream_xchacha20poly1305_init_pull() (sodium)",
+        "lib/Crypto/SecretStream.php:105 sodium_crypto_secretstream_xchacha20poly1305_pull() (sodium)"
+      ],
+      "lines": [
+        "composer.json does not require 1 PHP extension the code uses without asking first: ext-sodium.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/Crypto/KeyEnvelope.php:27 sodium_crypto_secretbox() (sodium)",
+        "  lib/Crypto/KeyEnvelope.php:38 sodium_crypto_secretbox_open() (sodium)",
+        "  lib/Crypto/SecretStream.php:39 sodium_crypto_secretstream_xchacha20poly1305_init_push() (sodium)",
+        "  lib/Crypto/SecretStream.php:49 sodium_crypto_secretstream_xchacha20poly1305_push() (sodium)",
+        "  lib/Crypto/SecretStream.php:62 sodium_crypto_secretstream_xchacha20poly1305_push() (sodium)",
+        "  lib/Crypto/SecretStream.php:96 sodium_crypto_secretstream_xchacha20poly1305_init_pull() (sodium)",
+        "  lib/Crypto/SecretStream.php:105 sodium_crypto_secretstream_xchacha20poly1305_pull() (sodium)"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/PageController.php:32 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PageController.php:67 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PageController.php:68 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PageController.php:69 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PublicCapsuleController.php:47 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PublicCapsuleController.php:65 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PublicCapsuleController.php:66 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PublicContributeController.php:63 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PublicContributeController.php:83 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Service/CapabilityService.php:147 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/CapabilityService.php:148 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/MediaIndexService.php:233 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/MediaIndexService.php:329 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Settings/Admin.php:35 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "lib/Settings/Personal.php:36 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead"
+      ],
+      "lines": [
+        "15 uses in 7 files of the public API that is deprecated in Nextcloud 33 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/PageController.php:32 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PageController.php:67 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PageController.php:68 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PageController.php:69 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PublicCapsuleController.php:47 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PublicCapsuleController.php:65 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PublicCapsuleController.php:66 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PublicContributeController.php:63 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PublicContributeController.php:83 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Service/CapabilityService.php:147 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/CapabilityService.php:148 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/MediaIndexService.php:233 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/MediaIndexService.php:329 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Settings/Admin.php:35 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead",
+        "  lib/Settings/Personal.php:36 OCP\\Util::callRegister(): deprecated since Nextcloud 32; directly use CsrfTokenManager instead"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/UnlockJob.php OCA\\Chronos\\BackgroundJob\\UnlockJob"
+      ],
+      "lines": [
+        "1 timed job does not say whether it is time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/UnlockJob.php OCA\\Chronos\\BackgroundJob\\UnlockJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/UnlockJob.php:109 new DateTime()",
+        "lib/Controller/CapsuleController.php:78 time()",
+        "lib/Controller/CapsuleController.php:110 time()",
+        "lib/Controller/CapsuleController.php:170 time()",
+        "lib/Controller/CapsuleController.php:180 time()",
+        "lib/Controller/CapsuleController.php:263 time()",
+        "lib/Controller/MediaController.php:68 new DateTimeImmutable()",
+        "lib/Controller/PublicCapsuleController.php:106 time()",
+        "lib/Service/CapabilityService.php:158 time()",
+        "lib/Service/CapabilityService.php:167 time()",
+        "lib/Service/MediaIndexService.php:84 time()",
+        "lib/Service/MediaIndexService.php:97 time()",
+        "lib/Service/MediaIndexService.php:99 time()",
+        "lib/Service/MediaIndexService.php:172 time()",
+        "lib/Service/MediaIndexService.php:216 time()",
+        "lib/Service/MediaIndexService.php:229 time()",
+        "lib/Service/MediaIndexService.php:453 time()",
+        "lib/Service/RenderService.php:67 time()",
+        "lib/Service/RenderService.php:92 time()",
+        "lib/Service/RenderService.php:121 time()",
+        "lib/Service/RenderService.php:132 time()",
+        "lib/Service/RenderService.php:142 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 22 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/BackgroundJob/UnlockJob.php:109 new DateTime()",
+        "  lib/Controller/CapsuleController.php:78 time()",
+        "  lib/Controller/CapsuleController.php:110 time()",
+        "  lib/Controller/CapsuleController.php:170 time()",
+        "  lib/Controller/CapsuleController.php:180 time()",
+        "  lib/Controller/CapsuleController.php:263 time()",
+        "  lib/Controller/MediaController.php:68 new DateTimeImmutable()",
+        "  lib/Controller/PublicCapsuleController.php:106 time()",
+        "  lib/Service/CapabilityService.php:158 time()",
+        "  lib/Service/CapabilityService.php:167 time()",
+        "  lib/Service/MediaIndexService.php:84 time()",
+        "  lib/Service/MediaIndexService.php:97 time()",
+        "  lib/Service/MediaIndexService.php:99 time()",
+        "  lib/Service/MediaIndexService.php:172 time()",
+        "  lib/Service/MediaIndexService.php:216 time()",
+        "  lib/Service/MediaIndexService.php:229 time()",
+        "  lib/Service/MediaIndexService.php:453 time()",
+        "  lib/Service/RenderService.php:67 time()",
+        "  lib/Service/RenderService.php:92 time()",
+        "  lib/Service/RenderService.php:121 time()",
+        "  lib/Service/RenderService.php:132 time()",
+        "  lib/Service/RenderService.php:142 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 19
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/CapabilityService.php:156 getValueString()",
+        "lib/Service/CapabilityService.php:157 getValueInt()",
+        "lib/Service/CapabilityService.php:166 setValueString()",
+        "lib/Service/CapabilityService.php:167 setValueInt()",
+        "lib/Service/MediaIndexService.php:56 getValueString()",
+        "lib/Service/MediaIndexService.php:82 getValueString()",
+        "lib/Service/MediaIndexService.php:97 setValueInt()",
+        "lib/Service/MediaIndexService.php:172 setValueInt()",
+        "lib/Service/MediaIndexService.php:452 getValueInt()",
+        "lib/Service/MediaIndexService.php:465 setValueString()",
+        "lib/Service/RenderService.php:263 getValueString()",
+        "lib/Service/SettingsService.php:39 getValueString()",
+        "lib/Service/SettingsService.php:43 setValueString()",
+        "lib/Service/SettingsService.php:47 getValueString()",
+        "lib/Service/SettingsService.php:51 setValueString()",
+        "lib/Service/SettingsService.php:55 getValueString()",
+        "lib/Service/SettingsService.php:59 setValueString()",
+        "lib/Service/SettingsService.php:63 getValueString()",
+        "lib/Service/SettingsService.php:68 setValueString()",
+        "lib/Service/SettingsService.php:72 getValueBool()",
+        "lib/Service/SettingsService.php:76 setValueBool()",
+        "lib/Service/SettingsService.php:80 getValueBool()",
+        "lib/Service/SettingsService.php:84 setValueBool()",
+        "lib/Service/SettingsService.php:88 getValueInt()",
+        "lib/Service/SettingsService.php:94 setValueInt()",
+        "lib/Service/SettingsService.php:104 getValueString()",
+        "lib/Service/SettingsService.php:115 setValueString()",
+        "lib/Service/SettingsService.php:161 getValueString()",
+        "lib/Service/SettingsService.php:170 setValueString()",
+        "lib/Service/SettingsService.php:175 getValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 30 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/CapabilityService.php:156 getValueString()",
+        "  lib/Service/CapabilityService.php:157 getValueInt()",
+        "  lib/Service/CapabilityService.php:166 setValueString()",
+        "  lib/Service/CapabilityService.php:167 setValueInt()",
+        "  lib/Service/MediaIndexService.php:56 getValueString()",
+        "  lib/Service/MediaIndexService.php:82 getValueString()",
+        "  lib/Service/MediaIndexService.php:97 setValueInt()",
+        "  lib/Service/MediaIndexService.php:172 setValueInt()",
+        "  lib/Service/MediaIndexService.php:452 getValueInt()",
+        "  lib/Service/MediaIndexService.php:465 setValueString()",
+        "  lib/Service/RenderService.php:263 getValueString()",
+        "  lib/Service/SettingsService.php:39 getValueString()",
+        "  lib/Service/SettingsService.php:43 setValueString()",
+        "  lib/Service/SettingsService.php:47 getValueString()",
+        "  lib/Service/SettingsService.php:51 setValueString()",
+        "  lib/Service/SettingsService.php:55 getValueString()",
+        "  lib/Service/SettingsService.php:59 setValueString()",
+        "  lib/Service/SettingsService.php:63 getValueString()",
+        "  lib/Service/SettingsService.php:68 setValueString()",
+        "  lib/Service/SettingsService.php:72 getValueBool()",
+        "  lib/Service/SettingsService.php:76 setValueBool()",
+        "  lib/Service/SettingsService.php:80 getValueBool()",
+        "  lib/Service/SettingsService.php:84 setValueBool()",
+        "  lib/Service/SettingsService.php:88 getValueInt()",
+        "  lib/Service/SettingsService.php:94 setValueInt()",
+        "  lib/Service/SettingsService.php:104 getValueString()",
+        "  lib/Service/SettingsService.php:115 setValueString()",
+        "  lib/Service/SettingsService.php:161 getValueString()",
+        "  lib/Service/SettingsService.php:170 setValueString()",
+        "  lib/Service/SettingsService.php:175 getValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 27
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/chronos/films  chronos.page.films  appinfo/routes.php:13 routes",
+        "GET /index.php/apps/chronos/timelapse  chronos.page.timelapse  appinfo/routes.php:14 routes"
+      ],
+      "lines": [
+        "Nothing in the app names 2 GET routes outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/chronos/films  chronos.page.films  appinfo/routes.php:13 routes",
+        "  GET /index.php/apps/chronos/timelapse  chronos.page.timelapse  appinfo/routes.php:14 routes"
+      ]
+    },
+    {
+      "id": "ocs-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /ocs/v2.php/apps/chronos/api/v1/capabilities  ocs.chronos.capabilities.index  appinfo/routes.php:30 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/settings  ocs.chronos.capabilities.settings  appinfo/routes.php:31 ocs",
+        "POST /ocs/v2.php/apps/chronos/api/v1/settings  ocs.chronos.capabilities.savesettings  appinfo/routes.php:32 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/index/status  ocs.chronos.index.status  appinfo/routes.php:35 ocs",
+        "POST /ocs/v2.php/apps/chronos/api/v1/index/rebuild  ocs.chronos.index.rebuild  appinfo/routes.php:36 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/index/folders  ocs.chronos.index.folders  appinfo/routes.php:37 ocs",
+        "PUT /ocs/v2.php/apps/chronos/api/v1/index/folders  ocs.chronos.index.savefolders  appinfo/routes.php:38 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/people  ocs.chronos.index.people  appinfo/routes.php:39 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/albums  ocs.chronos.index.albums  appinfo/routes.php:40 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/music  ocs.chronos.index.tracks  appinfo/routes.php:41 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/contacts  ocs.chronos.index.contacts  appinfo/routes.php:42 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/media/highlights  ocs.chronos.media.highlights  appinfo/routes.php:46 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/media/candidates  ocs.chronos.media.candidates  appinfo/routes.php:47 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/files/search  ocs.chronos.media.searchfiles  appinfo/routes.php:48 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/projects  ocs.chronos.project.index  appinfo/routes.php:53 ocs",
+        "POST /ocs/v2.php/apps/chronos/api/v1/projects  ocs.chronos.project.create  appinfo/routes.php:54 ocs",
+        "GET /ocs/v2.php/apps/chronos/api/v1/capsules  ocs.chronos.capsule.index  appinfo/routes.php:64 ocs",
+        "POST /ocs/v2.php/apps/chronos/api/v1/capsules  ocs.chronos.capsule.create  appinfo/routes.php:65 ocs"
+      ],
+      "lines": [
+        "Nothing in the app calls 18 OCS routes. OCS is there for clients outside the app, so this is no defect in itself.",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/capabilities  ocs.chronos.capabilities.index  appinfo/routes.php:30 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/settings  ocs.chronos.capabilities.settings  appinfo/routes.php:31 ocs",
+        "  POST /ocs/v2.php/apps/chronos/api/v1/settings  ocs.chronos.capabilities.savesettings  appinfo/routes.php:32 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/index/status  ocs.chronos.index.status  appinfo/routes.php:35 ocs",
+        "  POST /ocs/v2.php/apps/chronos/api/v1/index/rebuild  ocs.chronos.index.rebuild  appinfo/routes.php:36 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/index/folders  ocs.chronos.index.folders  appinfo/routes.php:37 ocs",
+        "  PUT /ocs/v2.php/apps/chronos/api/v1/index/folders  ocs.chronos.index.savefolders  appinfo/routes.php:38 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/people  ocs.chronos.index.people  appinfo/routes.php:39 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/albums  ocs.chronos.index.albums  appinfo/routes.php:40 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/music  ocs.chronos.index.tracks  appinfo/routes.php:41 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/contacts  ocs.chronos.index.contacts  appinfo/routes.php:42 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/media/highlights  ocs.chronos.media.highlights  appinfo/routes.php:46 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/media/candidates  ocs.chronos.media.candidates  appinfo/routes.php:47 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/files/search  ocs.chronos.media.searchfiles  appinfo/routes.php:48 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/projects  ocs.chronos.project.index  appinfo/routes.php:53 ocs",
+        "  POST /ocs/v2.php/apps/chronos/api/v1/projects  ocs.chronos.project.create  appinfo/routes.php:54 ocs",
+        "  GET /ocs/v2.php/apps/chronos/api/v1/capsules  ocs.chronos.capsule.index  appinfo/routes.php:64 ocs",
+        "  POST /ocs/v2.php/apps/chronos/api/v1/capsules  ocs.chronos.capsule.create  appinfo/routes.php:65 ocs"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 15
+        }
+      ]
+    },
+    {
+      "id": "openapi-missing",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "The app has 50 OCS routes and no openapi.json. Clients of OCS are generated from such a specification, and nothing else tells them what these routes take and return."
+      ]
+    }
+  ],
+  "endpoints": 66,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/",
+      "target": "OCA\\Chronos\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/chronos/admin",
+      "target": "OCA\\Chronos\\Controller\\SettingsController::saveAdmin",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/api/stream/{fileId}",
+      "target": "OCA\\Chronos\\Controller\\StreamController::file",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/api/stream/{fileId}/frame",
+      "target": "OCA\\Chronos\\Controller\\StreamController::frame",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/api/stream/music/{file}",
+      "target": "OCA\\Chronos\\Controller\\StreamController::music",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/capsules",
+      "target": "OCA\\Chronos\\Controller\\PageController::capsules",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/contribute/{token}",
+      "target": "OCA\\Chronos\\Controller\\PublicContributeController::page",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/chronos/contribute/{token}",
+      "target": "OCA\\Chronos\\Controller\\PublicContributeController::submit",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/contributions/{id}/{contribId}/{index}",
+      "target": "OCA\\Chronos\\Controller\\ContributionController::photo",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/download/{id}/{itemId}",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::downloadFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/films",
+      "target": "OCA\\Chronos\\Controller\\PageController::films",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/chronos/personal",
+      "target": "OCA\\Chronos\\Controller\\SettingsController::savePersonal",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/s/{token}",
+      "target": "OCA\\Chronos\\Controller\\PublicCapsuleController::page",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/s/{token}/items/{itemId}",
+      "target": "OCA\\Chronos\\Controller\\PublicCapsuleController::downloadFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/chronos/timelapse",
+      "target": "OCA\\Chronos\\Controller\\PageController::timelapse",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/albums",
+      "target": "OCA\\Chronos\\Controller\\IndexController::albums",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:40 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capabilities",
+      "target": "OCA\\Chronos\\Controller\\CapabilitiesController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:30 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:64 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:65 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:68 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:66 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:67 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/adopt",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::adopt",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:77 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/break",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::breakSeal",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:74 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/contribute",
+      "target": "OCA\\Chronos\\Controller\\ContributionController::disable",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:84 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/contribute",
+      "target": "OCA\\Chronos\\Controller\\ContributionController::status",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:82 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/contribute",
+      "target": "OCA\\Chronos\\Controller\\ContributionController::enable",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:83 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/contributions/{contribId}/approve",
+      "target": "OCA\\Chronos\\Controller\\ContributionController::approve",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:85 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/contributions/{contribId}/reject",
+      "target": "OCA\\Chronos\\Controller\\ContributionController::reject",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:86 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/items",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::addItem",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:69 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/items/{itemId}",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::deleteItem",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:72 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/items/{itemId}/download",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::downloadItem",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:76 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/letter",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::addLetter",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:71 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/link",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::createLink",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:78 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/link/{recipientId}",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::revokeLink",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:79 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/open",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::open",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:75 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/seal",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::seal",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:73 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/capsules/{id}/upload",
+      "target": "OCA\\Chronos\\Controller\\CapsuleController::upload",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:70 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/contacts",
+      "target": "OCA\\Chronos\\Controller\\IndexController::contacts",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:42 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/files/{fileId}",
+      "target": "OCA\\Chronos\\Controller\\MediaController::file",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:49 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/files/search",
+      "target": "OCA\\Chronos\\Controller\\MediaController::searchFiles",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:48 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/index/folders",
+      "target": "OCA\\Chronos\\Controller\\IndexController::folders",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:37 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/index/folders",
+      "target": "OCA\\Chronos\\Controller\\IndexController::saveFolders",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:38 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/index/rebuild",
+      "target": "OCA\\Chronos\\Controller\\IndexController::rebuild",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:36 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/index/status",
+      "target": "OCA\\Chronos\\Controller\\IndexController::status",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:35 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/media/{fileId}/frame",
+      "target": "OCA\\Chronos\\Controller\\MediaController::frame",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:45 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/media/candidates",
+      "target": "OCA\\Chronos\\Controller\\MediaController::candidates",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:47 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/media/highlights",
+      "target": "OCA\\Chronos\\Controller\\MediaController::highlights",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:46 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/music",
+      "target": "OCA\\Chronos\\Controller\\IndexController::tracks",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:41 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/music/{file}",
+      "target": "OCA\\Chronos\\Controller\\MediaController::music",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:50 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/people",
+      "target": "OCA\\Chronos\\Controller\\IndexController::people",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:39 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:53 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:54 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects/{id}",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:57 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects/{id}",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:55 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PATCH",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects/{id}",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:56 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects/{id}/cancel",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::cancel",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:60 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects/{id}/progress",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::progress",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:59 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects/{id}/render",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::render",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:58 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/projects/{id}/rescue",
+      "target": "OCA\\Chronos\\Controller\\ProjectController::rescue",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:61 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/public/{token}",
+      "target": "OCA\\Chronos\\Controller\\PublicCapsuleController::info",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:89 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/public/{token}/items/{itemId}",
+      "target": "OCA\\Chronos\\Controller\\PublicCapsuleController::download",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:91 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/public/{token}/unlock",
+      "target": "OCA\\Chronos\\Controller\\PublicCapsuleController::unlock",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:90 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/settings",
+      "target": "OCA\\Chronos\\Controller\\CapabilitiesController::settings",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:31 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/chronos/api/v1/settings",
+      "target": "OCA\\Chronos\\Controller\\CapabilitiesController::saveSettings",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:32 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\Chronos\\Capabilities",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:41",
+      "kind": "capability"
+    }
+  ]
+}

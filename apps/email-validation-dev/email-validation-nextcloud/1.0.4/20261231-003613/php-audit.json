@@ -1,0 +1,299 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\EmailValidationOrg\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:36 injectFn()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 1 place. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:36 injectFn()"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/PageController.php:45 OCP\\Util::linkToRemote(): deprecated since Nextcloud 34; Use IURlGenerator::linkToRemote",
+        "lib/Service/ContactBooks.php:41 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Service/Settings.php:68 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/Settings.php:94 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "lines": [
+        "4 uses in 3 files of the public API that is deprecated in Nextcloud 33 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/PageController.php:45 OCP\\Util::linkToRemote(): deprecated since Nextcloud 34; Use IURlGenerator::linkToRemote",
+        "  lib/Service/ContactBooks.php:41 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Service/Settings.php:68 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/Settings.php:94 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Db/Store.php:48"
+      ],
+      "lines": [
+        "1 transaction is opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Db/Store.php:48"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Api/Client.php:228 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 1 place. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Api/Client.php:228 time()"
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/Settings.php:26 getValueString()",
+        "lib/Service/Settings.php:31 getValueString()",
+        "lib/Service/Settings.php:48 getValueString()",
+        "lib/Service/Settings.php:53 getValueString()",
+        "lib/Service/Settings.php:58 getValueInt()",
+        "lib/Service/Settings.php:63 getValueString()",
+        "lib/Service/Settings.php:71 setValueString()",
+        "lib/Service/Settings.php:75 setValueString()",
+        "lib/Service/Settings.php:76 setValueString()",
+        "lib/Service/Settings.php:77 setValueString()",
+        "lib/Service/Settings.php:78 setValueInt()",
+        "lib/Service/Settings.php:79 setValueString()",
+        "lib/Service/Settings.php:85 hasKey()",
+        "lib/Service/Settings.php:89 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 14 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/Settings.php:26 getValueString()",
+        "  lib/Service/Settings.php:31 getValueString()",
+        "  lib/Service/Settings.php:48 getValueString()",
+        "  lib/Service/Settings.php:53 getValueString()",
+        "  lib/Service/Settings.php:58 getValueInt()",
+        "  lib/Service/Settings.php:63 getValueString()",
+        "  lib/Service/Settings.php:71 setValueString()",
+        "  lib/Service/Settings.php:75 setValueString()",
+        "  lib/Service/Settings.php:76 setValueString()",
+        "  lib/Service/Settings.php:77 setValueString()",
+        "  lib/Service/Settings.php:78 setValueInt()",
+        "  lib/Service/Settings.php:79 setValueString()",
+        "  lib/Service/Settings.php:85 hasKey()",
+        "  lib/Service/Settings.php:89 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 11
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version1000Date20261224000000.php:69 createTable() on a table whose name is no constant",
+        "lib/Migration/Version1000Date20261224000000.php:71 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version1000Date20261224000000.php:73 setPrimaryKey() on a table whose name is no constant",
+        "lib/Migration/Version1000Date20261224000000.php:75 addIndex() on a table whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version1000Date20261224000000.php:69 createTable() on a table whose name is no constant",
+        "  lib/Migration/Version1000Date20261224000000.php:71 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version1000Date20261224000000.php:73 setPrimaryKey() on a table whose name is no constant",
+        "  lib/Migration/Version1000Date20261224000000.php:75 addIndex() on a table whose name is no constant"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "endpoints": 20,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/email_validation_org/",
+      "target": "OCA\\EmailValidationOrg\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:7 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/email_validation_org/admin",
+      "target": "OCA\\EmailValidationOrg\\Controller\\AdminController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/email_validation_org/admin/test",
+      "target": "OCA\\EmailValidationOrg\\Controller\\AdminController::test",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/email_validation_org/check",
+      "target": "OCA\\EmailValidationOrg\\Controller\\CheckController::check",
+      "openapi": [],
+      "source": "appinfo/routes.php:8 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/email_validation_org/contacts/books",
+      "target": "OCA\\EmailValidationOrg\\Controller\\ContactsController::books",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/email_validation_org/contacts/card",
+      "target": "OCA\\EmailValidationOrg\\Controller\\ContactsController::card",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/email_validation_org/contacts/review",
+      "target": "OCA\\EmailValidationOrg\\Controller\\ContactsController::review",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/email_validation_org/forms",
+      "target": "OCA\\EmailValidationOrg\\Controller\\FormsController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/email_validation_org/forms/{formId}",
+      "target": "OCA\\EmailValidationOrg\\Controller\\FormsController::remove",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/email_validation_org/forms/{formId}",
+      "target": "OCA\\EmailValidationOrg\\Controller\\FormsController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/email_validation_org/forms/{formId}/answers",
+      "target": "OCA\\EmailValidationOrg\\Controller\\FormsController::answers",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/email_validation_org/forms/{formId}/answers/{answerId}",
+      "target": "OCA\\EmailValidationOrg\\Controller\\FormsController::again",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/email_validation_org/results",
+      "target": "OCA\\EmailValidationOrg\\Controller\\CheckController::forget",
+      "openapi": [],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/email_validation_org/runs",
+      "target": "OCA\\EmailValidationOrg\\Controller\\RunsController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/email_validation_org/runs/{id}",
+      "target": "OCA\\EmailValidationOrg\\Controller\\RunsController::cancel",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/email_validation_org/runs/{id}",
+      "target": "OCA\\EmailValidationOrg\\Controller\\RunsController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/email_validation_org/runs/{id}/results",
+      "target": "OCA\\EmailValidationOrg\\Controller\\RunsController::results",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/email_validation_org/runs/{id}/start",
+      "target": "OCA\\EmailValidationOrg\\Controller\\RunsController::start",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/email_validation_org/runs/contacts",
+      "target": "OCA\\EmailValidationOrg\\Controller\\RunsController::contacts",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/email_validation_org/runs/csv",
+      "target": "OCA\\EmailValidationOrg\\Controller\\RunsController::csv",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    }
+  ]
+}

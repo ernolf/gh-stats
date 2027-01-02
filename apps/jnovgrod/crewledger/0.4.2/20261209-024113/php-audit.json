@@ -1,0 +1,580 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\CrewLedger\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Service/DeckService.php:48 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "lib/Service/SetupService.php:134 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "lib/Service/TalkService.php:263 OCP\\Constants::PERMISSION_ALL: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_ALL instead",
+        "lib/Service/TalkService.php:263 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead"
+      ],
+      "lines": [
+        "4 uses in 3 files of the public API that is deprecated in Nextcloud 32 to 36. The text of the tag names the replacement where it has one.",
+        "  lib/Service/DeckService.php:48 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "  lib/Service/SetupService.php:134 OCP\\IUserManager::search(): deprecated since Nextcloud 31; use searchDisplayName instead",
+        "  lib/Service/TalkService.php:263 OCP\\Constants::PERMISSION_ALL: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_ALL instead",
+        "  lib/Service/TalkService.php:263 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/denied.php:5 style= attribute"
+      ],
+      "lines": [
+        "1 inline style in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/denied.php:5 style= attribute"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/CrewService.php:259",
+        "lib/Service/WonService.php:103"
+      ],
+      "lines": [
+        "2 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/CrewService.php:259",
+        "  lib/Service/WonService.php:103"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/DeckSync.php OCA\\CrewLedger\\BackgroundJob\\DeckSync"
+      ],
+      "lines": [
+        "1 timed job does not say whether it is time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/DeckSync.php OCA\\CrewLedger\\BackgroundJob\\DeckSync"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/DeckService.php:191 time()",
+        "lib/Service/DeckService.php:192 time()",
+        "lib/Service/DeckService.php:217 time()",
+        "lib/Service/DeckService.php:239 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 4 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/DeckService.php:191 time()",
+        "  lib/Service/DeckService.php:192 time()",
+        "  lib/Service/DeckService.php:217 time()",
+        "  lib/Service/DeckService.php:239 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "ocs-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /ocs/v2.php/apps/crewledger/api/v1/periods/{companyId}  ocs.crewledger.approvalapi.periods  lib/Controller/ApprovalApiController.php:47",
+        "GET /ocs/v2.php/apps/crewledger/api/v1/approvals/{companyId}/{start}  ocs.crewledger.approvalapi.review  lib/Controller/ApprovalApiController.php:54",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/approvals/approve  ocs.crewledger.approvalapi.approve  lib/Controller/ApprovalApiController.php:68",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/approvals/send-back  ocs.crewledger.approvalapi.sendback  lib/Controller/ApprovalApiController.php:75",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/approvals/unapprove  ocs.crewledger.approvalapi.unapprove  lib/Controller/ApprovalApiController.php:86",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/approvals/reopen-job  ocs.crewledger.approvalapi.reopenjob  lib/Controller/ApprovalApiController.php:97",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/approvals/close  ocs.crewledger.approvalapi.close  lib/Controller/ApprovalApiController.php:104",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/approvals/reopen  ocs.crewledger.approvalapi.reopen  lib/Controller/ApprovalApiController.php:115",
+        "GET /ocs/v2.php/apps/crewledger/api/v1/crew/people  ocs.crewledger.crewapi.people  lib/Controller/CrewApiController.php:40",
+        "GET /ocs/v2.php/apps/crewledger/api/v1/crew/sheets  ocs.crewledger.crewapi.sheets  lib/Controller/CrewApiController.php:47",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/crew/sheets  ocs.crewledger.crewapi.save  lib/Controller/CrewApiController.php:61",
+        "DELETE /ocs/v2.php/apps/crewledger/api/v1/crew/sheets/{id}  ocs.crewledger.crewapi.delete  lib/Controller/CrewApiController.php:75",
+        "GET /ocs/v2.php/apps/crewledger/api/v1/office/setup  ocs.crewledger.officeapi.setup  lib/Controller/OfficeApiController.php:53",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office/{kind}  ocs.crewledger.officeapi.save  lib/Controller/OfficeApiController.php:137",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-import  ocs.crewledger.officeapi.import  lib/Controller/OfficeApiController.php:165",
+        "GET /ocs/v2.php/apps/crewledger/api/v1/office-export  ocs.crewledger.officeapi.export  lib/Controller/OfficeApiController.php:177",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-job-chat  ocs.crewledger.officeapi.jobchat  lib/Controller/OfficeApiController.php:192",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-job-chat-by-number  ocs.crewledger.officeapi.jobchatbynumber  lib/Controller/OfficeApiController.php:225",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-chat-sync  ocs.crewledger.officeapi.chatsync  lib/Controller/OfficeApiController.php:250",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-crew-groups  ocs.crewledger.officeapi.crewgroups  lib/Controller/OfficeApiController.php:275",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-quote  ocs.crewledger.officeapi.addquote  lib/Controller/OfficeApiController.php:294",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-folder  ocs.crewledger.officeapi.quotefolder  lib/Controller/OfficeApiController.php:317",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-counter  ocs.crewledger.officeapi.quotecounter  lib/Controller/OfficeApiController.php:338",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-followup  ocs.crewledger.officeapi.followup  lib/Controller/OfficeApiController.php:363",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-won  ocs.crewledger.officeapi.markwon  lib/Controller/OfficeApiController.php:383",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-job-finish  ocs.crewledger.officeapi.finishwon  lib/Controller/OfficeApiController.php:409",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-lost  ocs.crewledger.officeapi.marklost  lib/Controller/OfficeApiController.php:424",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-job-counter  ocs.crewledger.officeapi.jobcounter  lib/Controller/OfficeApiController.php:446",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/office-deck-cards  ocs.crewledger.officeapi.deckcards  lib/Controller/OfficeApiController.php:466",
+        "GET /ocs/v2.php/apps/crewledger/api/v1/me  ocs.crewledger.timeapi.me  lib/Controller/TimeApiController.php:38",
+        "GET /ocs/v2.php/apps/crewledger/api/v1/jobs  ocs.crewledger.timeapi.jobs  lib/Controller/TimeApiController.php:58",
+        "GET /ocs/v2.php/apps/crewledger/api/v1/entries  ocs.crewledger.timeapi.list  lib/Controller/TimeApiController.php:68",
+        "POST /ocs/v2.php/apps/crewledger/api/v1/entries  ocs.crewledger.timeapi.create  lib/Controller/TimeApiController.php:81",
+        "PUT /ocs/v2.php/apps/crewledger/api/v1/entries/{id}  ocs.crewledger.timeapi.update  lib/Controller/TimeApiController.php:95",
+        "DELETE /ocs/v2.php/apps/crewledger/api/v1/entries/{id}  ocs.crewledger.timeapi.delete  lib/Controller/TimeApiController.php:109"
+      ],
+      "lines": [
+        "Nothing in the app calls 35 OCS routes. OCS is there for clients outside the app, so this is no defect in itself.",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/periods/{companyId}  ocs.crewledger.approvalapi.periods  lib/Controller/ApprovalApiController.php:47",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/approvals/{companyId}/{start}  ocs.crewledger.approvalapi.review  lib/Controller/ApprovalApiController.php:54",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/approvals/approve  ocs.crewledger.approvalapi.approve  lib/Controller/ApprovalApiController.php:68",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/approvals/send-back  ocs.crewledger.approvalapi.sendback  lib/Controller/ApprovalApiController.php:75",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/approvals/unapprove  ocs.crewledger.approvalapi.unapprove  lib/Controller/ApprovalApiController.php:86",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/approvals/reopen-job  ocs.crewledger.approvalapi.reopenjob  lib/Controller/ApprovalApiController.php:97",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/approvals/close  ocs.crewledger.approvalapi.close  lib/Controller/ApprovalApiController.php:104",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/approvals/reopen  ocs.crewledger.approvalapi.reopen  lib/Controller/ApprovalApiController.php:115",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/crew/people  ocs.crewledger.crewapi.people  lib/Controller/CrewApiController.php:40",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/crew/sheets  ocs.crewledger.crewapi.sheets  lib/Controller/CrewApiController.php:47",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/crew/sheets  ocs.crewledger.crewapi.save  lib/Controller/CrewApiController.php:61",
+        "  DELETE /ocs/v2.php/apps/crewledger/api/v1/crew/sheets/{id}  ocs.crewledger.crewapi.delete  lib/Controller/CrewApiController.php:75",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/office/setup  ocs.crewledger.officeapi.setup  lib/Controller/OfficeApiController.php:53",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office/{kind}  ocs.crewledger.officeapi.save  lib/Controller/OfficeApiController.php:137",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-import  ocs.crewledger.officeapi.import  lib/Controller/OfficeApiController.php:165",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/office-export  ocs.crewledger.officeapi.export  lib/Controller/OfficeApiController.php:177",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-job-chat  ocs.crewledger.officeapi.jobchat  lib/Controller/OfficeApiController.php:192",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-job-chat-by-number  ocs.crewledger.officeapi.jobchatbynumber  lib/Controller/OfficeApiController.php:225",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-chat-sync  ocs.crewledger.officeapi.chatsync  lib/Controller/OfficeApiController.php:250",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-crew-groups  ocs.crewledger.officeapi.crewgroups  lib/Controller/OfficeApiController.php:275",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-quote  ocs.crewledger.officeapi.addquote  lib/Controller/OfficeApiController.php:294",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-folder  ocs.crewledger.officeapi.quotefolder  lib/Controller/OfficeApiController.php:317",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-counter  ocs.crewledger.officeapi.quotecounter  lib/Controller/OfficeApiController.php:338",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-followup  ocs.crewledger.officeapi.followup  lib/Controller/OfficeApiController.php:363",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-won  ocs.crewledger.officeapi.markwon  lib/Controller/OfficeApiController.php:383",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-job-finish  ocs.crewledger.officeapi.finishwon  lib/Controller/OfficeApiController.php:409",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-quote-lost  ocs.crewledger.officeapi.marklost  lib/Controller/OfficeApiController.php:424",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-job-counter  ocs.crewledger.officeapi.jobcounter  lib/Controller/OfficeApiController.php:446",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/office-deck-cards  ocs.crewledger.officeapi.deckcards  lib/Controller/OfficeApiController.php:466",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/me  ocs.crewledger.timeapi.me  lib/Controller/TimeApiController.php:38",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/jobs  ocs.crewledger.timeapi.jobs  lib/Controller/TimeApiController.php:58",
+        "  GET /ocs/v2.php/apps/crewledger/api/v1/entries  ocs.crewledger.timeapi.list  lib/Controller/TimeApiController.php:68",
+        "  POST /ocs/v2.php/apps/crewledger/api/v1/entries  ocs.crewledger.timeapi.create  lib/Controller/TimeApiController.php:81",
+        "  PUT /ocs/v2.php/apps/crewledger/api/v1/entries/{id}  ocs.crewledger.timeapi.update  lib/Controller/TimeApiController.php:95",
+        "  DELETE /ocs/v2.php/apps/crewledger/api/v1/entries/{id}  ocs.crewledger.timeapi.delete  lib/Controller/TimeApiController.php:109"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "openapi-missing",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "The app has 35 OCS routes and no openapi.json. Clients of OCS are generated from such a specification, and nothing else tells them what these routes take and return."
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version000300Date20261205000000.php:32 a column of cl_jobs whose name is no constant",
+        "lib/Migration/Version000300Date20261205000000.php:45 a column of cl_companies whose name is no constant",
+        "lib/Migration/Version000420Date20261208120000.php:31 a column of cl_companies whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version000300Date20261205000000.php:32 a column of cl_jobs whose name is no constant",
+        "  lib/Migration/Version000300Date20261205000000.php:45 a column of cl_companies whose name is no constant",
+        "  lib/Migration/Version000420Date20261208120000.php:31 a column of cl_companies whose name is no constant"
+      ]
+    }
+  ],
+  "endpoints": 37,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crewledger/",
+      "target": "OCA\\CrewLedger\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:28",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/crewledger/office",
+      "target": "OCA\\CrewLedger\\Controller\\PageController::office",
+      "openapi": [],
+      "source": "lib/Controller/PageController.php:38",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/approvals/{companyId}/{start}",
+      "target": "OCA\\CrewLedger\\Controller\\ApprovalApiController::review",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApprovalApiController.php:54",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/approvals/approve",
+      "target": "OCA\\CrewLedger\\Controller\\ApprovalApiController::approve",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApprovalApiController.php:68",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/approvals/close",
+      "target": "OCA\\CrewLedger\\Controller\\ApprovalApiController::close",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApprovalApiController.php:104",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/approvals/reopen",
+      "target": "OCA\\CrewLedger\\Controller\\ApprovalApiController::reopen",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApprovalApiController.php:115",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/approvals/reopen-job",
+      "target": "OCA\\CrewLedger\\Controller\\ApprovalApiController::reopenJob",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApprovalApiController.php:97",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/approvals/send-back",
+      "target": "OCA\\CrewLedger\\Controller\\ApprovalApiController::sendBack",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApprovalApiController.php:75",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/approvals/unapprove",
+      "target": "OCA\\CrewLedger\\Controller\\ApprovalApiController::unapprove",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApprovalApiController.php:86",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/crew/people",
+      "target": "OCA\\CrewLedger\\Controller\\CrewApiController::people",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CrewApiController.php:40",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/crew/sheets",
+      "target": "OCA\\CrewLedger\\Controller\\CrewApiController::sheets",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CrewApiController.php:47",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/crew/sheets",
+      "target": "OCA\\CrewLedger\\Controller\\CrewApiController::save",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CrewApiController.php:61",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/crew/sheets/{id}",
+      "target": "OCA\\CrewLedger\\Controller\\CrewApiController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/CrewApiController.php:75",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/entries",
+      "target": "OCA\\CrewLedger\\Controller\\TimeApiController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TimeApiController.php:68",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/entries",
+      "target": "OCA\\CrewLedger\\Controller\\TimeApiController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TimeApiController.php:81",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/entries/{id}",
+      "target": "OCA\\CrewLedger\\Controller\\TimeApiController::delete",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TimeApiController.php:109",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/entries/{id}",
+      "target": "OCA\\CrewLedger\\Controller\\TimeApiController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TimeApiController.php:95",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/jobs",
+      "target": "OCA\\CrewLedger\\Controller\\TimeApiController::jobs",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TimeApiController.php:58",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/me",
+      "target": "OCA\\CrewLedger\\Controller\\TimeApiController::me",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/TimeApiController.php:38",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-chat-sync",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::chatSync",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:250",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-crew-groups",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::crewGroups",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:275",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-deck-cards",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::deckCards",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:466",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-export",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::export",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:177",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-import",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::import",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:165",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-job-chat",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::jobChat",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:192",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-job-chat-by-number",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::jobChatByNumber",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:225",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-job-counter",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::jobCounter",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:446",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-job-finish",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::finishWon",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:409",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-quote",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::addQuote",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:294",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-quote-counter",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::quoteCounter",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:338",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-quote-folder",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::quoteFolder",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:317",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-quote-followup",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::followUp",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:363",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-quote-lost",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::markLost",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:424",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office-quote-won",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::markWon",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:383",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office/{kind}",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::save",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:137",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/office/setup",
+      "target": "OCA\\CrewLedger\\Controller\\OfficeApiController::setup",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/OfficeApiController.php:53",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/crewledger/api/v1/periods/{companyId}",
+      "target": "OCA\\CrewLedger\\Controller\\ApprovalApiController::periods",
+      "openapi": [
+        "default"
+      ],
+      "source": "lib/Controller/ApprovalApiController.php:47",
+      "kind": "OCS"
+    }
+  ]
+}

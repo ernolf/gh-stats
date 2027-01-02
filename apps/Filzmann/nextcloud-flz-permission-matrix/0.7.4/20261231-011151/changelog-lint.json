@@ -1,0 +1,39 @@
+{
+  "root": ".",
+  "app": {
+    "id": "flz_permission_matrix",
+    "version": "0.7.4"
+  },
+  "version": "0.7.4",
+  "nightly": false,
+  "prerelease": false,
+  "section": "0.7.4",
+  "store": {
+    "languages": 97,
+    "asOf": "data/appstore.json of ncmake, read 2026-11-25"
+  },
+  "files": [
+    {
+      "name": "CHANGELOG.md",
+      "read": "en",
+      "utf8": true,
+      "bom": false,
+      "headed": true,
+      "body": "- Berechtigungen sind einzeln getrennt: Im Gruppen-Berechtigungsmodell V1 hat jede Zeile genau eine Operation (Vertrag fail-closed gegen kombinierte Operationen). Der Adapter projiziert pro Operation eine eigene Matrixzeile (z. B. „Eigene Sprechstunde lesen“ / „… schreiben“ / „… ausführen“) statt einer kombinierten Zeile „lesen/schreiben/ausführen“. DDEV-Verifikation (Snapshot pm-20261229215912-7bb2ed73): brsprechstundenbuch liefert die getrennten Zeilen, je mit X auf der Gremiengruppe. Tests: PermissionProviderAdapterTest angepasst, alle Suiten grün.\n\n- UND-Zellen projizieren als einfaches X: Steht neben einer Gruppe eine weitere Bedingung (z. B. objektbezogene Einladung, app-lokale Admin-Freigabe), formuliert der Detailtext der Zeile das bereits — kein UND/& mehr in der Zelle, keine doppelte Bedingung in der ersten Spalte. Verifiziert per DDEV-Rescan: 0 UND-Zellen im Snapshot, z. B. brsprechstundenbuch »Eingeladene Bearbeiter«/Betriebsrat = X.\n\n- Anzeige in der ersten Spalte (Detail) verschlankt: Die Bedingung wird nicht mehr als Bedingungs-Zeile wiederholt, da die Zeilenbeschreibung sie bereits enthaelt; nur die Quellzeile (Wirkung, Quelle, Sicherheit) bleibt. UND-Zellen rendern wieder als volles Wort UND statt des schmalen & (Legende angepasst).\n\n- Recht entziehen bei Apps mit expliziter Gruppenliste (z. B. activity) reagierte nicht: `before_value`/`after_value` in `flz_pm_right_changes` waren varchar(255), der JSON-Gruppenliste (~800 Zeichen) war zu lang — der Audit-Insert schlug fehl (HTTP 500), nachdem der Writer die AppConfig bereits geändert hatte. Fix: Migration `Version000005Date202612290002` verbreitert beide Spalten auf TEXT; `RightChangeService::apply()` kapselt Writer + Audit-Insert zusätzlich in einer DB-Transaktion (Rollback bei Fehler, Recht und Audit bleiben atomar). Nach erfolgreichem grant/revoke wird automatisch ein Scan ausgelöst und der Zustand neu geladen: \"Entziehen\" schränkt die App auf die restlichen Gruppen ein — die Zelle zeigt danach sofort \"-\" statt des alten \"X\". Anzeige der Änderung als Kurzform „entzogen am 29.12.26 durch user“ / „gewährt am …“ (Overlay pro Zelle und Tab „Änderungen“) — die vollständigen Vorher/Nachher-Werte bleiben serverseitig im Audit-Log (jetzt TEXT). Tests: RightChangeServiceTest (Transaktion commit/rollBack, Fehler propagiert), `php tests/run.php` grün; DDEV-Verifikation per occ-Skript (Revoke IT bei activity: AppConfig und Audit-Eintrag konsistent).",
+      "own": {
+        "headed": true,
+        "body": "- Berechtigungen sind einzeln getrennt: Im Gruppen-Berechtigungsmodell V1 hat jede Zeile genau eine Operation (Vertrag fail-closed gegen kombinierte Operationen). Der Adapter projiziert pro Operation eine eigene Matrixzeile (z. B. „Eigene Sprechstunde lesen“ / „… schreiben“ / „… ausführen“) statt einer kombinierten Zeile „lesen/schreiben/ausführen“. DDEV-Verifikation (Snapshot pm-20261229215912-7bb2ed73): brsprechstundenbuch liefert die getrennten Zeilen, je mit X auf der Gremiengruppe. Tests: PermissionProviderAdapterTest angepasst, alle Suiten grün.\n\n- UND-Zellen projizieren als einfaches X: Steht neben einer Gruppe eine weitere Bedingung (z. B. objektbezogene Einladung, app-lokale Admin-Freigabe), formuliert der Detailtext der Zeile das bereits — kein UND/& mehr in der Zelle, keine doppelte Bedingung in der ersten Spalte. Verifiziert per DDEV-Rescan: 0 UND-Zellen im Snapshot, z. B. brsprechstundenbuch »Eingeladene Bearbeiter«/Betriebsrat = X.\n\n- Anzeige in der ersten Spalte (Detail) verschlankt: Die Bedingung wird nicht mehr als Bedingungs-Zeile wiederholt, da die Zeilenbeschreibung sie bereits enthaelt; nur die Quellzeile (Wirkung, Quelle, Sicherheit) bleibt. UND-Zellen rendern wieder als volles Wort UND statt des schmalen & (Legende angepasst).\n\n- Recht entziehen bei Apps mit expliziter Gruppenliste (z. B. activity) reagierte nicht: `before_value`/`after_value` in `flz_pm_right_changes` waren varchar(255), der JSON-Gruppenliste (~800 Zeichen) war zu lang — der Audit-Insert schlug fehl (HTTP 500), nachdem der Writer die AppConfig bereits geändert hatte. Fix: Migration `Version000005Date202612290002` verbreitert beide Spalten auf TEXT; `RightChangeService::apply()` kapselt Writer + Audit-Insert zusätzlich in einer DB-Transaktion (Rollback bei Fehler, Recht und Audit bleiben atomar). Nach erfolgreichem grant/revoke wird automatisch ein Scan ausgelöst und der Zustand neu geladen: \"Entziehen\" schränkt die App auf die restlichen Gruppen ein — die Zelle zeigt danach sofort \"-\" statt des alten \"X\". Anzeige der Änderung als Kurzform „entzogen am 29.12.26 durch user“ / „gewährt am …“ (Overlay pro Zelle und Tab „Änderungen“) — die vollständigen Vorher/Nachher-Werte bleiben serverseitig im Audit-Log (jetzt TEXT). Tests: RightChangeServiceTest (Transaktion commit/rollBack, Fehler propagiert), `php tests/run.php` grün; DDEV-Verifikation per occ-Skript (Revoke IT bei activity: AppConfig und Audit-Eintrag konsistent)."
+      }
+    }
+  ],
+  "findings": [
+    {
+      "level": "ok",
+      "id": "changelog-section",
+      "lines": [
+        "The App Store finds the section for 0.7.4 in 1 changelog.",
+        "  CHANGELOG.md (en): 7 lines"
+      ]
+    }
+  ]
+}

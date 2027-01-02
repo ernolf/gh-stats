@@ -1,0 +1,1356 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\SurveyCheck\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "namespace-mismatch",
+      "level": "warn",
+      "places": [
+        "lib/Vendor/splitbrain/phpQRCode/QRCode.php:33 splitbrain\\phpQRCode\\QRCode, by its path OCA\\SurveyCheck\\Vendor\\splitbrain\\phpQRCode\\QRCode"
+      ],
+      "lines": [
+        "1 class in lib/ whose name does not follow PSR-4 below OCA\\SurveyCheck, the namespace the server derives from <namespace> of info.xml. The loader of the server does not find such a class.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  lib/Vendor/splitbrain/phpQRCode/QRCode.php:33 splitbrain\\phpQRCode\\QRCode, by its path OCA\\SurveyCheck\\Vendor\\splitbrain\\phpQRCode\\QRCode"
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/Codec/Svc2ProductWireCodec.php:101 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Service/SimplePdfBuilder.php:584 iconv() (iconv)"
+      ],
+      "lines": [
+        "The code uses PHP extensions that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether they are loaded, and appinfo/info.xml does not list them as <lib>: iconv, sodium.",
+        "  The server checks <lib> before it enables the app. Without <lib>iconv</lib>, <lib>sodium</lib> in <dependencies> the app is enabled anyway, and the first call into a missing one fails at runtime.",
+        "  Where the app runs without one of them, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/Codec/Svc2ProductWireCodec.php:101 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Service/SimplePdfBuilder.php:584 iconv() (iconv)"
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Controller/PageController.php:53 OC\\Security\\CSP\\ContentSecurityPolicyNonceManager"
+      ],
+      "lines": [
+        "1 use of the private API of the server in 1 file. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Controller/PageController.php:53 OC\\Security\\CSP\\ContentSecurityPolicyNonceManager"
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:212 get()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 1 place. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:212 get()"
+      ]
+    },
+    {
+      "id": "route-duplicate",
+      "level": "warn",
+      "places": [
+        "surveycheck.license.remove: surveycheck.license.remove at appinfo/routes.php:141 routes, surveycheck.license.remove at appinfo/routes.php:142 routes"
+      ],
+      "lines": [
+        "1 verb and path or route name is declared more than once. The server keeps one route per name and takes the first that matches a request, so the other one is never reached.",
+        "ncmake's lint-routes workflow fails on this.",
+        "  surveycheck.license.remove: surveycheck.license.remove at appinfo/routes.php:141 routes, surveycheck.license.remove at appinfo/routes.php:142 routes"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/surveycheck/api/templates  surveycheck.survey_api.templates  appinfo/routes.php:34 routes",
+        "GET /index.php/apps/surveycheck/api/aggregate  surveycheck.survey_api.aggregate  appinfo/routes.php:76 routes",
+        "GET /index.php/apps/surveycheck/api/my  surveycheck.my_api.index  appinfo/routes.php:104 routes",
+        "GET /index.php/apps/surveycheck/api/admin/settings  surveycheck.admin_api.getsettings  appinfo/routes.php:125 routes",
+        "POST /index.php/apps/surveycheck/api/admin/settings  surveycheck.admin_api.savesettings  appinfo/routes.php:126 routes",
+        "GET /index.php/apps/surveycheck/api/admin/surfaces  surveycheck.admin_api.surfaces  appinfo/routes.php:127 routes",
+        "POST /index.php/apps/surveycheck/api/admin/surfaces/revoke  surveycheck.admin_api.massrevoke  appinfo/routes.php:128 routes",
+        "POST /index.php/apps/surveycheck/api/admin/erasure  surveycheck.admin_api.erasure  appinfo/routes.php:129 routes",
+        "GET /index.php/apps/surveycheck/api/admin/panels  surveycheck.admin_api.panels  appinfo/routes.php:130 routes",
+        "POST /index.php/apps/surveycheck/api/admin/panels  surveycheck.admin_api.savepanel  appinfo/routes.php:131 routes",
+        "GET /index.php/apps/surveycheck/api/admin/optouts  surveycheck.admin_api.listoptouts  appinfo/routes.php:132 routes",
+        "POST /index.php/apps/surveycheck/api/admin/optouts  surveycheck.admin_api.addoptout  appinfo/routes.php:133 routes",
+        "GET /index.php/apps/surveycheck/api/admin/audit  surveycheck.admin_api.audit  appinfo/routes.php:136 routes",
+        "GET /index.php/apps/surveycheck/api/license  surveycheck.license.status  appinfo/routes.php:139 routes",
+        "POST /index.php/apps/surveycheck/api/license  surveycheck.license.apply  appinfo/routes.php:140 routes",
+        "POST /index.php/apps/surveycheck/api/license/clear  surveycheck.license.remove  appinfo/routes.php:141 routes",
+        "DELETE /index.php/apps/surveycheck/api/license  surveycheck.license.remove  appinfo/routes.php:142 routes",
+        "GET /index.php/apps/surveycheck/api/themes  surveycheck.theme_api.index  appinfo/routes.php:145 routes",
+        "POST /index.php/apps/surveycheck/api/themes  surveycheck.theme_api.create  appinfo/routes.php:146 routes",
+        "POST /index.php/apps/surveycheck/api/ai/draft-survey  surveycheck.ai_api.draftsurvey  appinfo/routes.php:153 routes",
+        "POST /index.php/apps/surveycheck/api/ai/improve  surveycheck.ai_api.improve  appinfo/routes.php:154 routes",
+        "POST /index.php/apps/surveycheck/api/ai/pii-check  surveycheck.ai_api.piicheck  appinfo/routes.php:159 routes",
+        "GET /index.php/apps/surveycheck/api/triggers  surveycheck.trigger_api.index  appinfo/routes.php:164 routes",
+        "POST /index.php/apps/surveycheck/api/triggers  surveycheck.trigger_api.create  appinfo/routes.php:165 routes",
+        "POST /index.php/apps/surveycheck/api/triggers/dry-run  surveycheck.trigger_api.dryrun  appinfo/routes.php:168 routes",
+        "POST /index.php/apps/surveycheck/api/admin/transfer/reconcile  surveycheck.transfer_api.reconcile  appinfo/routes.php:200 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 26 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 11 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/surveycheck/api/templates  surveycheck.survey_api.templates  appinfo/routes.php:34 routes",
+        "  GET /index.php/apps/surveycheck/api/aggregate  surveycheck.survey_api.aggregate  appinfo/routes.php:76 routes",
+        "  GET /index.php/apps/surveycheck/api/my  surveycheck.my_api.index  appinfo/routes.php:104 routes",
+        "  GET /index.php/apps/surveycheck/api/admin/settings  surveycheck.admin_api.getsettings  appinfo/routes.php:125 routes",
+        "  POST /index.php/apps/surveycheck/api/admin/settings  surveycheck.admin_api.savesettings  appinfo/routes.php:126 routes",
+        "  GET /index.php/apps/surveycheck/api/admin/surfaces  surveycheck.admin_api.surfaces  appinfo/routes.php:127 routes",
+        "  POST /index.php/apps/surveycheck/api/admin/surfaces/revoke  surveycheck.admin_api.massrevoke  appinfo/routes.php:128 routes",
+        "  POST /index.php/apps/surveycheck/api/admin/erasure  surveycheck.admin_api.erasure  appinfo/routes.php:129 routes",
+        "  GET /index.php/apps/surveycheck/api/admin/panels  surveycheck.admin_api.panels  appinfo/routes.php:130 routes",
+        "  POST /index.php/apps/surveycheck/api/admin/panels  surveycheck.admin_api.savepanel  appinfo/routes.php:131 routes",
+        "  GET /index.php/apps/surveycheck/api/admin/optouts  surveycheck.admin_api.listoptouts  appinfo/routes.php:132 routes",
+        "  POST /index.php/apps/surveycheck/api/admin/optouts  surveycheck.admin_api.addoptout  appinfo/routes.php:133 routes",
+        "  GET /index.php/apps/surveycheck/api/admin/audit  surveycheck.admin_api.audit  appinfo/routes.php:136 routes",
+        "  GET /index.php/apps/surveycheck/api/license  surveycheck.license.status  appinfo/routes.php:139 routes",
+        "  POST /index.php/apps/surveycheck/api/license  surveycheck.license.apply  appinfo/routes.php:140 routes",
+        "  POST /index.php/apps/surveycheck/api/license/clear  surveycheck.license.remove  appinfo/routes.php:141 routes",
+        "  DELETE /index.php/apps/surveycheck/api/license  surveycheck.license.remove  appinfo/routes.php:142 routes",
+        "  GET /index.php/apps/surveycheck/api/themes  surveycheck.theme_api.index  appinfo/routes.php:145 routes",
+        "  POST /index.php/apps/surveycheck/api/themes  surveycheck.theme_api.create  appinfo/routes.php:146 routes",
+        "  POST /index.php/apps/surveycheck/api/ai/draft-survey  surveycheck.ai_api.draftsurvey  appinfo/routes.php:153 routes",
+        "  POST /index.php/apps/surveycheck/api/ai/improve  surveycheck.ai_api.improve  appinfo/routes.php:154 routes",
+        "  POST /index.php/apps/surveycheck/api/ai/pii-check  surveycheck.ai_api.piicheck  appinfo/routes.php:159 routes",
+        "  GET /index.php/apps/surveycheck/api/triggers  surveycheck.trigger_api.index  appinfo/routes.php:164 routes",
+        "  POST /index.php/apps/surveycheck/api/triggers  surveycheck.trigger_api.create  appinfo/routes.php:165 routes",
+        "  POST /index.php/apps/surveycheck/api/triggers/dry-run  surveycheck.trigger_api.dryrun  appinfo/routes.php:168 routes",
+        "  POST /index.php/apps/surveycheck/api/admin/transfer/reconcile  surveycheck.transfer_api.reconcile  appinfo/routes.php:200 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 23
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/Codec/Svc2ProductWireCodec.php:101 sodium_crypto_sign_verify_detached() (sodium)",
+        "lib/Service/SimplePdfBuilder.php:584 iconv() (iconv)"
+      ],
+      "lines": [
+        "composer.json does not require 2 PHP extensions the code uses without asking first: ext-iconv, ext-sodium.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/Codec/Svc2ProductWireCodec.php:101 sodium_crypto_sign_verify_detached() (sodium)",
+        "  lib/Service/SimplePdfBuilder.php:584 iconv() (iconv)"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferReceiptStore.php:44 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:86 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:94 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferReceiptStore.php:104 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1252 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/ConfigTransfer/TransferService.php:1921 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1963 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/ConfigTransfer/TransferService.php:1987 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Controller/PageController.php:187 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PageController.php:187 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "lib/Controller/PublicController.php:670 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Repair/UninstallDropTables.php:103 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repair/UninstallDropTables.php:135 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/ConfigService.php:91 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/MailSendService.php:50 OCP\\Mail\\IMailer::validateMailAddress(): deprecated since Nextcloud 32; use IEmailValidator::isValid() instead",
+        "lib/Service/UpgradeBackupService.php:141 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:323 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:521 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:531 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:792 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:796 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:811 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/UpgradeBackupService.php:873 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25"
+      ],
+      "lines": [
+        "27 uses in 9 files of the public API that is deprecated in Nextcloud 32 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:44 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:70 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:86 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:94 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:104 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1252 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/ConfigTransfer/TransferService.php:1921 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1963 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/ConfigTransfer/TransferService.php:1987 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Controller/PageController.php:187 OCP\\IInitialStateService: deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PageController.php:187 OCP\\IInitialStateService::provideInitialState(): deprecated since Nextcloud 21; Use \\OCP\\AppFramework\\Services\\IInitialState or \\OCP\\AppFramework\\Services\\InitialStateProvider",
+        "  lib/Controller/PublicController.php:670 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Repair/UninstallDropTables.php:103 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repair/UninstallDropTables.php:135 OCP\\IConfig::deleteAppValues(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/ConfigService.php:91 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/MailSendService.php:50 OCP\\Mail\\IMailer::validateMailAddress(): deprecated since Nextcloud 32; use IEmailValidator::isValid() instead",
+        "  lib/Service/UpgradeBackupService.php:141 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:323 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:521 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:531 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:792 OCP\\IConfig::getAppKeys(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:796 OCP\\IConfig::deleteAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:811 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/UpgradeBackupService.php:873 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Support/NavGate.php:53 OCP\\AppFramework\\IAppContainer: deprecated since Nextcloud 25"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 24
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/common/license-page.php:364 style= attribute",
+        "templates/common/license-page.php:384 style= attribute",
+        "templates/guest-shell.php:17 style= attribute"
+      ],
+      "lines": [
+        "3 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/common/license-page.php:364 style= attribute",
+        "  templates/common/license-page.php:384 style= attribute",
+        "  templates/guest-shell.php:17 style= attribute"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferService.php:408",
+        "lib/ConfigTransfer/TransferService.php:1492",
+        "lib/Controller/AnswerApiController.php:208",
+        "lib/Controller/AnswerApiController.php:375",
+        "lib/Controller/SurveyApiController.php:380",
+        "lib/Service/AclService.php:113",
+        "lib/Service/ErasureService.php:169",
+        "lib/Service/ErasureService.php:288",
+        "lib/Service/ErasureService.php:383",
+        "lib/Service/OptionService.php:307",
+        "lib/Service/OptionService.php:352",
+        "lib/Service/OptionService.php:394",
+        "lib/Service/ParticipationService.php:137",
+        "lib/Service/ParticipationService.php:388",
+        "lib/Service/SubmissionService.php:107",
+        "lib/Service/SurveyService.php:156",
+        "lib/Service/SurveyService.php:390",
+        "lib/Service/SurveyService.php:494",
+        "lib/Service/UpgradeBackupService.php:261"
+      ],
+      "lines": [
+        "19 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/ConfigTransfer/TransferService.php:408",
+        "  lib/ConfigTransfer/TransferService.php:1492",
+        "  lib/Controller/AnswerApiController.php:208",
+        "  lib/Controller/AnswerApiController.php:375",
+        "  lib/Controller/SurveyApiController.php:380",
+        "  lib/Service/AclService.php:113",
+        "  lib/Service/ErasureService.php:169",
+        "  lib/Service/ErasureService.php:288",
+        "  lib/Service/ErasureService.php:383",
+        "  lib/Service/OptionService.php:307",
+        "  lib/Service/OptionService.php:352",
+        "  lib/Service/OptionService.php:394",
+        "  lib/Service/ParticipationService.php:137",
+        "  lib/Service/ParticipationService.php:388",
+        "  lib/Service/SubmissionService.php:107",
+        "  lib/Service/SurveyService.php:156",
+        "  lib/Service/SurveyService.php:390",
+        "  lib/Service/SurveyService.php:494",
+        "  lib/Service/UpgradeBackupService.php:261"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/AlertJob.php OCA\\SurveyCheck\\BackgroundJob\\AlertJob",
+        "lib/BackgroundJob/CloseJob.php OCA\\SurveyCheck\\BackgroundJob\\CloseJob",
+        "lib/BackgroundJob/IdempotencyPurgeJob.php OCA\\SurveyCheck\\BackgroundJob\\IdempotencyPurgeJob",
+        "lib/BackgroundJob/MembershipReconcileJob.php OCA\\SurveyCheck\\BackgroundJob\\MembershipReconcileJob",
+        "lib/BackgroundJob/OutboxJob.php OCA\\SurveyCheck\\BackgroundJob\\OutboxJob",
+        "lib/BackgroundJob/ReminderJob.php OCA\\SurveyCheck\\BackgroundJob\\ReminderJob",
+        "lib/BackgroundJob/RetentionJob.php OCA\\SurveyCheck\\BackgroundJob\\RetentionJob",
+        "lib/BackgroundJob/ScheduledSendJob.php OCA\\SurveyCheck\\BackgroundJob\\ScheduledSendJob",
+        "lib/BackgroundJob/TriggerJob.php OCA\\SurveyCheck\\BackgroundJob\\TriggerJob"
+      ],
+      "lines": [
+        "9 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/AlertJob.php OCA\\SurveyCheck\\BackgroundJob\\AlertJob",
+        "  lib/BackgroundJob/CloseJob.php OCA\\SurveyCheck\\BackgroundJob\\CloseJob",
+        "  lib/BackgroundJob/IdempotencyPurgeJob.php OCA\\SurveyCheck\\BackgroundJob\\IdempotencyPurgeJob",
+        "  lib/BackgroundJob/MembershipReconcileJob.php OCA\\SurveyCheck\\BackgroundJob\\MembershipReconcileJob",
+        "  lib/BackgroundJob/OutboxJob.php OCA\\SurveyCheck\\BackgroundJob\\OutboxJob",
+        "  lib/BackgroundJob/ReminderJob.php OCA\\SurveyCheck\\BackgroundJob\\ReminderJob",
+        "  lib/BackgroundJob/RetentionJob.php OCA\\SurveyCheck\\BackgroundJob\\RetentionJob",
+        "  lib/BackgroundJob/ScheduledSendJob.php OCA\\SurveyCheck\\BackgroundJob\\ScheduledSendJob",
+        "  lib/BackgroundJob/TriggerJob.php OCA\\SurveyCheck\\BackgroundJob\\TriggerJob"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/CloseJob.php:38 new DateTime()",
+        "lib/BackgroundJob/IdempotencyPurgeJob.php:28 time()",
+        "lib/BackgroundJob/IdempotencyPurgeJob.php:31 new DateTime()",
+        "lib/BackgroundJob/ReminderJob.php:28 new DateTime()",
+        "lib/BackgroundJob/ScheduledSendJob.php:38 new DateTime()",
+        "lib/BackgroundJob/TriggerJob.php:32 new DateTime()",
+        "lib/ConfigTransfer/TransferPendingStore.php:47 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:79 time()",
+        "lib/ConfigTransfer/TransferPendingStore.php:126 time()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 time()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:84 time()",
+        "lib/ConfigTransfer/TransferService.php:373 time()",
+        "lib/ConfigTransfer/TransferService.php:1831 time()",
+        "lib/Controller/AdminApiController.php:309 new DateTime()",
+        "lib/Controller/AlertApiController.php:98 new DateTime()",
+        "lib/Controller/AnswerApiController.php:223 new DateTime()",
+        "lib/Controller/AnswerApiController.php:380 new DateTime()",
+        "lib/Controller/PublicController.php:388 new DateTime()",
+        "lib/Controller/PublicController.php:434 new DateTime()",
+        "lib/Controller/ReminderApiController.php:79 new DateTime()",
+        "lib/Controller/SurveyApiController.php:413 new DateTime()",
+        "lib/Dashboard/OpenSurveysWidget.php:128 time()",
+        "lib/Db/SurveyMapper.php:76 new DateTime()",
+        "lib/Db/SurveyMapper.php:104 new DateTime()",
+        "lib/Db/SvcOptionMapper.php:111 new DateTime()",
+        "lib/Db/SvcOptionMapper.php:124 new DateTime()",
+        "lib/Db/SvcOptionMapper.php:136 new DateTime()",
+        "lib/Service/AclService.php:123 new DateTime()",
+        "lib/Service/AdminService.php:64 new DateTime()",
+        "lib/Service/AiService.php:181 new DateTime()",
+        "lib/Service/AiWorker.php:50 new DateTime()",
+        "lib/Service/AiWorker.php:54 new DateTime()",
+        "lib/Service/AuditService.php:74 new DateTime()",
+        "lib/Service/FormTokenService.php:52 new DateTime()",
+        "lib/Service/FormTokenService.php:88 new DateTime()",
+        "lib/Service/FormTokenService.php:116 time()",
+        "lib/Service/MailSendService.php:78 new DateTime()",
+        "lib/Service/NotifyService.php:64 time()",
+        "lib/Service/NotifyService.php:83 new DateTime()",
+        "lib/Service/OptionService.php:67 new DateTime()",
+        "lib/Service/OptionService.php:143 new DateTime()",
+        "lib/Service/OptionService.php:217 new DateTime()",
+        "lib/Service/OptOutService.php:54 new DateTime()",
+        "lib/Service/OutboxService.php:67 new DateTime()",
+        "lib/Service/OutboxService.php:68 new DateTime()",
+        "lib/Service/OutboxService.php:100 new DateTime()",
+        "lib/Service/OutboxService.php:111 new DateTime()",
+        "lib/Service/OutboxService.php:121 time()",
+        "lib/Service/OutcomeService.php:52 new DateTime()",
+        "lib/Service/ParticipationService.php:136 new DateTime()",
+        "lib/Service/ParticipationService.php:243 new DateTime()",
+        "lib/Service/ParticipationService.php:341 new DateTime()",
+        "lib/Service/ParticipationService.php:465 new DateTime()",
+        "lib/Service/RateLimitService.php:100 new DateTime()",
+        "lib/Service/RetentionService.php:49 new DateTime()",
+        "lib/Service/SubmissionService.php:123 new DateTime()",
+        "lib/Service/SubmissionService.php:702 new DateTime()",
+        "lib/Service/SurveyService.php:126 new DateTime()",
+        "lib/Service/SurveyService.php:127 new DateTime()",
+        "lib/Service/SurveyService.php:174 new DateTime()",
+        "lib/Service/SurveyService.php:581 new DateTime()",
+        "lib/Service/ThemeService.php:181 new DateTime()",
+        "lib/Service/TriggerService.php:98 new DateTime()",
+        "lib/Service/TriggerService.php:125 time()",
+        "lib/Service/TriggerService.php:175 new DateTime()",
+        "lib/Service/TriggerService.php:198 new DateTime()",
+        "lib/Service/TriggerService.php:216 new DateTime()",
+        "lib/Service/UpgradeBackupService.php:133 new DateTimeImmutable()",
+        "lib/Service/VotingCodeService.php:58 new DateTime()",
+        "lib/Service/VotingCodeService.php:91 new DateTime()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 70 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/BackgroundJob/CloseJob.php:38 new DateTime()",
+        "  lib/BackgroundJob/IdempotencyPurgeJob.php:28 time()",
+        "  lib/BackgroundJob/IdempotencyPurgeJob.php:31 new DateTime()",
+        "  lib/BackgroundJob/ReminderJob.php:28 new DateTime()",
+        "  lib/BackgroundJob/ScheduledSendJob.php:38 new DateTime()",
+        "  lib/BackgroundJob/TriggerJob.php:32 new DateTime()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:47 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:79 time()",
+        "  lib/ConfigTransfer/TransferPendingStore.php:126 time()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 time()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:84 time()",
+        "  lib/ConfigTransfer/TransferService.php:373 time()",
+        "  lib/ConfigTransfer/TransferService.php:1831 time()",
+        "  lib/Controller/AdminApiController.php:309 new DateTime()",
+        "  lib/Controller/AlertApiController.php:98 new DateTime()",
+        "  lib/Controller/AnswerApiController.php:223 new DateTime()",
+        "  lib/Controller/AnswerApiController.php:380 new DateTime()",
+        "  lib/Controller/PublicController.php:388 new DateTime()",
+        "  lib/Controller/PublicController.php:434 new DateTime()",
+        "  lib/Controller/ReminderApiController.php:79 new DateTime()",
+        "  lib/Controller/SurveyApiController.php:413 new DateTime()",
+        "  lib/Dashboard/OpenSurveysWidget.php:128 time()",
+        "  lib/Db/SurveyMapper.php:76 new DateTime()",
+        "  lib/Db/SurveyMapper.php:104 new DateTime()",
+        "  lib/Db/SvcOptionMapper.php:111 new DateTime()",
+        "  lib/Db/SvcOptionMapper.php:124 new DateTime()",
+        "  lib/Db/SvcOptionMapper.php:136 new DateTime()",
+        "  lib/Service/AclService.php:123 new DateTime()",
+        "  lib/Service/AdminService.php:64 new DateTime()",
+        "  lib/Service/AiService.php:181 new DateTime()",
+        "  lib/Service/AiWorker.php:50 new DateTime()",
+        "  lib/Service/AiWorker.php:54 new DateTime()",
+        "  lib/Service/AuditService.php:74 new DateTime()",
+        "  lib/Service/FormTokenService.php:52 new DateTime()",
+        "  lib/Service/FormTokenService.php:88 new DateTime()",
+        "  lib/Service/FormTokenService.php:116 time()",
+        "  lib/Service/MailSendService.php:78 new DateTime()",
+        "  lib/Service/NotifyService.php:64 time()",
+        "  lib/Service/NotifyService.php:83 new DateTime()",
+        "  lib/Service/OptionService.php:67 new DateTime()",
+        "  lib/Service/OptionService.php:143 new DateTime()",
+        "  lib/Service/OptionService.php:217 new DateTime()",
+        "  lib/Service/OptOutService.php:54 new DateTime()",
+        "  lib/Service/OutboxService.php:67 new DateTime()",
+        "  lib/Service/OutboxService.php:68 new DateTime()",
+        "  lib/Service/OutboxService.php:100 new DateTime()",
+        "  lib/Service/OutboxService.php:111 new DateTime()",
+        "  lib/Service/OutboxService.php:121 time()",
+        "  lib/Service/OutcomeService.php:52 new DateTime()",
+        "  lib/Service/ParticipationService.php:136 new DateTime()",
+        "  lib/Service/ParticipationService.php:243 new DateTime()",
+        "  lib/Service/ParticipationService.php:341 new DateTime()",
+        "  lib/Service/ParticipationService.php:465 new DateTime()",
+        "  lib/Service/RateLimitService.php:100 new DateTime()",
+        "  lib/Service/RetentionService.php:49 new DateTime()",
+        "  lib/Service/SubmissionService.php:123 new DateTime()",
+        "  lib/Service/SubmissionService.php:702 new DateTime()",
+        "  lib/Service/SurveyService.php:126 new DateTime()",
+        "  lib/Service/SurveyService.php:127 new DateTime()",
+        "  lib/Service/SurveyService.php:174 new DateTime()",
+        "  lib/Service/SurveyService.php:581 new DateTime()",
+        "  lib/Service/ThemeService.php:181 new DateTime()",
+        "  lib/Service/TriggerService.php:98 new DateTime()",
+        "  lib/Service/TriggerService.php:125 time()",
+        "  lib/Service/TriggerService.php:175 new DateTime()",
+        "  lib/Service/TriggerService.php:198 new DateTime()",
+        "  lib/Service/TriggerService.php:216 new DateTime()",
+        "  lib/Service/UpgradeBackupService.php:133 new DateTimeImmutable()",
+        "  lib/Service/VotingCodeService.php:58 new DateTime()",
+        "  lib/Service/VotingCodeService.php:91 new DateTime()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 67
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/ConfigTransfer/TransferReceiptStore.php:44 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:46 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:55 getAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:70 getAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:86 setAppValue()",
+        "lib/ConfigTransfer/TransferReceiptStore.php:94 getAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1921 getAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1963 setAppValue()",
+        "lib/ConfigTransfer/TransferService.php:1968 setValueString()",
+        "lib/ConfigTransfer/TransferService.php:1985 setValueString()",
+        "lib/ConfigTransfer/TransferService.php:1988 setValueString()",
+        "lib/Service/ConfigService.php:57 getValueString()",
+        "lib/Service/ConfigService.php:66 getValueBool()",
+        "lib/Service/ConfigService.php:67 getValueInt()",
+        "lib/Service/ConfigService.php:68 getValueFloat()",
+        "lib/Service/ConfigService.php:69 getValueArray()",
+        "lib/Service/ConfigService.php:81 setValueString()",
+        "lib/Service/ConfigService.php:86 setValueString()",
+        "lib/Service/UpgradeBackupService.php:141 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:323 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:531 getAppValue()",
+        "lib/Service/UpgradeBackupService.php:541 getKey()",
+        "lib/Service/UpgradeBackupService.php:811 setAppValue()",
+        "lib/Service/UpgradeBackupService.php:873 getAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 24 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:44 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:46 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:55 getAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:70 getAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:86 setAppValue()",
+        "  lib/ConfigTransfer/TransferReceiptStore.php:94 getAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1921 getAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1963 setAppValue()",
+        "  lib/ConfigTransfer/TransferService.php:1968 setValueString()",
+        "  lib/ConfigTransfer/TransferService.php:1985 setValueString()",
+        "  lib/ConfigTransfer/TransferService.php:1988 setValueString()",
+        "  lib/Service/ConfigService.php:57 getValueString()",
+        "  lib/Service/ConfigService.php:66 getValueBool()",
+        "  lib/Service/ConfigService.php:67 getValueInt()",
+        "  lib/Service/ConfigService.php:68 getValueFloat()",
+        "  lib/Service/ConfigService.php:69 getValueArray()",
+        "  lib/Service/ConfigService.php:81 setValueString()",
+        "  lib/Service/ConfigService.php:86 setValueString()",
+        "  lib/Service/UpgradeBackupService.php:141 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:323 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:531 getAppValue()",
+        "  lib/Service/UpgradeBackupService.php:541 getKey()",
+        "  lib/Service/UpgradeBackupService.php:811 setAppValue()",
+        "  lib/Service/UpgradeBackupService.php:873 getAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 21
+        }
+      ]
+    }
+  ],
+  "endpoints": 100,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/answer/{participationId}",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::answer",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/admin/audit",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::audit",
+      "openapi": [],
+      "source": "appinfo/routes.php:136 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/erasure",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::erasure",
+      "openapi": [],
+      "source": "appinfo/routes.php:129 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/admin/optouts",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::listOptouts",
+      "openapi": [],
+      "source": "appinfo/routes.php:132 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/optouts",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::addOptout",
+      "openapi": [],
+      "source": "appinfo/routes.php:133 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/surveycheck/api/admin/optouts/{id}",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::removeOptout",
+      "openapi": [],
+      "source": "appinfo/routes.php:134 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/admin/panels",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::panels",
+      "openapi": [],
+      "source": "appinfo/routes.php:130 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/panels",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::savePanel",
+      "openapi": [],
+      "source": "appinfo/routes.php:131 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/admin/settings",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::getSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:125 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/settings",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::saveSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:126 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/admin/surfaces",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::surfaces",
+      "openapi": [],
+      "source": "appinfo/routes.php:127 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/surfaces/revoke",
+      "target": "OCA\\SurveyCheck\\Controller\\AdminApiController::massRevoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:128 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/transfer/apply",
+      "target": "OCA\\SurveyCheck\\Controller\\TransferApiController::apply",
+      "openapi": [],
+      "source": "appinfo/routes.php:199 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/transfer/export",
+      "target": "OCA\\SurveyCheck\\Controller\\TransferApiController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:197 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/transfer/preview",
+      "target": "OCA\\SurveyCheck\\Controller\\TransferApiController::preview",
+      "openapi": [],
+      "source": "appinfo/routes.php:198 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/admin/transfer/reconcile",
+      "target": "OCA\\SurveyCheck\\Controller\\TransferApiController::reconcile",
+      "openapi": [],
+      "source": "appinfo/routes.php:200 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/admin/transfer/status",
+      "target": "OCA\\SurveyCheck\\Controller\\TransferApiController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:196 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/aggregate",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::aggregate",
+      "openapi": [],
+      "source": "appinfo/routes.php:76 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/ai/draft-survey",
+      "target": "OCA\\SurveyCheck\\Controller\\AiApiController::draftSurvey",
+      "openapi": [],
+      "source": "appinfo/routes.php:153 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/ai/improve",
+      "target": "OCA\\SurveyCheck\\Controller\\AiApiController::improve",
+      "openapi": [],
+      "source": "appinfo/routes.php:154 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/ai/jobs/{jobId}",
+      "target": "OCA\\SurveyCheck\\Controller\\AiApiController::job",
+      "openapi": [],
+      "source": "appinfo/routes.php:160 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/ai/pii-check",
+      "target": "OCA\\SurveyCheck\\Controller\\AiApiController::piiCheck",
+      "openapi": [],
+      "source": "appinfo/routes.php:159 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/answer/{participationId}",
+      "target": "OCA\\SurveyCheck\\Controller\\AnswerApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:107 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/answer/{participationId}/decline",
+      "target": "OCA\\SurveyCheck\\Controller\\AnswerApiController::decline",
+      "openapi": [],
+      "source": "appinfo/routes.php:115 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/surveycheck/api/answer/{participationId}/draft",
+      "target": "OCA\\SurveyCheck\\Controller\\AnswerApiController::saveDraft",
+      "openapi": [],
+      "source": "appinfo/routes.php:109 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/answer/{participationId}/submit",
+      "target": "OCA\\SurveyCheck\\Controller\\AnswerApiController::submit",
+      "openapi": [],
+      "source": "appinfo/routes.php:113 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/answer/{participationId}/suggest",
+      "target": "OCA\\SurveyCheck\\Controller\\AnswerApiController::suggest",
+      "openapi": [],
+      "source": "appinfo/routes.php:111 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/surveycheck/api/license",
+      "target": "OCA\\SurveyCheck\\Controller\\LicenseController::remove",
+      "openapi": [],
+      "source": "appinfo/routes.php:142 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/license",
+      "target": "OCA\\SurveyCheck\\Controller\\LicenseController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:139 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/license",
+      "target": "OCA\\SurveyCheck\\Controller\\LicenseController::apply",
+      "openapi": [],
+      "source": "appinfo/routes.php:140 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/license/clear",
+      "target": "OCA\\SurveyCheck\\Controller\\LicenseController::remove",
+      "openapi": [],
+      "source": "appinfo/routes.php:141 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/my",
+      "target": "OCA\\SurveyCheck\\Controller\\MyApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:104 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/acl",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::listAcl",
+      "openapi": [],
+      "source": "appinfo/routes.php:83 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/acl",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::saveAcl",
+      "openapi": [],
+      "source": "appinfo/routes.php:81 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/ai/cluster",
+      "target": "OCA\\SurveyCheck\\Controller\\AiApiController::cluster",
+      "openapi": [],
+      "source": "appinfo/routes.php:157 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/ai/summarize",
+      "target": "OCA\\SurveyCheck\\Controller\\AiApiController::summarize",
+      "openapi": [],
+      "source": "appinfo/routes.php:155 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/alerts",
+      "target": "OCA\\SurveyCheck\\Controller\\AlertApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:87 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/alerts",
+      "target": "OCA\\SurveyCheck\\Controller\\AlertApiController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:89 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/alerts/{ruleId}",
+      "target": "OCA\\SurveyCheck\\Controller\\AlertApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:91 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/archive",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::archive",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/assignments",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::createAssignments",
+      "openapi": [],
+      "source": "appinfo/routes.php:62 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/close",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::close",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/duplicate",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::duplicate",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/export/{format}",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::export",
+      "openapi": [],
+      "source": "appinfo/routes.php:79 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/invitations",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::listInvitations",
+      "openapi": [],
+      "source": "appinfo/routes.php:66 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/invitations",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::createInvitations",
+      "openapi": [],
+      "source": "appinfo/routes.php:64 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/moderation",
+      "target": "OCA\\SurveyCheck\\Controller\\ModerationApiController::queue",
+      "openapi": [],
+      "source": "appinfo/routes.php:119 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/moderation/{optionId}",
+      "target": "OCA\\SurveyCheck\\Controller\\ModerationApiController::act",
+      "openapi": [],
+      "source": "appinfo/routes.php:121 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/options/{optionId}",
+      "target": "OCA\\SurveyCheck\\Controller\\OptionApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:99 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/options/{optionId}/withdraw",
+      "target": "OCA\\SurveyCheck\\Controller\\OptionApiController::withdraw",
+      "openapi": [],
+      "source": "appinfo/routes.php:101 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/outcome",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::publishOutcome",
+      "openapi": [],
+      "source": "appinfo/routes.php:85 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/participation",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::participation",
+      "openapi": [],
+      "source": "appinfo/routes.php:72 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/pool",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::pool",
+      "openapi": [],
+      "source": "appinfo/routes.php:77 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/preview",
+      "target": "OCA\\SurveyCheck\\Controller\\PreviewApiController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:97 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/publish",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::publish",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/questions",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::saveQuestions",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/reminders",
+      "target": "OCA\\SurveyCheck\\Controller\\ReminderApiController::send",
+      "openapi": [],
+      "source": "appinfo/routes.php:95 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/reopen",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::reopen",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/results",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::results",
+      "openapi": [],
+      "source": "appinfo/routes.php:74 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/sharelinks",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::shareLinks",
+      "openapi": [],
+      "source": "appinfo/routes.php:54 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/sharelinks",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::createShareLink",
+      "openapi": [],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/sharelinks/{linkId}",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::revokeShareLink",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/sharelinks/{linkId}/qr",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::shareLinkQr",
+      "openapi": [],
+      "source": "appinfo/routes.php:60 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/votecodes",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::mintVoteCodes",
+      "openapi": [],
+      "source": "appinfo/routes.php:68 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/surveycheck/api/surveys/{id}/votecodes/{batchId}",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::revokeVoteCodeBatch",
+      "openapi": [],
+      "source": "appinfo/routes.php:70 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/templates",
+      "target": "OCA\\SurveyCheck\\Controller\\SurveyApiController::templates",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/themes",
+      "target": "OCA\\SurveyCheck\\Controller\\ThemeApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:145 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/themes",
+      "target": "OCA\\SurveyCheck\\Controller\\ThemeApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:146 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/surveycheck/api/themes/{id}",
+      "target": "OCA\\SurveyCheck\\Controller\\ThemeApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:149 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/surveycheck/api/themes/{id}",
+      "target": "OCA\\SurveyCheck\\Controller\\ThemeApiController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:147 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/api/triggers",
+      "target": "OCA\\SurveyCheck\\Controller\\TriggerApiController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:164 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/triggers",
+      "target": "OCA\\SurveyCheck\\Controller\\TriggerApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:165 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/surveycheck/api/triggers/{id}",
+      "target": "OCA\\SurveyCheck\\Controller\\TriggerApiController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:166 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/api/triggers/dry-run",
+      "target": "OCA\\SurveyCheck\\Controller\\TriggerApiController::dryRun",
+      "openapi": [],
+      "source": "appinfo/routes.php:168 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/c/{token}",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::codeEntry",
+      "openapi": [],
+      "source": "appinfo/routes.php:179 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/c/{token}",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::codeSubmit",
+      "openapi": [],
+      "source": "appinfo/routes.php:181 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/embed.js",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::embedJs",
+      "openapi": [],
+      "source": "appinfo/routes.php:193 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/i/{token}",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::showInvitation",
+      "openapi": [],
+      "source": "appinfo/routes.php:175 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/i/{token}/submit",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::submitInvitation",
+      "openapi": [],
+      "source": "appinfo/routes.php:177 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/i/{token}/suggest",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::suggestInvitation",
+      "openapi": [],
+      "source": "appinfo/routes.php:185 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/s/{token}",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::showLink",
+      "openapi": [],
+      "source": "appinfo/routes.php:171 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/s/{token}/submit",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::submitLink",
+      "openapi": [],
+      "source": "appinfo/routes.php:173 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/s/{token}/suggest",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::suggest",
+      "openapi": [],
+      "source": "appinfo/routes.php:183 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/settings",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::settingsIndex",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/settings/{section}",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::settings",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/surveys",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::surveys",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/surveys/{id}/edit",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::editor",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/surveys/{id}/moderation",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::moderation",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/surveys/{id}/participation",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::participation",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/surveys/{id}/results",
+      "target": "OCA\\SurveyCheck\\Controller\\PageController::results",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/u/{token}",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::unsubscribe",
+      "openapi": [],
+      "source": "appinfo/routes.php:189 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/surveycheck/u/{token}",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::confirmUnsubscribe",
+      "openapi": [],
+      "source": "appinfo/routes.php:191 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/surveycheck/v/{token}/{optionId}",
+      "target": "OCA\\SurveyCheck\\Controller\\PublicController::voteOneTap",
+      "openapi": [],
+      "source": "appinfo/routes.php:187 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\SurveyCheck\\Capabilities",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:82",
+      "kind": "capability"
+    }
+  ]
+}

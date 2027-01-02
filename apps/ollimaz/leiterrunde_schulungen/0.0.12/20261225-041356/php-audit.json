@@ -1,0 +1,437 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\LeiterrundeSchulungen\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "ocp-since-above-min",
+      "level": "warn",
+      "uses": [
+        {
+          "place": "lib/AppInfo/Application.php:37",
+          "symbol": "OCP\\App\\IAppManager::isEnabledForAnyone()",
+          "majors": [
+            32,
+            36
+          ],
+          "missing": [
+            29,
+            30,
+            31
+          ]
+        },
+        {
+          "place": "lib/Controller/PageController.php:37",
+          "symbol": "OCP\\App\\IAppManager::isEnabledForAnyone()",
+          "majors": [
+            32,
+            36
+          ],
+          "missing": [
+            29,
+            30,
+            31
+          ]
+        }
+      ],
+      "places": [
+        "lib/AppInfo/Application.php:37 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 29",
+        "lib/Controller/PageController.php:37 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 29"
+      ],
+      "lines": [
+        "2 uses in 2 files of the public API that the oldest majors of Nextcloud 29 to 36 do not have yet. Either min-version in appinfo/info.xml goes up, or the app does without it there.",
+        "ncmake's lint-ocp workflow fails on this.",
+        "  lib/AppInfo/Application.php:37 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 29",
+        "  lib/Controller/PageController.php:37 OCP\\App\\IAppManager::isEnabledForAnyone(): there since Nextcloud 32, the app declares from 29"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/leiterrunde_schulungen/api/training-types  leiterrunde_schulungen.api\\trainingtypes.create  appinfo/routes.php:14 routes",
+        "POST /index.php/apps/leiterrunde_schulungen/api/organisations  leiterrunde_schulungen.api\\organisations.create  appinfo/routes.php:19 routes",
+        "POST /index.php/apps/leiterrunde_schulungen/api/training-sessions  leiterrunde_schulungen.api\\trainingrecords.create_session  appinfo/routes.php:26 routes",
+        "POST /index.php/apps/leiterrunde_schulungen/api/training-records  leiterrunde_schulungen.api\\trainingrecords.create  appinfo/routes.php:29 routes",
+        "PUT /index.php/apps/leiterrunde_schulungen/api/settings  leiterrunde_schulungen.api\\settings.update  appinfo/routes.php:40 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 5 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 2 files of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/leiterrunde_schulungen/api/training-types  leiterrunde_schulungen.api\\trainingtypes.create  appinfo/routes.php:14 routes",
+        "  POST /index.php/apps/leiterrunde_schulungen/api/organisations  leiterrunde_schulungen.api\\organisations.create  appinfo/routes.php:19 routes",
+        "  POST /index.php/apps/leiterrunde_schulungen/api/training-sessions  leiterrunde_schulungen.api\\trainingrecords.create_session  appinfo/routes.php:26 routes",
+        "  POST /index.php/apps/leiterrunde_schulungen/api/training-records  leiterrunde_schulungen.api\\trainingrecords.create  appinfo/routes.php:29 routes",
+        "  PUT /index.php/apps/leiterrunde_schulungen/api/settings  leiterrunde_schulungen.api\\settings.update  appinfo/routes.php:40 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version1000Date20261212000000.php:74 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId"
+      ],
+      "lines": [
+        "1 use in 1 file of the public API that is deprecated in Nextcloud 29 to 36. The text of the tag names the replacement where it has one.",
+        "  lib/Migration/Version1000Date20261212000000.php:74 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId"
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/OrganisationService.php:99",
+        "lib/Service/TrainingSessionService.php:82"
+      ],
+      "lines": [
+        "2 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/OrganisationService.php:99",
+        "  lib/Service/TrainingSessionService.php:82"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Controller/Api/TrainingRecordsController.php:158 time()",
+        "lib/Controller/Api/TrainingRecordsController.php:206 time()",
+        "lib/Controller/Api/TrainingRecordsController.php:222 time()",
+        "lib/Db/TrainingOrganisationMapper.php:46 time()",
+        "lib/Db/TrainingRecordMapper.php:49 time()",
+        "lib/Db/TrainingSessionMapper.php:47 time()",
+        "lib/Migration/Version1000Date20261212000000.php:85 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 7 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Controller/Api/TrainingRecordsController.php:158 time()",
+        "  lib/Controller/Api/TrainingRecordsController.php:206 time()",
+        "  lib/Controller/Api/TrainingRecordsController.php:222 time()",
+        "  lib/Db/TrainingOrganisationMapper.php:46 time()",
+        "  lib/Db/TrainingRecordMapper.php:49 time()",
+        "  lib/Db/TrainingSessionMapper.php:47 time()",
+        "  lib/Migration/Version1000Date20261212000000.php:85 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Migration/MigrateConfig.php:30 getValueString()",
+        "lib/Migration/MigrateConfig.php:33 getValueString()",
+        "lib/Migration/MigrateConfig.php:35 setValueString()",
+        "lib/Service/ModuleConfigService.php:28 getValueString()",
+        "lib/Service/ModuleConfigService.php:32 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 5 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Migration/MigrateConfig.php:30 getValueString()",
+        "  lib/Migration/MigrateConfig.php:33 getValueString()",
+        "  lib/Migration/MigrateConfig.php:35 setValueString()",
+        "  lib/Service/ModuleConfigService.php:28 getValueString()",
+        "  lib/Service/ModuleConfigService.php:32 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/leiterrunde_schulungen/api/training-types  leiterrunde_schulungen.api\\trainingtypes.index  appinfo/routes.php:13 routes",
+        "GET /index.php/apps/leiterrunde_schulungen/api/training-types/approver-options  leiterrunde_schulungen.api\\trainingtypes.approveroptions  appinfo/routes.php:15 routes",
+        "GET /index.php/apps/leiterrunde_schulungen/api/organisations  leiterrunde_schulungen.api\\organisations.index  appinfo/routes.php:18 routes",
+        "GET /index.php/apps/leiterrunde_schulungen/api/training/status  leiterrunde_schulungen.api\\training.status  appinfo/routes.php:22 routes",
+        "GET /index.php/apps/leiterrunde_schulungen/api/training/check  leiterrunde_schulungen.api\\training.check  appinfo/routes.php:23 routes",
+        "GET /index.php/apps/leiterrunde_schulungen/api/training-sessions  leiterrunde_schulungen.api\\trainingrecords.sessions  appinfo/routes.php:25 routes",
+        "GET /index.php/apps/leiterrunde_schulungen/api/training-records  leiterrunde_schulungen.api\\trainingrecords.index  appinfo/routes.php:28 routes",
+        "GET /index.php/apps/leiterrunde_schulungen/api/settings  leiterrunde_schulungen.api\\settings.show  appinfo/routes.php:39 routes"
+      ],
+      "lines": [
+        "Nothing in the app names 8 GET routes outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/leiterrunde_schulungen/api/training-types  leiterrunde_schulungen.api\\trainingtypes.index  appinfo/routes.php:13 routes",
+        "  GET /index.php/apps/leiterrunde_schulungen/api/training-types/approver-options  leiterrunde_schulungen.api\\trainingtypes.approveroptions  appinfo/routes.php:15 routes",
+        "  GET /index.php/apps/leiterrunde_schulungen/api/organisations  leiterrunde_schulungen.api\\organisations.index  appinfo/routes.php:18 routes",
+        "  GET /index.php/apps/leiterrunde_schulungen/api/training/status  leiterrunde_schulungen.api\\training.status  appinfo/routes.php:22 routes",
+        "  GET /index.php/apps/leiterrunde_schulungen/api/training/check  leiterrunde_schulungen.api\\training.check  appinfo/routes.php:23 routes",
+        "  GET /index.php/apps/leiterrunde_schulungen/api/training-sessions  leiterrunde_schulungen.api\\trainingrecords.sessions  appinfo/routes.php:25 routes",
+        "  GET /index.php/apps/leiterrunde_schulungen/api/training-records  leiterrunde_schulungen.api\\trainingrecords.index  appinfo/routes.php:28 routes",
+        "  GET /index.php/apps/leiterrunde_schulungen/api/settings  leiterrunde_schulungen.api\\settings.show  appinfo/routes.php:39 routes"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version1000Date20261211000000.php:25 a column of lr_training_types whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version1000Date20261211000000.php:25 a column of lr_training_types whose name is no constant"
+      ]
+    }
+  ],
+  "endpoints": 29,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/organisations",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\OrganisationsController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/organisations",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\OrganisationsController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/organisations/{id}",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\OrganisationsController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/organisations/{id}",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\OrganisationsController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/persons/{id}/training-status",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingController::personStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/settings",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\SettingsController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/settings",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\SettingsController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::show",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}/approve",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::approve",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}/file",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::deleteFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}/file",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::file",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}/file",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::uploadFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}/reject",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::reject",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-records/{id}/reopen",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::reopen",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-sessions",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::sessions",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-sessions",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::createSession",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-sessions/{id}",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingRecordsController::session",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-types",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingTypesController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-types",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingTypesController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-types/{id}",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingTypesController::destroy",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-types/{id}",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingTypesController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training-types/approver-options",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingTypesController::approverOptions",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training/check",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingController::check",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/leiterrunde_schulungen/api/training/status",
+      "target": "OCA\\LeiterrundeSchulungen\\Controller\\Api\\TrainingController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Flzibf\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:98 OC\\CapabilitiesManager",
+        "lib/Listener/StandaloneNavigationListener.php:35 OC\\CapabilitiesManager",
+        "templates/index.php:16 OC\\Security\\CSP\\ContentSecurityPolicyNonceManager"
+      ],
+      "lines": [
+        "3 uses of the private API of the server in 3 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/AppInfo/Application.php:98 OC\\CapabilitiesManager",
+        "  lib/Listener/StandaloneNavigationListener.php:35 OC\\CapabilitiesManager",
+        "  templates/index.php:16 OC\\Security\\CSP\\ContentSecurityPolicyNonceManager"
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/flzibf/api/ibf-sync/webhook  flzibf.ibfwebhook.webhook  appinfo/routes.php:11 routes",
+        "POST /index.php/apps/flzibf/api/ibf-sync/health  flzibf.ibfwebhook.health  appinfo/routes.php:12 routes",
+        "GET /index.php/apps/flzibf/api/ibf/anmeldungen  flzibf.ibf.anmeldungen  appinfo/routes.php:15 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 3 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 15 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/flzibf/api/ibf-sync/webhook  flzibf.ibfwebhook.webhook  appinfo/routes.php:11 routes",
+        "  POST /index.php/apps/flzibf/api/ibf-sync/health  flzibf.ibfwebhook.health  appinfo/routes.php:12 routes",
+        "  GET /index.php/apps/flzibf/api/ibf/anmeldungen  flzibf.ibf.anmeldungen  appinfo/routes.php:15 routes"
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/partials/frontend/panel-ibf.php:29 style= attribute"
+      ],
+      "lines": [
+        "1 inline style in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/partials/frontend/panel-ibf.php:29 style= attribute"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Sync/IbfSyncSignature.php:39 time()",
+        "lib/Sync/IbfSyncSignature.php:53 time()",
+        "lib/Sync/IbfSyncSignature.php:66 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 3 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Sync/IbfSyncSignature.php:39 time()",
+        "  lib/Sync/IbfSyncSignature.php:53 time()",
+        "  lib/Sync/IbfSyncSignature.php:66 time()"
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/AuthorizationService.php:69 getValueString()",
+        "lib/Service/IbfDemoPackService.php:69 getValueBool()",
+        "lib/Service/IbfDemoPackService.php:73 setValueBool()",
+        "lib/Service/RoleSettingsService.php:40 getValueString()",
+        "lib/Service/RoleSettingsService.php:51 getValueString()",
+        "lib/Service/RoleSettingsService.php:92 setValueString()",
+        "lib/Sync/IbfSyncConfig.php:23 getValueString()",
+        "lib/Sync/IbfSyncConfig.php:27 getValueString()",
+        "lib/Sync/IbfSyncConfig.php:31 getValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 9 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/AuthorizationService.php:69 getValueString()",
+        "  lib/Service/IbfDemoPackService.php:69 getValueBool()",
+        "  lib/Service/IbfDemoPackService.php:73 setValueBool()",
+        "  lib/Service/RoleSettingsService.php:40 getValueString()",
+        "  lib/Service/RoleSettingsService.php:51 getValueString()",
+        "  lib/Service/RoleSettingsService.php:92 setValueString()",
+        "  lib/Sync/IbfSyncConfig.php:23 getValueString()",
+        "  lib/Sync/IbfSyncConfig.php:27 getValueString()",
+        "  lib/Sync/IbfSyncConfig.php:31 getValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "controller-method-unrouted",
+      "level": "info",
+      "places": [
+        "lib/Controller/IbfWebhookController.php:72 OCA\\Flzibf\\Controller\\IbfWebhookController::process()"
+      ],
+      "lines": [
+        "1 public method of a controller is reached by no route.",
+        "  lib/Controller/IbfWebhookController.php:72 OCA\\Flzibf\\Controller\\IbfWebhookController::process()"
+      ]
+    }
+  ],
+  "endpoints": 17,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzibf/",
+      "target": "OCA\\Flzibf\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:7 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzibf/api/admin/demo-pack/cleanup",
+      "target": "OCA\\Flzibf\\Controller\\DemoAdminController::cleanup",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzibf/api/admin/demo-pack/install",
+      "target": "OCA\\Flzibf\\Controller\\DemoAdminController::install",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzibf/api/admin/full-access",
+      "target": "OCA\\Flzibf\\Controller\\TemporaryAdminAccessController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzibf/api/admin/full-access",
+      "target": "OCA\\Flzibf\\Controller\\TemporaryAdminAccessController::activate",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzibf/api/admin/full-access/{targetUid}",
+      "target": "OCA\\Flzibf\\Controller\\TemporaryAdminAccessController::revoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzibf/api/ibf-sync/health",
+      "target": "OCA\\Flzibf\\Controller\\IbfWebhookController::health",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzibf/api/ibf-sync/webhook",
+      "target": "OCA\\Flzibf\\Controller\\IbfWebhookController::webhook",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzibf/api/ibf/anmeldungen",
+      "target": "OCA\\Flzibf\\Controller\\IbfController::anmeldungen",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzibf/api/ibf/anmeldungen/{wpAnmeldungId}/status",
+      "target": "OCA\\Flzibf\\Controller\\IbfController::updateAnmeldungStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzibf/api/ibf/fortbildungen",
+      "target": "OCA\\Flzibf\\Controller\\IbfController::fortbildungen",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzibf/api/ibf/fortbildungen",
+      "target": "OCA\\Flzibf\\Controller\\IbfController::createFortbildung",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzibf/api/ibf/fortbildungen/{wpPostId}",
+      "target": "OCA\\Flzibf\\Controller\\IbfController::deleteFortbildung",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzibf/api/ibf/fortbildungen/{wpPostId}",
+      "target": "OCA\\Flzibf\\Controller\\IbfController::updateFortbildung",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzibf/api/ibf/sync/pull",
+      "target": "OCA\\Flzibf\\Controller\\IbfController::pullInitial",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\Flzibf\\Capability\\ProductFamilyCapability",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:59",
+      "kind": "capability"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\Flzibf\\Capability\\IbfParticipantCountsCapability",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:60",
+      "kind": "capability"
+    }
+  ]
+}

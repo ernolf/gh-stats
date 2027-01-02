@@ -1,0 +1,1019 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\NextSync\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Migration/Version11800Date20261211000000.php:33 OC",
+        "lib/Service/PlaceListService.php:40 OC",
+        "lib/Service/VideoTranscodeService.php:259 OC"
+      ],
+      "lines": [
+        "3 uses of the private API of the server in 3 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Migration/Version11800Date20261211000000.php:33 OC",
+        "  lib/Service/PlaceListService.php:40 OC",
+        "  lib/Service/VideoTranscodeService.php:259 OC"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Controller/PageController.php:90 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "lib/Migration/Version11800Date20261211000000.php:31 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Service/LibraryService.php:224 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/LibraryService.php:356 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "lib/Service/LivePhotoTagService.php:125 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "lib/Service/LivePhotoTagService.php:128 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "lib/Service/PeopleService.php:36 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "lib/Service/PhotosAlbumService.php:48 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "lib/Service/SetupService.php:133 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "lib/Service/SetupService.php:243 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "lib/Service/SetupService.php:248 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/SetupService.php:249 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly"
+      ],
+      "lines": [
+        "12 uses in 7 files of the public API that is deprecated in Nextcloud 34 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Controller/PageController.php:90 OCP\\AppFramework\\Http\\ContentSecurityPolicy: deprecated since Nextcloud 14; Use one of our stricter CSP policies",
+        "  lib/Migration/Version11800Date20261211000000.php:31 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Service/LibraryService.php:224 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/LibraryService.php:356 OCP\\IConfig::getUserValue(): deprecated since Nextcloud 33; use IUserConfig directly",
+        "  lib/Service/LivePhotoTagService.php:125 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "  lib/Service/LivePhotoTagService.php:128 OCP\\FilesMetadata\\IFilesMetadataManager::getMetadata(): deprecated since Nextcloud 34; use `getMetadataForNode` instead.",
+        "  lib/Service/PeopleService.php:36 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "  lib/Service/PhotosAlbumService.php:48 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "  lib/Service/SetupService.php:133 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "  lib/Service/SetupService.php:243 OCP\\App\\IAppManager::isInstalled(): deprecated since Nextcloud 32; Use either self::isEnabledForUser or self::isEnabledForAnyone",
+        "  lib/Service/SetupService.php:248 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/SetupService.php:249 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Service/ChangeLogService.php:211",
+        "lib/Service/HashService.php:623",
+        "lib/Service/LibraryService.php:824",
+        "lib/Service/MediaIndexService.php:195",
+        "lib/Service/MediaIndexService.php:340",
+        "lib/Service/MediaIndexService.php:370",
+        "lib/Service/PeopleService.php:310",
+        "lib/Service/PhotosAlbumService.php:260"
+      ],
+      "lines": [
+        "8 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Service/ChangeLogService.php:211",
+        "  lib/Service/HashService.php:623",
+        "  lib/Service/LibraryService.php:824",
+        "  lib/Service/MediaIndexService.php:195",
+        "  lib/Service/MediaIndexService.php:340",
+        "  lib/Service/MediaIndexService.php:370",
+        "  lib/Service/PeopleService.php:310",
+        "  lib/Service/PhotosAlbumService.php:260"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/BackfillJob.php:41 time()",
+        "lib/BackgroundJob/BackfillJob.php:65 time()",
+        "lib/BackgroundJob/BackfillJob.php:72 time()",
+        "lib/BackgroundJob/BackfillJob.php:74 time()",
+        "lib/BackgroundJob/BackfillJob.php:83 time()",
+        "lib/BackgroundJob/HashQueueJob.php:37 time()",
+        "lib/BackgroundJob/HashQueueJob.php:40 time()",
+        "lib/BackgroundJob/HashQueueJob.php:55 time()",
+        "lib/Command/HashCommand.php:110 time()",
+        "lib/Command/HashCommand.php:175 time()",
+        "lib/Command/StatusCommand.php:144 time()",
+        "lib/Controller/AdminController.php:56 time()",
+        "lib/Controller/ClientLogController.php:41 time()",
+        "lib/Service/ActivityService.php:32 time()",
+        "lib/Service/ActivityService.php:32 time()",
+        "lib/Service/ActivityService.php:41 time()",
+        "lib/Service/ActivityService.php:64 time()",
+        "lib/Service/ActivityService.php:69 time()",
+        "lib/Service/ActivityService.php:81 time()",
+        "lib/Service/ActivityService.php:89 time()",
+        "lib/Service/ActivityService.php:114 time()",
+        "lib/Service/ActivityService.php:117 time()",
+        "lib/Service/AlbumService.php:163 time()",
+        "lib/Service/AlbumService.php:182 time()",
+        "lib/Service/AlbumService.php:216 time()",
+        "lib/Service/AlbumService.php:278 time()",
+        "lib/Service/AlbumService.php:319 time()",
+        "lib/Service/BlurhashService.php:100 time()",
+        "lib/Service/BlurhashService.php:102 time()",
+        "lib/Service/FullCheckService.php:37 time()",
+        "lib/Service/FullCheckService.php:46 time()",
+        "lib/Service/FullCheckService.php:72 time()",
+        "lib/Service/FullCheckService.php:75 time()",
+        "lib/Service/FullCheckService.php:79 time()",
+        "lib/Service/FullCheckService.php:90 time()",
+        "lib/Service/HashQueue.php:27 time()",
+        "lib/Service/HashService.php:239 time()",
+        "lib/Service/HashService.php:675 time()",
+        "lib/Service/HashService.php:687 time()",
+        "lib/Service/HashService.php:695 time()",
+        "lib/Service/IndexPriorityService.php:37 time()",
+        "lib/Service/IndexPriorityService.php:53 time()",
+        "lib/Service/LivePhotoTagService.php:55 time()",
+        "lib/Service/LivePhotoTagService.php:57 time()",
+        "lib/Service/LocationStatsService.php:33 time()",
+        "lib/Service/LocationStatsService.php:144 time()",
+        "lib/Service/MediaIndexService.php:82 time()",
+        "lib/Service/MediaIndexService.php:210 time()",
+        "lib/Service/MediaIndexService.php:211 time()",
+        "lib/Service/PhotosAlbumService.php:336 time()",
+        "lib/Service/PhotosAlbumService.php:346 time()",
+        "lib/Service/PhotosAlbumService.php:395 time()",
+        "lib/Service/PlaceListService.php:148 time()",
+        "lib/Service/SetupService.php:153 time()",
+        "lib/Service/SmartAlbumService.php:75 time()",
+        "lib/Service/SmartAlbumService.php:133 time()",
+        "lib/Service/StatsService.php:57 time()",
+        "lib/Service/StatsService.php:58 time()",
+        "lib/Service/VideoMetaReader.php:107 time()",
+        "lib/Service/VideoTranscodeService.php:222 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 60 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/BackgroundJob/BackfillJob.php:41 time()",
+        "  lib/BackgroundJob/BackfillJob.php:65 time()",
+        "  lib/BackgroundJob/BackfillJob.php:72 time()",
+        "  lib/BackgroundJob/BackfillJob.php:74 time()",
+        "  lib/BackgroundJob/BackfillJob.php:83 time()",
+        "  lib/BackgroundJob/HashQueueJob.php:37 time()",
+        "  lib/BackgroundJob/HashQueueJob.php:40 time()",
+        "  lib/BackgroundJob/HashQueueJob.php:55 time()",
+        "  lib/Command/HashCommand.php:110 time()",
+        "  lib/Command/HashCommand.php:175 time()",
+        "  lib/Command/StatusCommand.php:144 time()",
+        "  lib/Controller/AdminController.php:56 time()",
+        "  lib/Controller/ClientLogController.php:41 time()",
+        "  lib/Service/ActivityService.php:32 time()",
+        "  lib/Service/ActivityService.php:32 time()",
+        "  lib/Service/ActivityService.php:41 time()",
+        "  lib/Service/ActivityService.php:64 time()",
+        "  lib/Service/ActivityService.php:69 time()",
+        "  lib/Service/ActivityService.php:81 time()",
+        "  lib/Service/ActivityService.php:89 time()",
+        "  lib/Service/ActivityService.php:114 time()",
+        "  lib/Service/ActivityService.php:117 time()",
+        "  lib/Service/AlbumService.php:163 time()",
+        "  lib/Service/AlbumService.php:182 time()",
+        "  lib/Service/AlbumService.php:216 time()",
+        "  lib/Service/AlbumService.php:278 time()",
+        "  lib/Service/AlbumService.php:319 time()",
+        "  lib/Service/BlurhashService.php:100 time()",
+        "  lib/Service/BlurhashService.php:102 time()",
+        "  lib/Service/FullCheckService.php:37 time()",
+        "  lib/Service/FullCheckService.php:46 time()",
+        "  lib/Service/FullCheckService.php:72 time()",
+        "  lib/Service/FullCheckService.php:75 time()",
+        "  lib/Service/FullCheckService.php:79 time()",
+        "  lib/Service/FullCheckService.php:90 time()",
+        "  lib/Service/HashQueue.php:27 time()",
+        "  lib/Service/HashService.php:239 time()",
+        "  lib/Service/HashService.php:675 time()",
+        "  lib/Service/HashService.php:687 time()",
+        "  lib/Service/HashService.php:695 time()",
+        "  lib/Service/IndexPriorityService.php:37 time()",
+        "  lib/Service/IndexPriorityService.php:53 time()",
+        "  lib/Service/LivePhotoTagService.php:55 time()",
+        "  lib/Service/LivePhotoTagService.php:57 time()",
+        "  lib/Service/LocationStatsService.php:33 time()",
+        "  lib/Service/LocationStatsService.php:144 time()",
+        "  lib/Service/MediaIndexService.php:82 time()",
+        "  lib/Service/MediaIndexService.php:210 time()",
+        "  lib/Service/MediaIndexService.php:211 time()",
+        "  lib/Service/PhotosAlbumService.php:336 time()",
+        "  lib/Service/PhotosAlbumService.php:346 time()",
+        "  lib/Service/PhotosAlbumService.php:395 time()",
+        "  lib/Service/PlaceListService.php:148 time()",
+        "  lib/Service/SetupService.php:153 time()",
+        "  lib/Service/SmartAlbumService.php:75 time()",
+        "  lib/Service/SmartAlbumService.php:133 time()",
+        "  lib/Service/StatsService.php:57 time()",
+        "  lib/Service/StatsService.php:58 time()",
+        "  lib/Service/VideoMetaReader.php:107 time()",
+        "  lib/Service/VideoTranscodeService.php:222 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 57
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version11300Date20261127000000.php:36 setValueInt()",
+        "lib/Migration/Version11500Date20261208000000.php:22 hasKey()",
+        "lib/Migration/Version11500Date20261208000000.php:23 setValueInt()",
+        "lib/Service/ActivityService.php:59 setValueString()",
+        "lib/Service/ActivityService.php:64 setValueInt()",
+        "lib/Service/ActivityService.php:75 setValueString()",
+        "lib/Service/ActivityService.php:88 getValueString()",
+        "lib/Service/ActivityService.php:94 getValueString()",
+        "lib/Service/ActivityService.php:96 getValueInt()",
+        "lib/Service/ActivityService.php:102 getValueString()",
+        "lib/Service/ActivityService.php:109 setValueString()",
+        "lib/Service/ActivityService.php:118 setValueString()",
+        "lib/Service/BlurhashService.php:91 getValueInt()",
+        "lib/Service/BlurhashService.php:103 getValueInt()",
+        "lib/Service/BlurhashService.php:115 setValueInt()",
+        "lib/Service/BlurhashService.php:134 setValueInt()",
+        "lib/Service/ChangeLogService.php:308 setValueInt()",
+        "lib/Service/ChangeLogService.php:314 getValueInt()",
+        "lib/Service/ChangeLogService.php:319 getValueString()",
+        "lib/Service/ChangeLogService.php:322 setValueString()",
+        "lib/Service/FullCheckService.php:27 getValueString()",
+        "lib/Service/FullCheckService.php:32 setValueString()",
+        "lib/Service/IndexPriorityService.php:25 getValueString()",
+        "lib/Service/IndexPriorityService.php:30 setValueString()",
+        "lib/Service/LivePhotoTagService.php:46 getValueInt()",
+        "lib/Service/LivePhotoTagService.php:58 getValueInt()",
+        "lib/Service/LivePhotoTagService.php:61 setValueInt()",
+        "lib/Service/LivePhotoTagService.php:65 setValueInt()",
+        "lib/Service/LocationStatsService.php:32 getValueString()",
+        "lib/Service/LocationStatsService.php:38 setValueString()",
+        "lib/Service/MapTilesService.php:27 getValueString()",
+        "lib/Service/MapTilesService.php:34 getValueString()",
+        "lib/Service/MapTilesService.php:46 getValueString()",
+        "lib/Service/MapTilesService.php:51 setValueString()",
+        "lib/Service/MapTilesService.php:57 setValueString()",
+        "lib/Service/MapTilesService.php:64 setValueString()",
+        "lib/Service/MapTilesService.php:65 setValueString()",
+        "lib/Service/SetupService.php:248 getAppValue()",
+        "lib/Service/SetupService.php:249 getAppValue()",
+        "lib/Service/VideoTranscodeService.php:42 getValueString()",
+        "lib/Service/VideoTranscodeService.php:46 getValueString()",
+        "lib/Service/VideoTranscodeService.php:51 setValueString()",
+        "lib/Service/VideoTranscodeService.php:52 setValueString()",
+        "lib/Service/VideoTranscodeService.php:105 getValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 44 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Migration/Version11300Date20261127000000.php:36 setValueInt()",
+        "  lib/Migration/Version11500Date20261208000000.php:22 hasKey()",
+        "  lib/Migration/Version11500Date20261208000000.php:23 setValueInt()",
+        "  lib/Service/ActivityService.php:59 setValueString()",
+        "  lib/Service/ActivityService.php:64 setValueInt()",
+        "  lib/Service/ActivityService.php:75 setValueString()",
+        "  lib/Service/ActivityService.php:88 getValueString()",
+        "  lib/Service/ActivityService.php:94 getValueString()",
+        "  lib/Service/ActivityService.php:96 getValueInt()",
+        "  lib/Service/ActivityService.php:102 getValueString()",
+        "  lib/Service/ActivityService.php:109 setValueString()",
+        "  lib/Service/ActivityService.php:118 setValueString()",
+        "  lib/Service/BlurhashService.php:91 getValueInt()",
+        "  lib/Service/BlurhashService.php:103 getValueInt()",
+        "  lib/Service/BlurhashService.php:115 setValueInt()",
+        "  lib/Service/BlurhashService.php:134 setValueInt()",
+        "  lib/Service/ChangeLogService.php:308 setValueInt()",
+        "  lib/Service/ChangeLogService.php:314 getValueInt()",
+        "  lib/Service/ChangeLogService.php:319 getValueString()",
+        "  lib/Service/ChangeLogService.php:322 setValueString()",
+        "  lib/Service/FullCheckService.php:27 getValueString()",
+        "  lib/Service/FullCheckService.php:32 setValueString()",
+        "  lib/Service/IndexPriorityService.php:25 getValueString()",
+        "  lib/Service/IndexPriorityService.php:30 setValueString()",
+        "  lib/Service/LivePhotoTagService.php:46 getValueInt()",
+        "  lib/Service/LivePhotoTagService.php:58 getValueInt()",
+        "  lib/Service/LivePhotoTagService.php:61 setValueInt()",
+        "  lib/Service/LivePhotoTagService.php:65 setValueInt()",
+        "  lib/Service/LocationStatsService.php:32 getValueString()",
+        "  lib/Service/LocationStatsService.php:38 setValueString()",
+        "  lib/Service/MapTilesService.php:27 getValueString()",
+        "  lib/Service/MapTilesService.php:34 getValueString()",
+        "  lib/Service/MapTilesService.php:46 getValueString()",
+        "  lib/Service/MapTilesService.php:51 setValueString()",
+        "  lib/Service/MapTilesService.php:57 setValueString()",
+        "  lib/Service/MapTilesService.php:64 setValueString()",
+        "  lib/Service/MapTilesService.php:65 setValueString()",
+        "  lib/Service/SetupService.php:248 getAppValue()",
+        "  lib/Service/SetupService.php:249 getAppValue()",
+        "  lib/Service/VideoTranscodeService.php:42 getValueString()",
+        "  lib/Service/VideoTranscodeService.php:46 getValueString()",
+        "  lib/Service/VideoTranscodeService.php:51 setValueString()",
+        "  lib/Service/VideoTranscodeService.php:52 setValueString()",
+        "  lib/Service/VideoTranscodeService.php:105 getValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 41
+        }
+      ]
+    },
+    {
+      "id": "ocs-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /ocs/v2.php/apps/nextsync/api/v1/status  ocs.nextsync.hash.status  appinfo/routes.php:48 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/check  ocs.nextsync.hash.check  appinfo/routes.php:49 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/index  ocs.nextsync.hash.index  appinfo/routes.php:50 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/media  ocs.nextsync.feed.media  appinfo/routes.php:51 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/photos/days  ocs.nextsync.photos.days  appinfo/routes.php:54 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/photos  ocs.nextsync.photos.list  appinfo/routes.php:55 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/photos/items  ocs.nextsync.photos.items  appinfo/routes.php:56 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/photos/edit  ocs.nextsync.photos.edit  appinfo/routes.php:57 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/photos/favorite  ocs.nextsync.photos.favorite  appinfo/routes.php:58 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/duplicates  ocs.nextsync.photos.duplicates  appinfo/routes.php:59 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/client-error  ocs.nextsync.client_log.report  appinfo/routes.php:60 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/photos/archive  ocs.nextsync.photos.archive  appinfo/routes.php:61 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/map  ocs.nextsync.photos.map  appinfo/routes.php:62 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/map/clusters  ocs.nextsync.photos.mapclusters  appinfo/routes.php:63 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/map/start  ocs.nextsync.photos.mapstart  appinfo/routes.php:64 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/folders  ocs.nextsync.photos.folders  appinfo/routes.php:65 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/people  ocs.nextsync.photos.people  appinfo/routes.php:66 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/people/{id}/faces  ocs.nextsync.photos.personfaces  appinfo/routes.php:68 ocs",
+        "PUT /ocs/v2.php/apps/nextsync/api/v1/people/{id}/cover  ocs.nextsync.photos.personcover  appinfo/routes.php:69 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/people/{id}/merge  ocs.nextsync.photos.personmerge  appinfo/routes.php:70 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/people/{id}/remove  ocs.nextsync.photos.personremove  appinfo/routes.php:71 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/tags  ocs.nextsync.photos.tags  appinfo/routes.php:72 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/places  ocs.nextsync.photos.places  appinfo/routes.php:73 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/places/search  ocs.nextsync.photos.placesearch  appinfo/routes.php:74 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/search  ocs.nextsync.photos.search  appinfo/routes.php:75 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/albums  ocs.nextsync.album.index  appinfo/routes.php:78 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/albums  ocs.nextsync.album.create  appinfo/routes.php:79 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/albums/{id}/files  ocs.nextsync.album.addfiles  appinfo/routes.php:83 ocs",
+        "PUT /ocs/v2.php/apps/nextsync/api/v1/albums/{id}/shares  ocs.nextsync.album.setshares  appinfo/routes.php:85 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/albums/{id}/link  ocs.nextsync.album.createlink  appinfo/routes.php:86 ocs",
+        "DELETE /ocs/v2.php/apps/nextsync/api/v1/albums/{id}/link  ocs.nextsync.album.deletelink  appinfo/routes.php:87 ocs",
+        "GET /ocs/v2.php/apps/nextsync/api/v1/smart-albums  ocs.nextsync.smart_album.index  appinfo/routes.php:90 ocs",
+        "POST /ocs/v2.php/apps/nextsync/api/v1/smart-albums  ocs.nextsync.smart_album.create  appinfo/routes.php:91 ocs"
+      ],
+      "lines": [
+        "Nothing in the app calls 33 OCS routes. OCS is there for clients outside the app, so this is no defect in itself.",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/status  ocs.nextsync.hash.status  appinfo/routes.php:48 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/check  ocs.nextsync.hash.check  appinfo/routes.php:49 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/index  ocs.nextsync.hash.index  appinfo/routes.php:50 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/media  ocs.nextsync.feed.media  appinfo/routes.php:51 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/photos/days  ocs.nextsync.photos.days  appinfo/routes.php:54 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/photos  ocs.nextsync.photos.list  appinfo/routes.php:55 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/photos/items  ocs.nextsync.photos.items  appinfo/routes.php:56 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/photos/edit  ocs.nextsync.photos.edit  appinfo/routes.php:57 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/photos/favorite  ocs.nextsync.photos.favorite  appinfo/routes.php:58 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/duplicates  ocs.nextsync.photos.duplicates  appinfo/routes.php:59 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/client-error  ocs.nextsync.client_log.report  appinfo/routes.php:60 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/photos/archive  ocs.nextsync.photos.archive  appinfo/routes.php:61 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/map  ocs.nextsync.photos.map  appinfo/routes.php:62 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/map/clusters  ocs.nextsync.photos.mapclusters  appinfo/routes.php:63 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/map/start  ocs.nextsync.photos.mapstart  appinfo/routes.php:64 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/folders  ocs.nextsync.photos.folders  appinfo/routes.php:65 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/people  ocs.nextsync.photos.people  appinfo/routes.php:66 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/people/{id}/faces  ocs.nextsync.photos.personfaces  appinfo/routes.php:68 ocs",
+        "  PUT /ocs/v2.php/apps/nextsync/api/v1/people/{id}/cover  ocs.nextsync.photos.personcover  appinfo/routes.php:69 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/people/{id}/merge  ocs.nextsync.photos.personmerge  appinfo/routes.php:70 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/people/{id}/remove  ocs.nextsync.photos.personremove  appinfo/routes.php:71 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/tags  ocs.nextsync.photos.tags  appinfo/routes.php:72 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/places  ocs.nextsync.photos.places  appinfo/routes.php:73 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/places/search  ocs.nextsync.photos.placesearch  appinfo/routes.php:74 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/search  ocs.nextsync.photos.search  appinfo/routes.php:75 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/albums  ocs.nextsync.album.index  appinfo/routes.php:78 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/albums  ocs.nextsync.album.create  appinfo/routes.php:79 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/albums/{id}/files  ocs.nextsync.album.addfiles  appinfo/routes.php:83 ocs",
+        "  PUT /ocs/v2.php/apps/nextsync/api/v1/albums/{id}/shares  ocs.nextsync.album.setshares  appinfo/routes.php:85 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/albums/{id}/link  ocs.nextsync.album.createlink  appinfo/routes.php:86 ocs",
+        "  DELETE /ocs/v2.php/apps/nextsync/api/v1/albums/{id}/link  ocs.nextsync.album.deletelink  appinfo/routes.php:87 ocs",
+        "  GET /ocs/v2.php/apps/nextsync/api/v1/smart-albums  ocs.nextsync.smart_album.index  appinfo/routes.php:90 ocs",
+        "  POST /ocs/v2.php/apps/nextsync/api/v1/smart-albums  ocs.nextsync.smart_album.create  appinfo/routes.php:91 ocs"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 30
+        }
+      ]
+    },
+    {
+      "id": "openapi-missing",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "The app has 39 OCS routes and no openapi.json. Clients of OCS are generated from such a specification, and nothing else tells them what these routes take and return."
+      ]
+    }
+  ],
+  "endpoints": 64,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/",
+      "target": "OCA\\NextSync\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/full-check",
+      "target": "OCA\\NextSync\\Controller\\AdminController::startFullCheck",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/full-check/stop",
+      "target": "OCA\\NextSync\\Controller\\AdminController::stopFullCheck",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/location",
+      "target": "OCA\\NextSync\\Controller\\AdminController::refreshLocation",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/map",
+      "target": "OCA\\NextSync\\Controller\\AdminController::saveMap",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/places",
+      "target": "OCA\\NextSync\\Controller\\AdminController::updatePlaces",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/retry-failed",
+      "target": "OCA\\NextSync\\Controller\\AdminController::retryFailed",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/run",
+      "target": "OCA\\NextSync\\Controller\\AdminController::run",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/admin/setup",
+      "target": "OCA\\NextSync\\Controller\\AdminController::setup",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/admin/status",
+      "target": "OCA\\NextSync\\Controller\\AdminController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/admin/users",
+      "target": "OCA\\NextSync\\Controller\\AdminController::users",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/video",
+      "target": "OCA\\NextSync\\Controller\\AdminController::saveVideo",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/nextsync/admin/video/clear",
+      "target": "OCA\\NextSync\\Controller\\AdminController::clearVideo",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/album/{id}/file/{fileId}",
+      "target": "OCA\\NextSync\\Controller\\MediaController::albumFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/album/{id}/preview/{fileId}",
+      "target": "OCA\\NextSync\\Controller\\MediaController::albumPreview",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/file/{fileId}",
+      "target": "OCA\\NextSync\\Controller\\MediaController::ownFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/s/{token}",
+      "target": "OCA\\NextSync\\Controller\\PageController::publicAlbum",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/s/{token}/album",
+      "target": "OCA\\NextSync\\Controller\\MediaController::publicAlbum",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/s/{token}/days",
+      "target": "OCA\\NextSync\\Controller\\MediaController::publicDays",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/s/{token}/file/{fileId}",
+      "target": "OCA\\NextSync\\Controller\\MediaController::publicFile",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/s/{token}/photos",
+      "target": "OCA\\NextSync\\Controller\\MediaController::publicPhotos",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/s/{token}/preview/{fileId}",
+      "target": "OCA\\NextSync\\Controller\\MediaController::publicPreview",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/video/{fileId}/{name}",
+      "target": "OCA\\NextSync\\Controller\\VideoController::segment",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/nextsync/video/{fileId}/index.m3u8",
+      "target": "OCA\\NextSync\\Controller\\VideoController::playlist",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:78 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:79 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums/{id}",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:82 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums/{id}",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::show",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:80 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums/{id}",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::update",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:81 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums/{id}/files",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::addFiles",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:83 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums/{id}/files/remove",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::removeFiles",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:84 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums/{id}/link",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::deleteLink",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:87 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums/{id}/link",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::createLink",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:86 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/albums/{id}/shares",
+      "target": "OCA\\NextSync\\Controller\\AlbumController::setShares",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:85 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/check",
+      "target": "OCA\\NextSync\\Controller\\HashController::check",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:49 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/client-error",
+      "target": "OCA\\NextSync\\Controller\\ClientLogController::report",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:60 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/duplicates",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::duplicates",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:59 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/folders",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::folders",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:65 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/index",
+      "target": "OCA\\NextSync\\Controller\\HashController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:50 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/map",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::map",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:62 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/map/clusters",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::mapClusters",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:63 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/map/start",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::mapStart",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:64 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/media",
+      "target": "OCA\\NextSync\\Controller\\FeedController::media",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:51 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/people",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::people",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:66 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/people/{id}",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::renamePerson",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:67 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "PUT",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/people/{id}/cover",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::personCover",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:69 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/people/{id}/faces",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::personFaces",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:68 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/people/{id}/merge",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::personMerge",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:70 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/people/{id}/remove",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::personRemove",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:71 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/photos",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::list",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:55 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/photos/archive",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::archive",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:61 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/photos/days",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::days",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:54 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/photos/edit",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::edit",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:57 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/photos/favorite",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::favorite",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:58 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/photos/items",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::items",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:56 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/places",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::places",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:73 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/places/search",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::placeSearch",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:74 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/search",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::search",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:75 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/smart-albums",
+      "target": "OCA\\NextSync\\Controller\\SmartAlbumController::index",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:90 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "POST",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/smart-albums",
+      "target": "OCA\\NextSync\\Controller\\SmartAlbumController::create",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:91 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/smart-albums/{id}",
+      "target": "OCA\\NextSync\\Controller\\SmartAlbumController::destroy",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:92 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/status",
+      "target": "OCA\\NextSync\\Controller\\HashController::status",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:48 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/apps/nextsync/api/v1/tags",
+      "target": "OCA\\NextSync\\Controller\\PhotosController::tags",
+      "openapi": [
+        "default"
+      ],
+      "source": "appinfo/routes.php:72 ocs",
+      "kind": "OCS"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\NextSync\\Capabilities",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:50",
+      "kind": "capability"
+    }
+  ]
+}

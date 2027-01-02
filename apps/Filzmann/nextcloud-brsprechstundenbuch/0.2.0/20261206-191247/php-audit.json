@@ -1,0 +1,433 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\BrSprechstundenbuch\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "GET /index.php/apps/brsprechstundenbuch/api/vorschlaege  brsprechstundenbuch.api.vorschlaege  appinfo/routes.php:25 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 route outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 2 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  GET /index.php/apps/brsprechstundenbuch/api/vorschlaege  brsprechstundenbuch.api.vorschlaege  appinfo/routes.php:25 routes"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Repository/DbSprechstundenStore.php:63 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Repository/DbSprechstundenStore.php:159 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Repository/DbSprechstundenStore.php:203 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Repository/DbSprechstundenStore.php:348 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Repository/DbSprechstundenStore.php:411 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId"
+      ],
+      "lines": [
+        "5 uses in 1 file of the public API that is deprecated in Nextcloud 33 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Repository/DbSprechstundenStore.php:63 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Repository/DbSprechstundenStore.php:159 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Repository/DbSprechstundenStore.php:203 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Repository/DbSprechstundenStore.php:348 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Repository/DbSprechstundenStore.php:411 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Repository/DbSprechstundenStore.php:25",
+        "lib/Repository/DbSprechstundenStore.php:520"
+      ],
+      "lines": [
+        "2 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Repository/DbSprechstundenStore.php:25",
+        "  lib/Repository/DbSprechstundenStore.php:520"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/RetentionJob.php OCA\\BrSprechstundenbuch\\BackgroundJob\\RetentionJob"
+      ],
+      "lines": [
+        "1 timed job does not say whether it is time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/RetentionJob.php OCA\\BrSprechstundenbuch\\BackgroundJob\\RetentionJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/AnhangService.php:89 new DateTimeImmutable()",
+        "lib/Service/CalendarGateway.php:163 new DateTimeImmutable()",
+        "lib/Service/SprechstundenService.php:107 new DateTimeImmutable()",
+        "lib/Service/SprechstundenService.php:183 new DateTimeImmutable()",
+        "lib/Service/SprechstundenService.php:262 new DateTimeImmutable()",
+        "lib/Service/SprechstundenService.php:280 new DateTimeImmutable()",
+        "lib/Service/SprechstundenService.php:476 new DateTimeImmutable()",
+        "lib/Service/SprechstundenService.php:532 new DateTimeImmutable()",
+        "lib/Service/SprechstundenService.php:557 new DateTimeImmutable()",
+        "lib/Service/SprechstundenService.php:589 new DateTimeImmutable()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 10 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/AnhangService.php:89 new DateTimeImmutable()",
+        "  lib/Service/CalendarGateway.php:163 new DateTimeImmutable()",
+        "  lib/Service/SprechstundenService.php:107 new DateTimeImmutable()",
+        "  lib/Service/SprechstundenService.php:183 new DateTimeImmutable()",
+        "  lib/Service/SprechstundenService.php:262 new DateTimeImmutable()",
+        "  lib/Service/SprechstundenService.php:280 new DateTimeImmutable()",
+        "  lib/Service/SprechstundenService.php:476 new DateTimeImmutable()",
+        "  lib/Service/SprechstundenService.php:532 new DateTimeImmutable()",
+        "  lib/Service/SprechstundenService.php:557 new DateTimeImmutable()",
+        "  lib/Service/SprechstundenService.php:589 new DateTimeImmutable()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Service/BereichsKonfigurationService.php:56 getValueString()",
+        "lib/Service/BereichsKonfigurationService.php:70 getValueString()",
+        "lib/Service/BereichsKonfigurationService.php:146 getValueString()",
+        "lib/Service/BereichsKonfigurationService.php:252 setValueString()",
+        "lib/Service/BereichsKonfigurationService.php:253 setValueString()",
+        "lib/Service/GremiendatenRetentionSettings.php:42 getValueString()",
+        "lib/Service/GremiendatenRetentionSettings.php:75 setValueString()",
+        "lib/Service/MembershipSettings.php:89 getValueString()",
+        "lib/Service/MembershipSettings.php:112 setValueString()",
+        "lib/Service/RetentionService.php:106 setValueString()",
+        "lib/Service/TagKonfigurationService.php:44 getValueString()",
+        "lib/Service/TagKonfigurationService.php:60 getValueString()",
+        "lib/Service/TagKonfigurationService.php:94 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 13 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Service/BereichsKonfigurationService.php:56 getValueString()",
+        "  lib/Service/BereichsKonfigurationService.php:70 getValueString()",
+        "  lib/Service/BereichsKonfigurationService.php:146 getValueString()",
+        "  lib/Service/BereichsKonfigurationService.php:252 setValueString()",
+        "  lib/Service/BereichsKonfigurationService.php:253 setValueString()",
+        "  lib/Service/GremiendatenRetentionSettings.php:42 getValueString()",
+        "  lib/Service/GremiendatenRetentionSettings.php:75 setValueString()",
+        "  lib/Service/MembershipSettings.php:89 getValueString()",
+        "  lib/Service/MembershipSettings.php:112 setValueString()",
+        "  lib/Service/RetentionService.php:106 setValueString()",
+        "  lib/Service/TagKonfigurationService.php:44 getValueString()",
+        "  lib/Service/TagKonfigurationService.php:60 getValueString()",
+        "  lib/Service/TagKonfigurationService.php:94 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version000003Date202611290003.php:41 a column of brsprech_faelle whose name is no constant",
+        "lib/Migration/Version000003Date202611290003.php:49 a column of brsprech_faelle whose name is no constant",
+        "lib/Migration/Version000005Date202611280005.php:30 a column of brsprech_eintraege whose name is no constant",
+        "lib/Migration/Version000006Date202612020006.php:68 a column of brsprech_faelle whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version000003Date202611290003.php:41 a column of brsprech_faelle whose name is no constant",
+        "  lib/Migration/Version000003Date202611290003.php:49 a column of brsprech_faelle whose name is no constant",
+        "  lib/Migration/Version000005Date202611280005.php:30 a column of brsprech_eintraege whose name is no constant",
+        "  lib/Migration/Version000006Date202612020006.php:68 a column of brsprech_faelle whose name is no constant"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "endpoints": 32,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:3 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/admin/aufbewahrung/wiederaufnahme",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\MembershipAdminController::resume",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/admin/gremiendaten-retention",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\MembershipAdminController::saveRetention",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/admin/mitgliedschaft",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\MembershipAdminController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/admin/bereiche",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\AdminController::listBereiche",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/admin/bereiche",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\AdminController::setBereiche",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/admin/tags",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\AdminController::listTags",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/admin/tags",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\AdminController::setTags",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/brsprechstundenbuch/api/anhaenge/{id}",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::removeAnhang",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/anhaenge/{id}",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::getAnhang",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/brsprechstundenbuch/api/eintraege/{id}",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::updateEntry",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/eintraege/{id}/anhaenge",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::addAnhang",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/eintraege/{id}/kalendertermin",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::createKalendertermin",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/eintraege/{id}/korrektur",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::appendCorrection",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/faelle",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::listAllFaelle",
+      "openapi": [],
+      "source": "appinfo/routes.php:11 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/brsprechstundenbuch/api/faelle/{id}",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::updateFall",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/faelle/{id}/eintraege",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::listFallEntries",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/faelle/{id}/eintraege",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::assignEntryToFall",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/faelle/{id}/status",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::setFallStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/kalender",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::listKalender",
+      "openapi": [],
+      "source": "appinfo/routes.php:26 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::list",
+      "openapi": [],
+      "source": "appinfo/routes.php:4 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:5 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden/{id}",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:6 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden/{id}/abschluss",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::closeSprechstunde",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden/{id}/bearbeiter",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::addBearbeiter",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden/{id}/bearbeiter/{uid}",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::removeBearbeiter",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden/{id}/eintraege",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::listEntries",
+      "openapi": [],
+      "source": "appinfo/routes.php:7 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden/{id}/eintraege",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::createEntry",
+      "openapi": [],
+      "source": "appinfo/routes.php:8 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden/{id}/faelle",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::listFaelle",
+      "openapi": [],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/brsprechstundenbuch/api/sprechstunden/{id}/faelle",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::createFall",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/brsprechstundenbuch/api/vorschlaege",
+      "target": "OCA\\BrSprechstundenbuch\\Controller\\ApiController::vorschlaege",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\BrSprechstundenbuch\\Capability\\TagPoolCapability",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:36",
+      "kind": "capability"
+    }
+  ]
+}

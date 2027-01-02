@@ -1,0 +1,223 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\VdirSyncerUI\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "appinfo/register_command.php:35 OC::$server",
+        "appinfo/register_command.php:41 OC::$server"
+      ],
+      "lines": [
+        "2 uses of the private API of the server in 1 file. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  appinfo/register_command.php:35 OC::$server",
+        "  appinfo/register_command.php:41 OC::$server"
+      ]
+    },
+    {
+      "id": "ocp-since-above-min",
+      "level": "warn",
+      "uses": [
+        {
+          "place": "lib/Controller/ExternalVdirSyncerUIController.php:54",
+          "symbol": "OCP\\AppFramework\\Http\\Attribute\\NoCSRFRequired",
+          "majors": [
+            27,
+            36
+          ],
+          "missing": [
+            24,
+            25,
+            26
+          ]
+        },
+        {
+          "place": "lib/Controller/VdirSyncerUIController.php:86",
+          "symbol": "OCP\\AppFramework\\Http\\Attribute\\NoAdminRequired",
+          "majors": [
+            27,
+            36
+          ],
+          "missing": [
+            24,
+            25,
+            26
+          ]
+        },
+        {
+          "place": "lib/Controller/VdirSyncerUIController.php:87",
+          "symbol": "OCP\\AppFramework\\Http\\Attribute\\UseSession",
+          "majors": [
+            26,
+            36
+          ],
+          "missing": [
+            24,
+            25
+          ]
+        },
+        {
+          "place": "lib/Controller/VdirSyncerUIController.php:88",
+          "symbol": "OCP\\AppFramework\\Http\\Attribute\\BruteForceProtection",
+          "majors": [
+            27,
+            36
+          ],
+          "missing": [
+            24,
+            25,
+            26
+          ]
+        },
+        {
+          "place": "lib/Migration/RemoveUnsafeConfigs.php:108",
+          "symbol": "OCP\\DB\\IResult::fetchAllAssociative()",
+          "majors": [
+            33,
+            36
+          ],
+          "missing": [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        }
+      ],
+      "places": [
+        "lib/Controller/ExternalVdirSyncerUIController.php:54 OCP\\AppFramework\\Http\\Attribute\\NoCSRFRequired: there since Nextcloud 27, the app declares from 24",
+        "lib/Controller/VdirSyncerUIController.php:86 OCP\\AppFramework\\Http\\Attribute\\NoAdminRequired: there since Nextcloud 27, the app declares from 24",
+        "lib/Controller/VdirSyncerUIController.php:87 OCP\\AppFramework\\Http\\Attribute\\UseSession: there since Nextcloud 26, the app declares from 24",
+        "lib/Controller/VdirSyncerUIController.php:88 OCP\\AppFramework\\Http\\Attribute\\BruteForceProtection: there since Nextcloud 27, the app declares from 24",
+        "lib/Migration/RemoveUnsafeConfigs.php:108 OCP\\DB\\IResult::fetchAllAssociative(): there since Nextcloud 33, the app declares from 24"
+      ],
+      "lines": [
+        "5 uses in 3 files of the public API that the oldest majors of Nextcloud 24 to 36 do not have yet. Either min-version in appinfo/info.xml goes up, or the app does without it there.",
+        "ncmake's lint-ocp workflow fails on this.",
+        "  lib/Controller/ExternalVdirSyncerUIController.php:54 OCP\\AppFramework\\Http\\Attribute\\NoCSRFRequired: there since Nextcloud 27, the app declares from 24",
+        "  lib/Controller/VdirSyncerUIController.php:86 OCP\\AppFramework\\Http\\Attribute\\NoAdminRequired: there since Nextcloud 27, the app declares from 24",
+        "  lib/Controller/VdirSyncerUIController.php:87 OCP\\AppFramework\\Http\\Attribute\\UseSession: there since Nextcloud 26, the app declares from 24",
+        "  lib/Controller/VdirSyncerUIController.php:88 OCP\\AppFramework\\Http\\Attribute\\BruteForceProtection: there since Nextcloud 27, the app declares from 24",
+        "  lib/Migration/RemoveUnsafeConfigs.php:108 OCP\\DB\\IResult::fetchAllAssociative(): there since Nextcloud 33, the app declares from 24"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "dev-tools-in-root",
+      "level": "info",
+      "places": [],
+      "lines": [
+        "phpunit/phpunit is in require-dev of composer.json. The manual recommends a vendor-bin/ of bamarni/composer-bin-plugin per tool, so that the dependencies of a tool cannot conflict with those of the app."
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/TimedJob/Discoverer.php OCA\\VdirSyncerUI\\BackgroundJob\\TimedJob\\Discoverer",
+        "lib/BackgroundJob/TimedJob/Syncer.php OCA\\VdirSyncerUI\\BackgroundJob\\TimedJob\\Syncer"
+      ],
+      "lines": [
+        "2 timed jobs do not say whether they are time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/TimedJob/Discoverer.php OCA\\VdirSyncerUI\\BackgroundJob\\TimedJob\\Discoverer",
+        "  lib/BackgroundJob/TimedJob/Syncer.php OCA\\VdirSyncerUI\\BackgroundJob\\TimedJob\\Syncer"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Service/SyncerService.php:141 new DateTime()",
+        "lib/Service/SyncerService.php:173 new DateTime()",
+        "lib/Service/SyncerService.php:178 new DateTime()",
+        "lib/Service/SyncerService.php:209 new DateTime()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 4 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Service/SyncerService.php:141 new DateTime()",
+        "  lib/Service/SyncerService.php:173 new DateTime()",
+        "  lib/Service/SyncerService.php:178 new DateTime()",
+        "  lib/Service/SyncerService.php:209 new DateTime()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "link-unreferenced",
+      "level": "info",
+      "places": [
+        "GET /index.php/apps/vdirsyncerui/admin/all  vdirsyncerui.externalvdirsyncerui.index  appinfo/routes.php:44 routes"
+      ],
+      "lines": [
+        "Nothing in the app names 1 GET route outside OCS whose method switches the CSRF check off with NoCSRFRequired. Such a route is opened by a link or a bookmark, as a share link, a feed or the redirect of an old URL is, so this is no defect in itself.",
+        "  GET /index.php/apps/vdirsyncerui/admin/all  vdirsyncerui.externalvdirsyncerui.index  appinfo/routes.php:44 routes"
+      ]
+    }
+  ],
+  "endpoints": 5,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/vdirsyncerui/admin/all",
+      "target": "OCA\\VdirSyncerUI\\Controller\\ExternalVdirSyncerUIController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vdirsyncerui/personal/add",
+      "target": "OCA\\VdirSyncerUI\\Controller\\VdirSyncerUIController::add",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vdirsyncerui/personal/add/pair",
+      "target": "OCA\\VdirSyncerUI\\Controller\\VdirSyncerUIController::pair",
+      "openapi": [],
+      "source": "appinfo/routes.php:39 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vdirsyncerui/personal/delete",
+      "target": "OCA\\VdirSyncerUI\\Controller\\VdirSyncerUIController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/vdirsyncerui/personal/pair/delete",
+      "target": "OCA\\VdirSyncerUI\\Controller\\VdirSyncerUIController::deletePair",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    }
+  ]
+}

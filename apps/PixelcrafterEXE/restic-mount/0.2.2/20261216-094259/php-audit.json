@@ -1,0 +1,251 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\ResticMount\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Repository/RepositoryDetector.php:177 OC\\Files\\Storage\\Wrapper\\Wrapper",
+        "lib/Repository/RepositoryDetector.php:181 OC\\Files\\Storage\\Local",
+        "lib/Storage/ResticStorage.php:36 OC\\Files\\Storage\\Common"
+      ],
+      "lines": [
+        "3 uses of the private API of the server in 2 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Repository/RepositoryDetector.php:177 OC\\Files\\Storage\\Wrapper\\Wrapper",
+        "  lib/Repository/RepositoryDetector.php:181 OC\\Files\\Storage\\Local",
+        "  lib/Storage/ResticStorage.php:36 OC\\Files\\Storage\\Common"
+      ]
+    },
+    {
+      "id": "dav-without-preload",
+      "level": "warn",
+      "places": [
+        "lib/Dav/ResticRepositoryPropertyPlugin.php:35 OCA\\ResticMount\\Dav\\ResticRepositoryPropertyPlugin"
+      ],
+      "lines": [
+        "1 DAV plugin listens to propFind and not to preloadCollection, which the server emits from Nextcloud 32 on before it reads the children of a collection. Without that listener a PROPFIND with Depth above 0 runs the queries of the plugin once per child.",
+        "  lib/Dav/ResticRepositoryPropertyPlugin.php:35 OCA\\ResticMount\\Dav\\ResticRepositoryPropertyPlugin"
+      ]
+    },
+    {
+      "id": "boot-listener",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:44 injectFn()",
+        "lib/AppInfo/Application.php:50 injectFn()",
+        "lib/AppInfo/Application.php:54 injectFn()",
+        "lib/AppInfo/Application.php:74 injectFn()"
+      ],
+      "lines": [
+        "boot() registers a listener or takes a service from the container in 4 places. boot() runs once for every process of the server, so each of them is built on every request. registerEventListener() in register() builds a listener only when its event fires.",
+        "  lib/AppInfo/Application.php:44 injectFn()",
+        "  lib/AppInfo/Application.php:50 injectFn()",
+        "  lib/AppInfo/Application.php:54 injectFn()",
+        "  lib/AppInfo/Application.php:74 injectFn()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "POST /index.php/apps/restic_mount/detect  restic_mount.page.detect  appinfo/routes.php:12 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 1 route outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 2 files of the frontend source and in the navigation of info.xml. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  POST /index.php/apps/restic_mount/detect  restic_mount.page.detect  appinfo/routes.php:12 routes"
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/AppInfo/Application.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppInfo/Application.php:62 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppInfo/Application.php:65 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppInfo/Application.php:70 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/AppInfo/Application.php:71 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Listener/LoadAdditionalScriptsListener.php:36 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "lib/Repository/RepositoryDiscovery.php:75 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Repository/ResticRepository.php:54 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/ExpiryService.php:33 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/ExpiryService.php:39 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/MountActivityService.php:45 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/MountActivityService.php:53 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/WritablePermissionService.php:52 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Service/WritablePermissionService.php:72 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_CREATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_CREATE instead",
+        "lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_DELETE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_DELETE instead",
+        "lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "lib/Storage/ResticStorage.php:207 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "lib/Storage/ResticStorage.php:207 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead"
+      ],
+      "lines": [
+        "21 uses in 8 files of the public API that is deprecated in Nextcloud 31 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/AppInfo/Application.php:55 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppInfo/Application.php:62 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppInfo/Application.php:65 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppInfo/Application.php:70 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/AppInfo/Application.php:71 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Listener/LoadAdditionalScriptsListener.php:36 OCP\\Util::getVersion(): deprecated since Nextcloud 31; Use \\OCP\\ServerVersion::getVersion",
+        "  lib/Repository/RepositoryDiscovery.php:75 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Repository/ResticRepository.php:54 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/ExpiryService.php:33 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/ExpiryService.php:39 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/MountActivityService.php:45 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/MountActivityService.php:53 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/WritablePermissionService.php:52 OCP\\IConfig::getAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Service/WritablePermissionService.php:72 OCP\\IConfig::setAppValue(): deprecated since Nextcloud 29; Use IAppConfig directly",
+        "  lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_CREATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_CREATE instead",
+        "  lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_UPDATE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_UPDATE instead",
+        "  lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_DELETE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_DELETE instead",
+        "  lib/Storage/ResticStorage.php:202 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead",
+        "  lib/Storage/ResticStorage.php:207 OCP\\Constants::PERMISSION_READ: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_READ instead",
+        "  lib/Storage/ResticStorage.php:207 OCP\\Constants::PERMISSION_SHARE: deprecated since Nextcloud 13; Use \\OCP\\Constants::PERMISSION_SHARE instead"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 18
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/settings.php:24 style= attribute",
+        "templates/settings.php:27 style= attribute",
+        "templates/settings.php:50 style= attribute"
+      ],
+      "lines": [
+        "3 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/settings.php:24 style= attribute",
+        "  templates/settings.php:27 style= attribute",
+        "  templates/settings.php:50 style= attribute"
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/ExpireMounts.php OCA\\ResticMount\\BackgroundJob\\ExpireMounts"
+      ],
+      "lines": [
+        "1 timed job does not say whether it is time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/BackgroundJob/ExpireMounts.php OCA\\ResticMount\\BackgroundJob\\ExpireMounts"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/BackgroundJob/ExpireMounts.php:45 time()",
+        "lib/Service/MountActivityService.php:39 time()",
+        "lib/Storage/ResticStorage.php:330 time()",
+        "lib/Storage/ResticWorkspace.php:150 time()",
+        "lib/Storage/ResticWorkspace.php:284 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 5 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/BackgroundJob/ExpireMounts.php:45 time()",
+        "  lib/Service/MountActivityService.php:39 time()",
+        "  lib/Storage/ResticStorage.php:330 time()",
+        "  lib/Storage/ResticWorkspace.php:150 time()",
+        "  lib/Storage/ResticWorkspace.php:284 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/AppInfo/Application.php:55 getAppValue()",
+        "lib/AppInfo/Application.php:62 setAppValue()",
+        "lib/AppInfo/Application.php:65 getAppValue()",
+        "lib/AppInfo/Application.php:70 setAppValue()",
+        "lib/AppInfo/Application.php:71 setAppValue()",
+        "lib/Repository/RepositoryDiscovery.php:75 getAppValue()",
+        "lib/Repository/ResticRepository.php:54 getAppValue()",
+        "lib/Service/ExpiryService.php:33 getAppValue()",
+        "lib/Service/ExpiryService.php:39 setAppValue()",
+        "lib/Service/MountActivityService.php:45 setAppValue()",
+        "lib/Service/MountActivityService.php:53 getAppValue()",
+        "lib/Service/WritablePermissionService.php:52 getAppValue()",
+        "lib/Service/WritablePermissionService.php:72 setAppValue()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 13 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/AppInfo/Application.php:55 getAppValue()",
+        "  lib/AppInfo/Application.php:62 setAppValue()",
+        "  lib/AppInfo/Application.php:65 getAppValue()",
+        "  lib/AppInfo/Application.php:70 setAppValue()",
+        "  lib/AppInfo/Application.php:71 setAppValue()",
+        "  lib/Repository/RepositoryDiscovery.php:75 getAppValue()",
+        "  lib/Repository/ResticRepository.php:54 getAppValue()",
+        "  lib/Service/ExpiryService.php:33 getAppValue()",
+        "  lib/Service/ExpiryService.php:39 setAppValue()",
+        "  lib/Service/MountActivityService.php:45 setAppValue()",
+        "  lib/Service/MountActivityService.php:53 getAppValue()",
+        "  lib/Service/WritablePermissionService.php:52 getAppValue()",
+        "  lib/Service/WritablePermissionService.php:72 setAppValue()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 10
+        }
+      ]
+    }
+  ],
+  "endpoints": 3,
+  "endpointList": [
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/restic_mount/detect",
+      "target": "OCA\\ResticMount\\Controller\\PageController::detect",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/restic_mount/mount",
+      "target": "OCA\\ResticMount\\Controller\\PageController::mount",
+      "openapi": [],
+      "source": "appinfo/routes.php:17 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/restic_mount/settings",
+      "target": "OCA\\ResticMount\\Controller\\SettingsController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    }
+  ]
+}

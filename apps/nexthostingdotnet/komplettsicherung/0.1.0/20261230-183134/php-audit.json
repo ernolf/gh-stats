@@ -1,0 +1,678 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\Komplettsicherung\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "vendor-shadows-server",
+      "level": "warn",
+      "places": [
+        "paragonie/constant_time_encoding v3.1.5, in 3rdparty/ of Nextcloud 34 to 35",
+        "phpseclib/phpseclib 3.0.60, in 3rdparty/ of Nextcloud 34 to 35"
+      ],
+      "lines": [
+        "vendor/ ships 2 packages that the server ships itself in a major of Nextcloud 34 to 35. Both copies define the same classes, and the autoloader that is asked first decides which version runs.",
+        "ncmake's lint-autoloader workflow fails on this.",
+        "  paragonie/constant_time_encoding v3.1.5, in 3rdparty/ of Nextcloud 34 to 35",
+        "  phpseclib/phpseclib 3.0.60, in 3rdparty/ of Nextcloud 34 to 35"
+      ]
+    },
+    {
+      "id": "php-extension-without-lib",
+      "level": "warn",
+      "places": [
+        "lib/Ablage/Kopf.php:217 sodium_crypto_generichash() (sodium)",
+        "lib/Ablage/PackDatei.php:101 sodium_crypto_generichash() (sodium)",
+        "lib/Krypto/Blockkrypto.php:40 sodium_crypto_generichash() (sodium)",
+        "lib/Krypto/Blockkrypto.php:48 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "lib/Krypto/Blockkrypto.php:58 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)",
+        "lib/Krypto/Hauptschluessel.php:50 sodium_crypto_kdf_derive_from_key() (sodium)",
+        "lib/Krypto/Notfallschluessel.php:114 sodium_crypto_generichash() (sodium)",
+        "lib/Krypto/Schluesselfach.php:97 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)",
+        "lib/Krypto/Schluesselfach.php:108 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "lib/Krypto/Schluesselfach.php:113 sodium_crypto_pwhash() (sodium)",
+        "lib/Krypto/Umschlag.php:33 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "lib/Krypto/Umschlag.php:42 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)"
+      ],
+      "lines": [
+        "The code uses a PHP extension that not every maintained server has (Nextcloud 33, 34, 35) without asking first whether it is loaded, and appinfo/info.xml does not list it as <lib>: sodium.",
+        "  The server checks <lib> before it enables the app. Without <lib>sodium</lib> in <dependencies> the app is enabled anyway, and the first call into the extension fails at runtime.",
+        "  Where the app runs without it, ask extension_loaded(), class_exists() or function_exists() in the same file first, or in a method of the app the file calls, or catch Error around the use: the extension is then optional and needs no <lib>.",
+        "  lib/Ablage/Kopf.php:217 sodium_crypto_generichash() (sodium)",
+        "  lib/Ablage/PackDatei.php:101 sodium_crypto_generichash() (sodium)",
+        "  lib/Krypto/Blockkrypto.php:40 sodium_crypto_generichash() (sodium)",
+        "  lib/Krypto/Blockkrypto.php:48 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "  lib/Krypto/Blockkrypto.php:58 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)",
+        "  lib/Krypto/Hauptschluessel.php:50 sodium_crypto_kdf_derive_from_key() (sodium)",
+        "  lib/Krypto/Notfallschluessel.php:114 sodium_crypto_generichash() (sodium)",
+        "  lib/Krypto/Schluesselfach.php:97 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)",
+        "  lib/Krypto/Schluesselfach.php:108 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "  lib/Krypto/Schluesselfach.php:113 sodium_crypto_pwhash() (sodium)",
+        "  lib/Krypto/Umschlag.php:33 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "  lib/Krypto/Umschlag.php:42 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)"
+      ],
+      "folds": [
+        {
+          "at": 6,
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/Quelle/Nextcloudpfade.php:25 OC",
+        "lib/Rueckholung/Ganz/Server.php:35 OC"
+      ],
+      "lines": [
+        "2 uses of the private API of the server in 2 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/Quelle/Nextcloudpfade.php:25 OC",
+        "  lib/Rueckholung/Ganz/Server.php:35 OC"
+      ]
+    },
+    {
+      "id": "php-extension-not-in-composer",
+      "level": "info",
+      "places": [
+        "lib/Ablage/Kopf.php:217 sodium_crypto_generichash() (sodium)",
+        "lib/Ablage/PackDatei.php:101 sodium_crypto_generichash() (sodium)",
+        "lib/Krypto/Blockkrypto.php:40 sodium_crypto_generichash() (sodium)",
+        "lib/Krypto/Blockkrypto.php:48 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "lib/Krypto/Blockkrypto.php:58 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)",
+        "lib/Krypto/Hauptschluessel.php:50 sodium_crypto_kdf_derive_from_key() (sodium)",
+        "lib/Krypto/Notfallschluessel.php:114 sodium_crypto_generichash() (sodium)",
+        "lib/Krypto/Schluesselfach.php:97 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)",
+        "lib/Krypto/Schluesselfach.php:108 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "lib/Krypto/Schluesselfach.php:113 sodium_crypto_pwhash() (sodium)",
+        "lib/Krypto/Umschlag.php:33 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "lib/Krypto/Umschlag.php:42 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)"
+      ],
+      "lines": [
+        "composer.json does not require 1 PHP extension the code uses without asking first: ext-sodium.",
+        "  In require of composer.json, composer install checks for it where it runs and composer.lock records it; the server reads only <lib> of info.xml.",
+        "  lib/Ablage/Kopf.php:217 sodium_crypto_generichash() (sodium)",
+        "  lib/Ablage/PackDatei.php:101 sodium_crypto_generichash() (sodium)",
+        "  lib/Krypto/Blockkrypto.php:40 sodium_crypto_generichash() (sodium)",
+        "  lib/Krypto/Blockkrypto.php:48 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "  lib/Krypto/Blockkrypto.php:58 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)",
+        "  lib/Krypto/Hauptschluessel.php:50 sodium_crypto_kdf_derive_from_key() (sodium)",
+        "  lib/Krypto/Notfallschluessel.php:114 sodium_crypto_generichash() (sodium)",
+        "  lib/Krypto/Schluesselfach.php:97 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)",
+        "  lib/Krypto/Schluesselfach.php:108 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "  lib/Krypto/Schluesselfach.php:113 sodium_crypto_pwhash() (sodium)",
+        "  lib/Krypto/Umschlag.php:33 sodium_crypto_aead_xchacha20poly1305_ietf_encrypt() (sodium)",
+        "  lib/Krypto/Umschlag.php:42 sodium_crypto_aead_xchacha20poly1305_ietf_decrypt() (sodium)"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Ablage/Schluesselspeicher.php:90 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Ablage/Schluesselspeicher.php:95 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Lauf/Konfig.php:289 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Nexthosting/Ablagefach.php:47 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Oberflaeche/Einrichtung.php:114 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "lib/Oberflaeche/Einrichtung.php:120 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "lines": [
+        "6 uses in 4 files of the public API that is deprecated in Nextcloud 34 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Ablage/Schluesselspeicher.php:90 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Ablage/Schluesselspeicher.php:95 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Lauf/Konfig.php:289 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Nexthosting/Ablagefach.php:47 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Oberflaeche/Einrichtung.php:114 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig",
+        "  lib/Oberflaeche/Einrichtung.php:120 OCP\\IAppConfig::deleteKey(): deprecated since Nextcloud 13; use method deleteAppValue of \\OCP\\IConfig"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Ablage/Blockregister.php:66",
+        "lib/Ablage/Blockregister.php:284",
+        "lib/Ablage/Blockregister.php:360",
+        "lib/Ablage/Blockregister.php:511",
+        "lib/Ablage/Blockregister.php:547",
+        "lib/Ablage/Blockregister.php:580",
+        "lib/Ablage/Blockregister.php:595",
+        "lib/Ablage/Blockregister.php:623",
+        "lib/Ablage/Schaden.php:31",
+        "lib/Rueckholung/Dateien/Dateischreiber.php:41"
+      ],
+      "lines": [
+        "10 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Ablage/Blockregister.php:66",
+        "  lib/Ablage/Blockregister.php:284",
+        "  lib/Ablage/Blockregister.php:360",
+        "  lib/Ablage/Blockregister.php:511",
+        "  lib/Ablage/Blockregister.php:547",
+        "  lib/Ablage/Blockregister.php:580",
+        "  lib/Ablage/Blockregister.php:595",
+        "  lib/Ablage/Blockregister.php:623",
+        "  lib/Ablage/Schaden.php:31",
+        "  lib/Rueckholung/Dateien/Dateischreiber.php:41"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "job-time-sensitivity",
+      "level": "info",
+      "places": [
+        "lib/Nexthosting/StandJob.php OCA\\Komplettsicherung\\Nexthosting\\StandJob"
+      ],
+      "lines": [
+        "1 timed job does not say whether it is time sensitive. A job that sets TIME_INSENSITIVE with setTimeSensitivity() is moved to the maintenance window of the server; whether a job is heavy enough for that only its maintainer knows.",
+        "  lib/Nexthosting/StandJob.php OCA\\Komplettsicherung\\Nexthosting\\StandJob"
+      ]
+    },
+    {
+      "id": "time-direct",
+      "level": "info",
+      "places": [
+        "lib/Command/Grundbefehl.php:57 time()",
+        "lib/Command/Grundbefehl.php:60 time()",
+        "lib/Command/Grundbefehl.php:62 time()",
+        "lib/Nexthosting/Client.php:118 time()",
+        "lib/Quelle/Dateileser.php:48 time()",
+        "lib/Rueckholung/Ganz/GanzRueckholung.php:185 time()",
+        "lib/Rueckholung/Ganz/GanzRueckholung.php:189 time()",
+        "lib/Rueckholung/Ganz/GanzRueckholung.php:274 time()",
+        "lib/Rueckholung/Ganz/Umschalter.php:74 time()",
+        "lib/Rueckholung/Ganz/Umschalter.php:117 time()",
+        "lib/Ziel/Baumziel.php:123 time()",
+        "lib/Ziel/S3Ziel.php:179 time()"
+      ],
+      "lines": [
+        "lib/ reads the clock directly in 12 places. OCP\\AppFramework\\Utility\\ITimeFactory, a PSR-20 ClockInterface, gives the same time and can be replaced in a test.",
+        "  lib/Command/Grundbefehl.php:57 time()",
+        "  lib/Command/Grundbefehl.php:60 time()",
+        "  lib/Command/Grundbefehl.php:62 time()",
+        "  lib/Nexthosting/Client.php:118 time()",
+        "  lib/Quelle/Dateileser.php:48 time()",
+        "  lib/Rueckholung/Ganz/GanzRueckholung.php:185 time()",
+        "  lib/Rueckholung/Ganz/GanzRueckholung.php:189 time()",
+        "  lib/Rueckholung/Ganz/GanzRueckholung.php:274 time()",
+        "  lib/Rueckholung/Ganz/Umschalter.php:74 time()",
+        "  lib/Rueckholung/Ganz/Umschalter.php:117 time()",
+        "  lib/Ziel/Baumziel.php:123 time()",
+        "  lib/Ziel/S3Ziel.php:179 time()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Ablage/Schluesselspeicher.php:33 getValueString()",
+        "lib/Ablage/Schluesselspeicher.php:46 getValueString()",
+        "lib/Ablage/Schluesselspeicher.php:51 setValueString()",
+        "lib/Ablage/Schluesselspeicher.php:53 setValueString()",
+        "lib/Ablage/Schluesselspeicher.php:61 getValueString()",
+        "lib/Ablage/Schluesselspeicher.php:66 setValueString()",
+        "lib/Ablage/Schluesselspeicher.php:72 setValueString()",
+        "lib/Ablage/Schluesselspeicher.php:77 getValueString()",
+        "lib/Controller/SicherungController.php:83 getValueString()",
+        "lib/Lauf/Konfig.php:36 getValueBool()",
+        "lib/Lauf/Konfig.php:41 getValueString()",
+        "lib/Lauf/Konfig.php:48 getValueInt()",
+        "lib/Lauf/Konfig.php:49 getValueInt()",
+        "lib/Lauf/Konfig.php:50 getValueInt()",
+        "lib/Lauf/Konfig.php:56 getValueBool()",
+        "lib/Lauf/Konfig.php:79 setValueBool()",
+        "lib/Lauf/Konfig.php:83 setValueString()",
+        "lib/Lauf/Konfig.php:88 setValueInt()",
+        "lib/Lauf/Konfig.php:94 setValueBool()",
+        "lib/Lauf/Konfig.php:130 getValueString()",
+        "lib/Lauf/Konfig.php:142 getValueInt()",
+        "lib/Lauf/Konfig.php:147 setValueInt()",
+        "lib/Lauf/Konfig.php:155 getValueArray()",
+        "lib/Lauf/Konfig.php:163 setValueArray()",
+        "lib/Nexthosting/Ablagefach.php:28 getValueString()",
+        "lib/Nexthosting/Ablagefach.php:43 setValueString()",
+        "lib/Oberflaeche/Einrichtung.php:45 getValueString()",
+        "lib/Oberflaeche/Einrichtung.php:52 setValueString()",
+        "lib/Oberflaeche/Einrichtung.php:57 setValueInt()",
+        "lib/Oberflaeche/Einrichtung.php:62 getValueInt()",
+        "lib/Oberflaeche/Einrichtung.php:66 getValueBool()",
+        "lib/Oberflaeche/Einrichtung.php:70 setValueBool()",
+        "lib/Oberflaeche/Einrichtung.php:78 setValueString()",
+        "lib/Oberflaeche/Einrichtung.php:134 getValueString()",
+        "lib/Oberflaeche/Lage.php:80 getValueString()",
+        "lib/Oberflaeche/Lage.php:81 getValueInt()",
+        "lib/Quelle/Umgebung.php:78 getAppInstalledVersions()",
+        "lib/Quelle/Umgebung.php:79 getValueString()",
+        "lib/Rueckholung/Ganz/Nachlauf.php:69 getValueString()",
+        "lib/Ziel/ZielFabrik.php:89 setAppValueString()",
+        "lib/Ziel/ZielFabrik.php:257 getAppValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 41 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Ablage/Schluesselspeicher.php:33 getValueString()",
+        "  lib/Ablage/Schluesselspeicher.php:46 getValueString()",
+        "  lib/Ablage/Schluesselspeicher.php:51 setValueString()",
+        "  lib/Ablage/Schluesselspeicher.php:53 setValueString()",
+        "  lib/Ablage/Schluesselspeicher.php:61 getValueString()",
+        "  lib/Ablage/Schluesselspeicher.php:66 setValueString()",
+        "  lib/Ablage/Schluesselspeicher.php:72 setValueString()",
+        "  lib/Ablage/Schluesselspeicher.php:77 getValueString()",
+        "  lib/Controller/SicherungController.php:83 getValueString()",
+        "  lib/Lauf/Konfig.php:36 getValueBool()",
+        "  lib/Lauf/Konfig.php:41 getValueString()",
+        "  lib/Lauf/Konfig.php:48 getValueInt()",
+        "  lib/Lauf/Konfig.php:49 getValueInt()",
+        "  lib/Lauf/Konfig.php:50 getValueInt()",
+        "  lib/Lauf/Konfig.php:56 getValueBool()",
+        "  lib/Lauf/Konfig.php:79 setValueBool()",
+        "  lib/Lauf/Konfig.php:83 setValueString()",
+        "  lib/Lauf/Konfig.php:88 setValueInt()",
+        "  lib/Lauf/Konfig.php:94 setValueBool()",
+        "  lib/Lauf/Konfig.php:130 getValueString()",
+        "  lib/Lauf/Konfig.php:142 getValueInt()",
+        "  lib/Lauf/Konfig.php:147 setValueInt()",
+        "  lib/Lauf/Konfig.php:155 getValueArray()",
+        "  lib/Lauf/Konfig.php:163 setValueArray()",
+        "  lib/Nexthosting/Ablagefach.php:28 getValueString()",
+        "  lib/Nexthosting/Ablagefach.php:43 setValueString()",
+        "  lib/Oberflaeche/Einrichtung.php:45 getValueString()",
+        "  lib/Oberflaeche/Einrichtung.php:52 setValueString()",
+        "  lib/Oberflaeche/Einrichtung.php:57 setValueInt()",
+        "  lib/Oberflaeche/Einrichtung.php:62 getValueInt()",
+        "  lib/Oberflaeche/Einrichtung.php:66 getValueBool()",
+        "  lib/Oberflaeche/Einrichtung.php:70 setValueBool()",
+        "  lib/Oberflaeche/Einrichtung.php:78 setValueString()",
+        "  lib/Oberflaeche/Einrichtung.php:134 getValueString()",
+        "  lib/Oberflaeche/Lage.php:80 getValueString()",
+        "  lib/Oberflaeche/Lage.php:81 getValueInt()",
+        "  lib/Quelle/Umgebung.php:78 getAppInstalledVersions()",
+        "  lib/Quelle/Umgebung.php:79 getValueString()",
+        "  lib/Rueckholung/Ganz/Nachlauf.php:69 getValueString()",
+        "  lib/Ziel/ZielFabrik.php:89 setAppValueString()",
+        "  lib/Ziel/ZielFabrik.php:257 getAppValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 38
+        }
+      ]
+    }
+  ],
+  "endpoints": 43,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/",
+      "target": "OCA\\Komplettsicherung\\Controller\\SeiteController::index",
+      "openapi": [],
+      "source": "lib/Controller/SeiteController.php:33",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/komplettsicherung/api/einstellungen",
+      "target": "OCA\\Komplettsicherung\\Controller\\LageController::einstellungen",
+      "openapi": [],
+      "source": "lib/Controller/LageController.php:55",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/einstellungen/senken",
+      "target": "OCA\\Komplettsicherung\\Controller\\LageController::senken",
+      "openapi": [],
+      "source": "lib/Controller/LageController.php:69",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/fertig",
+      "target": "OCA\\Komplettsicherung\\Controller\\LageController::fertig",
+      "openapi": [],
+      "source": "lib/Controller/LageController.php:83",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/ganz/abbrechen",
+      "target": "OCA\\Komplettsicherung\\Controller\\GanzController::abbrechen",
+      "openapi": [],
+      "source": "lib/Controller/GanzController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/ganz/aufraeumen",
+      "target": "OCA\\Komplettsicherung\\Controller\\GanzController::aufraeumen",
+      "openapi": [],
+      "source": "lib/Controller/GanzController.php:80",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/ganz/fortsetzen",
+      "target": "OCA\\Komplettsicherung\\Controller\\GanzController::fortsetzen",
+      "openapi": [],
+      "source": "lib/Controller/GanzController.php:68",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/ganz/starten",
+      "target": "OCA\\Komplettsicherung\\Controller\\GanzController::starten",
+      "openapi": [],
+      "source": "lib/Controller/GanzController.php:55",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/api/ganz/vorschau",
+      "target": "OCA\\Komplettsicherung\\Controller\\GanzController::vorschau",
+      "openapi": [],
+      "source": "lib/Controller/GanzController.php:42",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/ganz/zurueck",
+      "target": "OCA\\Komplettsicherung\\Controller\\GanzController::zurueck",
+      "openapi": [],
+      "source": "lib/Controller/GanzController.php:74",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/api/groesse",
+      "target": "OCA\\Komplettsicherung\\Controller\\LageController::groesse",
+      "openapi": [],
+      "source": "lib/Controller/LageController.php:48",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/api/lage",
+      "target": "OCA\\Komplettsicherung\\Controller\\LageController::lage",
+      "openapi": [],
+      "source": "lib/Controller/LageController.php:43",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/schluessel/bestaetigen",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::bestaetigen",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:137",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/schluessel/neu",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::neu",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:152",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/schluessel/passwort",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::passwort",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:159",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/sicherung/abbrechen",
+      "target": "OCA\\Komplettsicherung\\Controller\\SicherungController::abbrechen",
+      "openapi": [],
+      "source": "lib/Controller/SicherungController.php:68",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/sicherung/starten",
+      "target": "OCA\\Komplettsicherung\\Controller\\SicherungController::starten",
+      "openapi": [],
+      "source": "lib/Controller/SicherungController.php:57",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/sicherung/weiter",
+      "target": "OCA\\Komplettsicherung\\Controller\\SicherungController::weiter",
+      "openapi": [],
+      "source": "lib/Controller/SicherungController.php:80",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/anlegen",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::anlegen",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:79",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/arten",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::arten",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:53",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/einrichten",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::einrichten",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:67",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/erkennen",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::erkennen",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:73",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/hostschluessel",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::hostschluessel",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:60",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/laden",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::laden",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:97",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/pruefen",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::pruefen",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:121",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/trennen",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::trennen",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:127",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/verbinden",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::verbinden",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:87",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/speicher/weiterfuehren",
+      "target": "OCA\\Komplettsicherung\\Controller\\SpeicherController::weiterfuehren",
+      "openapi": [],
+      "source": "lib/Controller/SpeicherController.php:108",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/api/staende",
+      "target": "OCA\\Komplettsicherung\\Controller\\SicherungController::staende",
+      "openapi": [],
+      "source": "lib/Controller/SicherungController.php:90",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/api/staende/holen",
+      "target": "OCA\\Komplettsicherung\\Controller\\SicherungController::holen",
+      "openapi": [],
+      "source": "lib/Controller/SicherungController.php:123",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/api/staende/ordner",
+      "target": "OCA\\Komplettsicherung\\Controller\\SicherungController::ordner",
+      "openapi": [],
+      "source": "lib/Controller/SicherungController.php:98",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/api/staende/suche",
+      "target": "OCA\\Komplettsicherung\\Controller\\SicherungController::suche",
+      "openapi": [],
+      "source": "lib/Controller/SicherungController.php:107",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/abbrechen",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::abbrechen",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:143",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/bestaetigen",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::bestaetigen",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:118",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/erneuern",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::erneuern",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:152",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/nochmal",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::nochmal",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:109",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/stand",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::stand",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:56",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/stand",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::aktualisieren",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:61",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/starten",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::starten",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:70",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/trennen",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::trennen",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:161",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/uebernehmen",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::uebernehmen",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:127",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/verwerfen",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::verwerfen",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:135",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/komplettsicherung/nexthosting/zurueck",
+      "target": "OCA\\Komplettsicherung\\Controller\\NexthostingController::zurueck",
+      "openapi": [],
+      "source": "lib/Controller/NexthostingController.php:95",
+      "kind": "route"
+    }
+  ]
+}

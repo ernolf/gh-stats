@@ -1,0 +1,653 @@
+{
+  "findings": [
+    {
+      "id": "autoloader-generic",
+      "level": "warn",
+      "places": [],
+      "lines": [
+        "The app ships no composer/autoload.php, so the server registers its generic loader for lib/ and looks every class up in the file system.",
+        "  A composer/composer.json with config.vendor-dir \".\", config.optimize-autoloader true, a config.autoloader-suffix and autoload.psr-4 {\"OCA\\\\FlzBqPlanning\\\\\": \"../lib/\"} makes composer dump-autoload write composer/autoload.php with a class map; the code of the app does not change.",
+        "ncmake's lint-autoloader workflow fails on this."
+      ]
+    },
+    {
+      "id": "private-api",
+      "level": "warn",
+      "places": [
+        "lib/AppInfo/Application.php:104 OC\\CapabilitiesManager",
+        "lib/Listener/StandaloneNavigationListener.php:40 OC\\CapabilitiesManager",
+        "lib/Service/ParticipantCountsReader.php:31 OC\\CapabilitiesManager",
+        "templates/index.php:17 OC\\Security\\CSP\\ContentSecurityPolicyNonceManager"
+      ],
+      "lines": [
+        "4 uses of the private API of the server in 4 files. Only OCP and NCU are public: what is below OC changes without notice between majors.",
+        "  lib/AppInfo/Application.php:104 OC\\CapabilitiesManager",
+        "  lib/Listener/StandaloneNavigationListener.php:40 OC\\CapabilitiesManager",
+        "  lib/Service/ParticipantCountsReader.php:31 OC\\CapabilitiesManager",
+        "  templates/index.php:17 OC\\Security\\CSP\\ContentSecurityPolicyNonceManager"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "route-unreferenced",
+      "level": "warn",
+      "places": [
+        "PUT /index.php/apps/flzbqplanung/api/settings/mail-template  flzbqplanung.run.updatemailtemplate  appinfo/routes.php:23 routes",
+        "POST /index.php/apps/flzbqplanung/api/lecturers/{id}/status  flzbqplanung.teaching.updatelecturerstatus  appinfo/routes.php:44 routes",
+        "POST /index.php/apps/flzbqplanung/api/lecturers/{id}  flzbqplanung.teaching.updatelecturer  appinfo/routes.php:45 routes",
+        "POST /index.php/apps/flzbqplanung/api/modules/{id}/teaching-requests  flzbqplanung.teaching.createrequest  appinfo/routes.php:48 routes",
+        "POST /index.php/apps/flzbqplanung/api/teaching-requests/{id}/transition  flzbqplanung.teaching.transitionrequest  appinfo/routes.php:49 routes"
+      ],
+      "lines": [
+        "Nothing in the app calls 5 routes outside OCS. Looked for: a route name or a path in the PHP source and the templates, in 15 files of the frontend source and in the navigation of info.xml. The frontend puts the path of the app and the rest of a URL together at run time, so every text there that reads like a path below the app counted as a call. A route stays behind when the frontend stops calling it. A route that only a client outside the app calls shows here as well, unless its method allows requests from other origins (CORS) or it is a link (GET with NoCSRFRequired).",
+        "ncmake's lint-routes workflow fails on this where the repository variable LINT_ROUTES_UNREFERENCED is true.",
+        "  PUT /index.php/apps/flzbqplanung/api/settings/mail-template  flzbqplanung.run.updatemailtemplate  appinfo/routes.php:23 routes",
+        "  POST /index.php/apps/flzbqplanung/api/lecturers/{id}/status  flzbqplanung.teaching.updatelecturerstatus  appinfo/routes.php:44 routes",
+        "  POST /index.php/apps/flzbqplanung/api/lecturers/{id}  flzbqplanung.teaching.updatelecturer  appinfo/routes.php:45 routes",
+        "  POST /index.php/apps/flzbqplanung/api/modules/{id}/teaching-requests  flzbqplanung.teaching.createrequest  appinfo/routes.php:48 routes",
+        "  POST /index.php/apps/flzbqplanung/api/teaching-requests/{id}/transition  flzbqplanung.teaching.transitionrequest  appinfo/routes.php:49 routes"
+      ],
+      "folds": [
+        {
+          "at": 5,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "ocp-deprecated",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version000013Date202612260001.php:124 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Migration/Version000024Date202612230001.php:30 OCP\\IDBConnection::getDatabasePlatform(): deprecated since Nextcloud 30; Please use self::getDatabaseProvider() and compare to self::PLATFORM_* constants",
+        "lib/Repository/CurriculumTemplateRepository.php:360 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "lib/Repository/CurriculumTemplateRepository.php:758 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId"
+      ],
+      "lines": [
+        "4 uses in 3 files of the public API that is deprecated in Nextcloud 33 to 35. The text of the tag names the replacement where it has one.",
+        "  lib/Migration/Version000013Date202612260001.php:124 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Migration/Version000024Date202612230001.php:30 OCP\\IDBConnection::getDatabasePlatform(): deprecated since Nextcloud 30; Please use self::getDatabaseProvider() and compare to self::PLATFORM_* constants",
+        "  lib/Repository/CurriculumTemplateRepository.php:360 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId",
+        "  lib/Repository/CurriculumTemplateRepository.php:758 OCP\\IDBConnection::lastInsertId(): deprecated since Nextcloud 21; use \\OCP\\DB\\QueryBuilder\\IQueryBuilder::getLastInsertId"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "template-inline-style",
+      "level": "info",
+      "places": [
+        "templates/partials/frontend/panel-runs.php:121 style= attribute",
+        "templates/partials/frontend/panel-runs.php:129 style= attribute",
+        "templates/partials/frontend/panel-runs.php:148 style= attribute",
+        "templates/partials/frontend/panel-runs.php:173 style= attribute",
+        "templates/partials/frontend/panel-templates.php:40 style= attribute",
+        "templates/partials/frontend/panel-templates.php:49 style= attribute",
+        "templates/partials/frontend/panel-templates.php:71 style= attribute",
+        "templates/partials/frontend/panel-templates.php:103 style= attribute"
+      ],
+      "lines": [
+        "8 inline styles in templates/. The default Content Security Policy of the server allows inline style; a response whose policy disallows it drops them. A stylesheet added with OCP\\Util::addStyle() holds in both cases.",
+        "  templates/partials/frontend/panel-runs.php:121 style= attribute",
+        "  templates/partials/frontend/panel-runs.php:129 style= attribute",
+        "  templates/partials/frontend/panel-runs.php:148 style= attribute",
+        "  templates/partials/frontend/panel-runs.php:173 style= attribute",
+        "  templates/partials/frontend/panel-templates.php:40 style= attribute",
+        "  templates/partials/frontend/panel-templates.php:49 style= attribute",
+        "  templates/partials/frontend/panel-templates.php:71 style= attribute",
+        "  templates/partials/frontend/panel-templates.php:103 style= attribute"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "transaction-manual",
+      "level": "info",
+      "places": [
+        "lib/Repository/CurriculumTemplateRepository.php:156",
+        "lib/Repository/CurriculumTemplateRepository.php:341",
+        "lib/Repository/CurriculumTemplateRepository.php:403",
+        "lib/Repository/CurriculumTemplateRepository.php:472",
+        "lib/Repository/CurriculumTemplateRepository.php:569",
+        "lib/Repository/CurriculumTemplateRepository.php:616",
+        "lib/Repository/CurriculumTemplateRepository.php:639",
+        "lib/Repository/CurriculumTemplateRepository.php:814",
+        "lib/Repository/CurriculumTemplateRepository.php:852",
+        "lib/Repository/RunRepository.php:24",
+        "lib/Repository/RunRepository.php:186",
+        "lib/Repository/RunRepository.php:235",
+        "lib/Repository/RunRepository.php:304",
+        "lib/Repository/RunRepository.php:368",
+        "lib/Repository/RunRepository.php:431",
+        "lib/Repository/RunRepository.php:494",
+        "lib/Repository/RunRepository.php:526",
+        "lib/Repository/TeachingRepository.php:173",
+        "lib/Repository/TeachingRepository.php:239",
+        "lib/Repository/TeachingRepository.php:281",
+        "lib/Repository/TeachingRepository.php:339"
+      ],
+      "lines": [
+        "21 transactions are opened and closed by hand. The trait TTransactional has atomic() since Nextcloud 24 and atomicRetry() since Nextcloud 27, which repeats a transaction that ran into a deadlock, as the manual recommends.",
+        "  lib/Repository/CurriculumTemplateRepository.php:156",
+        "  lib/Repository/CurriculumTemplateRepository.php:341",
+        "  lib/Repository/CurriculumTemplateRepository.php:403",
+        "  lib/Repository/CurriculumTemplateRepository.php:472",
+        "  lib/Repository/CurriculumTemplateRepository.php:569",
+        "  lib/Repository/CurriculumTemplateRepository.php:616",
+        "  lib/Repository/CurriculumTemplateRepository.php:639",
+        "  lib/Repository/CurriculumTemplateRepository.php:814",
+        "  lib/Repository/CurriculumTemplateRepository.php:852",
+        "  lib/Repository/RunRepository.php:24",
+        "  lib/Repository/RunRepository.php:186",
+        "  lib/Repository/RunRepository.php:235",
+        "  lib/Repository/RunRepository.php:304",
+        "  lib/Repository/RunRepository.php:368",
+        "  lib/Repository/RunRepository.php:431",
+        "  lib/Repository/RunRepository.php:494",
+        "  lib/Repository/RunRepository.php:526",
+        "  lib/Repository/TeachingRepository.php:173",
+        "  lib/Repository/TeachingRepository.php:239",
+        "  lib/Repository/TeachingRepository.php:281",
+        "  lib/Repository/TeachingRepository.php:339"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 18
+        }
+      ]
+    },
+    {
+      "id": "config-without-lexicon",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version000012Date202612250001.php:53 getValueInt()",
+        "lib/Repository/CurriculumTemplateRepository.php:299 getValueInt()",
+        "lib/Repository/CurriculumTemplateRepository.php:308 getValueInt()",
+        "lib/Service/AuthorizationService.php:72 getValueString()",
+        "lib/Service/BqDemoPackService.php:104 getValueBool()",
+        "lib/Service/BqDemoPackService.php:108 setValueBool()",
+        "lib/Service/BqHiringEventInboxService.php:33 setValueString()",
+        "lib/Service/BqHiringEventInboxService.php:38 getValueString()",
+        "lib/Service/PlanningSettingsService.php:20 getValueString()",
+        "lib/Service/PlanningSettingsService.php:23 getValueInt()",
+        "lib/Service/PlanningSettingsService.php:24 getValueInt()",
+        "lib/Service/PlanningSettingsService.php:27 getValueInt()",
+        "lib/Service/PlanningSettingsService.php:38 getValueString()",
+        "lib/Service/PlanningSettingsService.php:41 getValueString()",
+        "lib/Service/PlanningSettingsService.php:72 setValueInt()",
+        "lib/Service/PlanningSettingsService.php:73 setValueInt()",
+        "lib/Service/PlanningSettingsService.php:74 setValueInt()",
+        "lib/Service/PlanningSettingsService.php:75 setValueString()",
+        "lib/Service/PlanningSettingsService.php:80 setValueString()",
+        "lib/Service/PlanningSettingsService.php:82 setValueString()",
+        "lib/Service/PlanningSettingsService.php:92 getValueString()",
+        "lib/Service/PlanningSettingsService.php:96 setValueString()",
+        "lib/Service/PlanningSettingsService.php:97 getValueString()",
+        "lib/Service/RoleSettingsService.php:39 getValueString()",
+        "lib/Service/RoleSettingsService.php:54 getValueString()",
+        "lib/Service/RoleSettingsService.php:67 getValueString()",
+        "lib/Service/RoleSettingsService.php:121 setValueString()"
+      ],
+      "lines": [
+        "The app reads and writes its app config in 27 places and registers no config lexicon, which IRegistrationContext::registerConfigLexicon() takes since Nextcloud 31. A lexicon states the type, the default and the sensitivity of each key in one place.",
+        "  lib/Migration/Version000012Date202612250001.php:53 getValueInt()",
+        "  lib/Repository/CurriculumTemplateRepository.php:299 getValueInt()",
+        "  lib/Repository/CurriculumTemplateRepository.php:308 getValueInt()",
+        "  lib/Service/AuthorizationService.php:72 getValueString()",
+        "  lib/Service/BqDemoPackService.php:104 getValueBool()",
+        "  lib/Service/BqDemoPackService.php:108 setValueBool()",
+        "  lib/Service/BqHiringEventInboxService.php:33 setValueString()",
+        "  lib/Service/BqHiringEventInboxService.php:38 getValueString()",
+        "  lib/Service/PlanningSettingsService.php:20 getValueString()",
+        "  lib/Service/PlanningSettingsService.php:23 getValueInt()",
+        "  lib/Service/PlanningSettingsService.php:24 getValueInt()",
+        "  lib/Service/PlanningSettingsService.php:27 getValueInt()",
+        "  lib/Service/PlanningSettingsService.php:38 getValueString()",
+        "  lib/Service/PlanningSettingsService.php:41 getValueString()",
+        "  lib/Service/PlanningSettingsService.php:72 setValueInt()",
+        "  lib/Service/PlanningSettingsService.php:73 setValueInt()",
+        "  lib/Service/PlanningSettingsService.php:74 setValueInt()",
+        "  lib/Service/PlanningSettingsService.php:75 setValueString()",
+        "  lib/Service/PlanningSettingsService.php:80 setValueString()",
+        "  lib/Service/PlanningSettingsService.php:82 setValueString()",
+        "  lib/Service/PlanningSettingsService.php:92 getValueString()",
+        "  lib/Service/PlanningSettingsService.php:96 setValueString()",
+        "  lib/Service/PlanningSettingsService.php:97 getValueString()",
+        "  lib/Service/RoleSettingsService.php:39 getValueString()",
+        "  lib/Service/RoleSettingsService.php:54 getValueString()",
+        "  lib/Service/RoleSettingsService.php:67 getValueString()",
+        "  lib/Service/RoleSettingsService.php:121 setValueString()"
+      ],
+      "folds": [
+        {
+          "at": 4,
+          "count": 24
+        }
+      ]
+    },
+    {
+      "id": "migration-not-checked",
+      "level": "info",
+      "places": [
+        "lib/Migration/Version000017Date202612310001.php:36 hasColumn() on a table whose name is no constant",
+        "lib/Migration/Version000017Date202612310001.php:37 addColumn() on a table whose name is no constant",
+        "lib/Migration/Version000023Date202612190001.php:26 dropTable() on a table whose name is no constant"
+      ],
+      "lines": [
+        "Part of the migrations could not be held against the checks of the server, since a name or a type there is no constant.",
+        "  lib/Migration/Version000017Date202612310001.php:36 hasColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000017Date202612310001.php:37 addColumn() on a table whose name is no constant",
+        "  lib/Migration/Version000023Date202612190001.php:26 dropTable() on a table whose name is no constant"
+      ]
+    }
+  ],
+  "endpoints": 49,
+  "endpointList": [
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/",
+      "target": "OCA\\FlzBqPlanning\\Controller\\PageController::index",
+      "openapi": [],
+      "source": "appinfo/routes.php:7 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/admin/demo-pack/cleanup",
+      "target": "OCA\\FlzBqPlanning\\Controller\\DemoAdminController::cleanup",
+      "openapi": [],
+      "source": "appinfo/routes.php:56 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/admin/demo-pack/install",
+      "target": "OCA\\FlzBqPlanning\\Controller\\DemoAdminController::install",
+      "openapi": [],
+      "source": "appinfo/routes.php:55 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/admin/full-access",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TemporaryAdminAccessController::status",
+      "openapi": [],
+      "source": "appinfo/routes.php:57 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/admin/full-access",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TemporaryAdminAccessController::activate",
+      "openapi": [],
+      "source": "appinfo/routes.php:58 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzbqplanung/api/admin/full-access/{targetUid}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TemporaryAdminAccessController::revoke",
+      "openapi": [],
+      "source": "appinfo/routes.php:59 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::current",
+      "openapi": [],
+      "source": "appinfo/routes.php:24 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::save",
+      "openapi": [],
+      "source": "appinfo/routes.php:25 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template/{key}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:34 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template/create",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:33 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template/day-times",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::saveDayTimes",
+      "openapi": [],
+      "source": "appinfo/routes.php:32 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template/modules",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::addModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:27 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template/modules/{moduleId}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::deleteModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:31 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template/modules/{moduleId}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::updateModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:29 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template/modules/{moduleId}/move",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::moveModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:28 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/curriculum-template/pool",
+      "target": "OCA\\FlzBqPlanning\\Controller\\CurriculumTemplateController::pool",
+      "openapi": [],
+      "source": "appinfo/routes.php:30 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/internal-pfk-members",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::internalPfkMembers",
+      "openapi": [],
+      "source": "appinfo/routes.php:43 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/lecturers",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::lecturers",
+      "openapi": [],
+      "source": "appinfo/routes.php:41 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/lecturers",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::createLecturer",
+      "openapi": [],
+      "source": "appinfo/routes.php:42 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/lecturers/{id}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::updateLecturer",
+      "openapi": [],
+      "source": "appinfo/routes.php:45 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/lecturers/{id}/status",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::updateLecturerStatus",
+      "openapi": [],
+      "source": "appinfo/routes.php:44 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/mail-preview",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::mailPreview",
+      "openapi": [],
+      "source": "appinfo/routes.php:53 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/modules/{id}/teaching-requests",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::createRequest",
+      "openapi": [],
+      "source": "appinfo/routes.php:48 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/proposals",
+      "target": "OCA\\FlzBqPlanning\\Controller\\ProposalController::suggest",
+      "openapi": [],
+      "source": "appinfo/routes.php:37 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/proposals/{year}/{month}/accept",
+      "target": "OCA\\FlzBqPlanning\\Controller\\ProposalController::accept",
+      "openapi": [],
+      "source": "appinfo/routes.php:40 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/proposals/year",
+      "target": "OCA\\FlzBqPlanning\\Controller\\ProposalController::suggestYear",
+      "openapi": [],
+      "source": "appinfo/routes.php:38 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/role-settings",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RoleSettingsController::current",
+      "openapi": [],
+      "source": "appinfo/routes.php:35 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/role-settings",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RoleSettingsController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:36 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/runs",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::list",
+      "openapi": [],
+      "source": "appinfo/routes.php:8 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::create",
+      "openapi": [],
+      "source": "appinfo/routes.php:9 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::delete",
+      "openapi": [],
+      "source": "appinfo/routes.php:12 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::update",
+      "openapi": [],
+      "source": "appinfo/routes.php:10 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/assignment",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::setAssignment",
+      "openapi": [],
+      "source": "appinfo/routes.php:50 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/lead-lecturer",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::setLead",
+      "openapi": [],
+      "source": "appinfo/routes.php:47 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/modules",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::addModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:13 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "DELETE",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/modules/{moduleId}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::deleteModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:19 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/modules/{moduleId}",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::updateModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:14 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/modules/{moduleId}/assignment",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::setModuleAssignment",
+      "openapi": [],
+      "source": "appinfo/routes.php:51 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/modules/{moduleId}/place",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::placeModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:16 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/modules/assignment",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::setModuleAssignments",
+      "openapi": [],
+      "source": "appinfo/routes.php:52 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/modules/reorder",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::moveModule",
+      "openapi": [],
+      "source": "appinfo/routes.php:15 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/publish",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::publish",
+      "openapi": [],
+      "source": "appinfo/routes.php:20 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/runs/{id}/template",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::assignTemplate",
+      "openapi": [],
+      "source": "appinfo/routes.php:18 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/settings",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::settings",
+      "openapi": [],
+      "source": "appinfo/routes.php:21 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/settings",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::updateSettings",
+      "openapi": [],
+      "source": "appinfo/routes.php:22 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "PUT",
+      "path": "/index.php/apps/flzbqplanung/api/settings/mail-template",
+      "target": "OCA\\FlzBqPlanning\\Controller\\RunController::updateMailTemplate",
+      "openapi": [],
+      "source": "appinfo/routes.php:23 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/index.php/apps/flzbqplanung/api/teaching-requests",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::requests",
+      "openapi": [],
+      "source": "appinfo/routes.php:46 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "POST",
+      "path": "/index.php/apps/flzbqplanung/api/teaching-requests/{id}/transition",
+      "target": "OCA\\FlzBqPlanning\\Controller\\TeachingController::transitionRequest",
+      "openapi": [],
+      "source": "appinfo/routes.php:49 routes",
+      "kind": "route"
+    },
+    {
+      "verb": "GET",
+      "path": "/ocs/v2.php/cloud/capabilities",
+      "target": "OCA\\FlzBqPlanning\\Capability\\ProductFamilyCapability",
+      "openapi": [],
+      "source": "lib/AppInfo/Application.php:72",
+      "kind": "capability"
+    }
+  ]
+}

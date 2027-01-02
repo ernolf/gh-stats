@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 Friedl & Friedl GbR (Nexthosting)
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>mailarchiv</id>
+	<name>Mail Archive</name>
+	<summary>Archive mailboxes in your Nextcloud for retention requirements</summary>
+	<description><![CDATA[Archives a mailbox in your Nextcloud and makes it searchable. Plus adds all mailboxes, journal import, full-text search in attachments, auditor access, legal hold, retention periods and audit export. Every archived mail, access and deletion goes into a hash-chained log with daily seals; users and admins of the web interface cannot change or delete anything unnoticed. Changes made directly in the database are detected and block deletion; someone with full server access can only be caught through the seals you keep outside Nextcloud.
+
+## Plus and licence check
+
+The free features work without any connection to us. Plus is a paid subscription from Nexthosting (nexthosting.net) and is unlocked with a key; a 30-day trial can be started directly in the app.
+
+Without a key and without a trial this app sends nothing to us.
+With a key or trial it checks once a day with lizenz.nexthosting.net (server in Germany) and sends only:
+- the key
+- an identifier of this Nextcloud (a hash of the internal instance number and the address; we cannot read the address or the number from it)
+- the address of this Nextcloud (host and path) in plain text, so that your customer account shows where the key is used
+- the app and its version, the Nextcloud version
+- a random number so that the answer belongs to this request
+
+When the trial starts it additionally sends a hash of the address only, so that the trial runs once per address. We do not see the address itself, but we could check whether an address known to us matches.
+Like every request on the internet, our server sees the IP address. The web server log keeps it shortened for at most 7 days; the licence database never stores the IP address, only a checksum of the shortened network (at most 30 days, for trials 12 months).
+Never sent: content, files, user names, email addresses, user counts.
+If our server cannot be reached, Plus keeps working for 14 days. If Plus ends, all data stays readable and exportable.
+
+## Archive data stays when the app is removed
+
+Archived mails are subject to retention duties. Disabling or removing the app keeps the archive and the stored access data (mailbox passwords, sign-in tokens, client secrets; encrypted with the Nextcloud secret), so retrieval simply continues when the app is enabled again, also after a Nextcloud upgrade. To remove the access data: occ mailarchiv:zugangsdaten-entfernen --ja-wirklich (afterwards the mailbox page shows which mailboxes need a password or sign-in again). To delete the whole archive irreversibly use: occ mailarchiv:alles-loeschen --ja-wirklich
+
+With Plus and the timestamp anchor switched on, the app additionally sends once a day the hash of its log chain head (no content, no names) to lizenz.nexthosting.net and receives a signed timestamp.
+
+Support: support@nexthosting.net]]></description>
+	<version>0.4.3</version>
+	<licence>agpl</licence>
+	<author mail="support@nexthosting.net" homepage="https://nexthosting.net">Nexthosting (Friedl &amp; Friedl GbR)</author>
+	<namespace>MailArchiv</namespace>
+	<documentation>
+		<user>https://docs.nexthosting.net/en/nextcloud-apps/mailarchiv/</user>
+	</documentation>
+	<category>organization</category>
+	<category>tools</category>
+	<website>https://nexthosting.net/en/apps/mail-archive</website>
+	<bugs>https://github.com/nexthostingdotnet/mailarchiv/issues</bugs>
+	<repository type="git">https://github.com/nexthostingdotnet/mailarchiv</repository>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/mailarchiv/main/screenshots/suche-und-mail.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/mailarchiv/main/screenshots/postfach-anbinden.webp</screenshot>
+	<screenshot>https://raw.githubusercontent.com/nexthostingdotnet/mailarchiv/main/screenshots/aufbewahrung.webp</screenshot>
+	<dependencies>
+		<php min-version="8.2"/>
+		<nextcloud min-version="34" max-version="35"/>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\MailArchiv\Lizenz\LizenzPruefJob</job>
+		<job>OCA\MailArchiv\BackgroundJob\AbholJob</job>
+		<job>OCA\MailArchiv\BackgroundJob\IndexJob</job>
+		<job>OCA\MailArchiv\BackgroundJob\SiegelJob</job>
+		<job>OCA\MailArchiv\BackgroundJob\PruefJob</job>
+		<job>OCA\MailArchiv\BackgroundJob\LoeschJob</job>
+		<job>OCA\MailArchiv\BackgroundJob\AuftragJob</job>
+	</background-jobs>
+	<repair-steps>
+		<uninstall>
+			<step>OCA\MailArchiv\Lizenz\Aufraeumen</step>
+			<step>OCA\MailArchiv\Repair\HintergrundJobsEntfernen</step>
+		</uninstall>
+	</repair-steps>
+	<commands>
+		<command>OCA\MailArchiv\Lizenz\Command\Status</command>
+		<command>OCA\MailArchiv\Lizenz\Command\Setzen</command>
+		<command>OCA\MailArchiv\Lizenz\Command\Pruefen</command>
+		<command>OCA\MailArchiv\Lizenz\Command\Entfernen</command>
+		<command>OCA\MailArchiv\Command\Abholen</command>
+		<command>OCA\MailArchiv\Command\Import</command>
+		<command>OCA\MailArchiv\Command\Pruefen</command>
+		<command>OCA\MailArchiv\Command\Signieren</command>
+		<command>OCA\MailArchiv\Command\Export</command>
+		<command>OCA\MailArchiv\Command\Index</command>
+		<command>OCA\MailArchiv\Command\Status</command>
+		<command>OCA\MailArchiv\Command\AllesLoeschen</command>
+		<command>OCA\MailArchiv\Command\ZugangsdatenEntfernen</command>
+	</commands>
+	<settings>
+		<admin>OCA\MailArchiv\Settings\AdminSettings</admin>
+		<admin-section>OCA\MailArchiv\Settings\AdminSection</admin-section>
+	</settings>
+	<navigations>
+		<navigation>
+			<name>Mail Archive</name>
+			<route>mailarchiv.seite.index</route>
+			<icon>app.svg</icon>
+		</navigation>
+	</navigations>
+</info>
